@@ -5,7 +5,7 @@ import streamlit.components.v1 as components
 # 1. CONFIGURATION DE LA PAGE STREAMLIT
 # ==============================================================================
 st.set_page_config(
-    page_title="Cyber Dash - Geometry Spikes",
+    page_title="Cyber Dash - XP & Skins Edition",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -74,20 +74,20 @@ GAME_HTML = """
   }
   .topControls {
     position: absolute;
-    top: 14px;
-    right: 18px;
+    top: 12px;
+    right: 14px;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
     z-index: 10;
   }
   .hudBtn {
-    background: rgba(31, 20, 71, 0.9);
+    background: rgba(31, 20, 71, 0.92);
     color: #00f2ff;
     border: 1.5px solid #00f2ff;
     border-radius: 8px;
-    padding: 6px 12px;
-    font-size: 13px;
+    padding: 5px 10px;
+    font-size: 12.5px;
     font-weight: bold;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -102,8 +102,8 @@ GAME_HTML = """
 
 <div id="gameWrapper">
   <div class="topControls">
-    <button id="diffBtn" class="hudBtn">🟢 NIVEAU : FACILE</button>
-    <button id="shapeBtn" class="hudBtn">🔷 FORME : CARRÉ GD</button>
+    <button id="diffBtn" class="hudBtn">🟢 NIVEAU 1 : FACILE</button>
+    <button id="skinBtn" class="hudBtn">🎨 SKIN : CARRÉ CYBER</button>
     <button id="soundBtn" class="hudBtn">🔊 SON : ON</button>
   </div>
   <canvas id="gameCanvas" width="960" height="540"></canvas>
@@ -111,13 +111,13 @@ GAME_HTML = """
 
 <script>
 // =============================================================================
-// A. PARAMÈTRES GLOBAUX & NIVEAUX
+// A. PARAMÈTRES GLOBAUX, NIVEAUX & CATALOGUE DE SKINS XP
 // =============================================================================
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
 const diffBtn = document.getElementById('diffBtn');
-const shapeBtn = document.getElementById('shapeBtn');
+const skinBtn = document.getElementById('skinBtn');
 const soundBtn = document.getElementById('soundBtn');
 
 const WALL_H = 65;
@@ -125,13 +125,22 @@ const FLOOR_Y = canvas.height - WALL_H;
 const CEIL_Y = WALL_H;
 
 const DIFFICULTIES = [
-  { name: 'FACILE',    icon: '🟢', color: '#00ff88', baseSpeed: 6.2,  accel: 0.0014, spawnGap: 410, maxSpikes: 1, shieldRate: 0.18, mult: 1.0 },
-  { name: 'MOYEN',     icon: '🟡', color: '#ffd900', baseSpeed: 8.0,  accel: 0.0024, spawnGap: 350, maxSpikes: 2, shieldRate: 0.12, mult: 1.5 },
-  { name: 'DIFFICILE', icon: '🔴', color: '#ff2666', baseSpeed: 10.0, accel: 0.0036, spawnGap: 310, maxSpikes: 3, shieldRate: 0.08, mult: 2.0 },
-  { name: 'EXTRÊME',   icon: '💀', color: '#ff00ff', baseSpeed: 12.2, accel: 0.0048, spawnGap: 285, maxSpikes: 3, shieldRate: 0.05, mult: 3.0 }
+  { id: 'FACILE',    label: 'NIVEAU 1 : FACILE',    icon: '🟢', color: '#00ff88', baseSpeed: 6.2,  accel: 0.0012, spawnGap: 410, maxSpikes: 1, shieldRate: 0.18, mult: 1.0, goalDist: 400 },
+  { id: 'MOYEN',     label: 'NIVEAU 2 : MOYEN',     icon: '🟡', color: '#ffd900', baseSpeed: 8.0,  accel: 0.0020, spawnGap: 350, maxSpikes: 2, shieldRate: 0.12, mult: 1.5, goalDist: 700 },
+  { id: 'DIFFICILE', label: 'NIVEAU 3 : DIFFICILE', icon: '🔴', color: '#ff2666', baseSpeed: 10.0, accel: 0.0030, spawnGap: 310, maxSpikes: 3, shieldRate: 0.08, mult: 2.0, goalDist: 1000 },
+  { id: 'EXTRÊME',   label: 'NIVEAU 4 : EXTRÊME',   icon: '💀', color: '#ff00ff', baseSpeed: 12.0, accel: 0.0040, spawnGap: 285, maxSpikes: 3, shieldRate: 0.05, mult: 3.0, goalDist: 1400 },
+  { id: 'INFINI',    label: 'MODE INFINI',          icon: '♾️', color: '#00f2ff', baseSpeed: 8.5,  accel: 0.0025, spawnGap: 330, maxSpikes: 3, shieldRate: 0.10, mult: 1.5, goalDist: null }
 ];
 
-const PLAYER_SHAPES = ['CARRÉ GD', 'CERCLE', 'TRIANGLE', 'LOSANGE'];
+// Catalogue des 6 skins débloquables avec l'XP
+const SKINS = [
+  { id: 'CARRE_CYBER', name: 'CARRÉ CYBER',       xpReq: 0,    color: '#00f2ff', accent: '#ffffff', trail: 'rgba(0, 242, 255, 0.32)' },
+  { id: 'ORBE_PLASMA', name: 'ORBE PLASMA',       xpReq: 250,  color: '#00ff88', accent: '#ccffea', trail: 'rgba(0, 255, 136, 0.32)' },
+  { id: 'FLECHE_SUP',  name: 'FLÈCHE SUPERSONIC', xpReq: 600,  color: '#ff2666', accent: '#ffd6e2', trail: 'rgba(255, 38, 102, 0.32)' },
+  { id: 'SHURIKEN',    name: 'ÉTOILE NINJA',      xpReq: 1200, color: '#b366ff', accent: '#f0e0ff', trail: 'rgba(179, 102, 255, 0.35)' },
+  { id: 'COURONNE',    name: 'COURONNE ROYALE',   xpReq: 2200, color: '#ffd900', accent: '#ffffff', trail: 'rgba(255, 217, 0, 0.35)' },
+  { id: 'PHENIX',      name: 'PHÉNIX OMEGA',      xpReq: 3500, color: '#ff7700', accent: '#00f2ff', trail: 'rgba(255, 119, 0, 0.38)' }
+];
 
 const THEMES = [
   { bg: '#0d071f', wall: '#1f1447', neon: '#8c33ff', grid: 'rgba(140, 51, 255, 0.18)' },
@@ -140,11 +149,17 @@ const THEMES = [
   { bg: '#1a1204', wall: '#3b280a', neon: '#ffaa00', grid: 'rgba(255, 170, 0, 0.18)' }
 ];
 
+// Sauvegardes locales (XP, Skins, Records, Niveaux gagnés)
+let totalXP = parseInt(localStorage.getItem('cyber_dash_xp_v1') || '0', 10);
+let skinIndex = parseInt(localStorage.getItem('cyber_dash_selected_skin') || '0', 10);
+if (skinIndex >= SKINS.length || totalXP < SKINS[skinIndex].xpReq) skinIndex = 0;
+
+let records = JSON.parse(localStorage.getItem('cyber_dash_gd_v2') || '{}');
+let completedLevels = JSON.parse(localStorage.getItem('cyber_dash_wins_v2') || '{}');
+
 let diffIndex = 0;
-let shapeIndex = 0;
 let soundOn = true;
-let state = 'MENU';
-let records = JSON.parse(localStorage.getItem('cyber_dash_gd_v1') || '{"FACILE":0,"MOYEN":0,"DIFFICILE":0,"EXTRÊME":0}');
+let state = 'MENU'; // 'MENU' | 'JEU' | 'GAMEOVER' | 'VICTORY'
 
 let scoreBonus = 0;
 let distance = 0;
@@ -154,18 +169,22 @@ let shakeTime = 0;
 let isNewRecord = false;
 let globalAngle = 0;
 let spawnTimer = 0;
+let lastEarnedXP = 0;
+let unlockBannerTimer = 0;
+let lastUnlockedSkinName = '';
+let finishPortal = null;
 
 const player = {
   x: 135,
-  y: FLOOR_Y - 38,
-  size: 38,
+  y: FLOOR_Y - 40,
+  size: 40,
   inverted: false,
   jumpSpeed: 29,
   hasShield: false,
   trail: []
 };
 
-let obstacles = []; // { type: 'SPIKE' | 'BLOCK', x, y, w, h, onTop }
+let obstacles = [];
 let crystals = [];
 let shields = [];
 let particles = [];
@@ -175,41 +194,107 @@ let particles = [];
 // =============================================================================
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-function playTone(freqStart, freqEnd, duration, type = 'sine', vol = 0.15) {
+function playTone(freqStart, freqEnd, duration, type = 'sine', vol = 0.15, delay = 0) {
   if (!soundOn) return;
   if (audioCtx.state === 'suspended') audioCtx.resume();
+  const startTime = audioCtx.currentTime + delay;
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = type;
-  osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + duration);
-  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.frequency.setValueAtTime(freqStart, startTime);
+  osc.frequency.exponentialRampToValueAtTime(freqEnd, startTime + duration);
+  gain.gain.setValueAtTime(vol, startTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
   osc.connect(gain);
   gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + duration);
+  osc.start(startTime);
+  osc.stop(startTime + duration);
+}
+
+function playVictoryFanfare() {
+  playTone(523.25, 523.25, 0.14, 'triangle', 0.18, 0.00);
+  playTone(659.25, 659.25, 0.14, 'triangle', 0.18, 0.12);
+  playTone(783.99, 783.99, 0.14, 'triangle', 0.18, 0.24);
+  playTone(1046.5, 1046.5, 0.45, 'triangle', 0.22, 0.36);
+}
+
+function playUnlockSound() {
+  playTone(587.33, 880, 0.15, 'sine', 0.2, 0.0);
+  playTone(880, 1174.66, 0.25, 'triangle', 0.22, 0.12);
 }
 
 // =============================================================================
-// C. CONTRÔLES BOUTONS & CLAVIER / TACTILE
+// C. GESTION DES XP & BOUTONS HUD
 // =============================================================================
+function addXP(amount) {
+  if (amount <= 0) return;
+  const oldXP = totalXP;
+  totalXP += amount;
+  localStorage.setItem('cyber_dash_xp_v1', totalXP);
+
+  // Vérifie si un nouveau skin vient d'être débloqué
+  for (let i = 0; i < SKINS.length; i++) {
+    if (oldXP < SKINS[i].xpReq && totalXP >= SKINS[i].xpReq) {
+      lastUnlockedSkinName = SKINS[i].name;
+      unlockBannerTimer = 210; // ~3.5 secondes
+      skinIndex = i; // Équipe automatiquement le nouveau skin
+      localStorage.setItem('cyber_dash_selected_skin', skinIndex);
+      updateSkinButtonUI();
+      playUnlockSound();
+    }
+  }
+}
+
+function getNextLockedSkin() {
+  for (let i = 0; i < SKINS.length; i++) {
+    if (totalXP < SKINS[i].xpReq) return SKINS[i];
+  }
+  return null;
+}
+
+function updateDiffButtonUI() {
+  const d = DIFFICULTIES[diffIndex];
+  const star = completedLevels[d.id] ? ' ⭐' : '';
+  diffBtn.textContent = `${d.icon} ${d.label}${star}`;
+  diffBtn.style.borderColor = d.color;
+  diffBtn.style.color = d.color;
+}
+
+function updateSkinButtonUI() {
+  const s = SKINS[skinIndex];
+  const unlocked = totalXP >= s.xpReq;
+  if (unlocked) {
+    skinBtn.textContent = `🎨 SKIN : ${s.name}`;
+    skinBtn.style.borderColor = s.color;
+    skinBtn.style.color = s.color;
+  } else {
+    skinBtn.textContent = `🔒 ${s.name} (${s.xpReq} XP)`;
+    skinBtn.style.borderColor = '#888888';
+    skinBtn.style.color = '#aaaaaa';
+  }
+}
+
+updateDiffButtonUI();
+updateSkinButtonUI();
+
 diffBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   diffIndex = (diffIndex + 1) % DIFFICULTIES.length;
-  const d = DIFFICULTIES[diffIndex];
-  diffBtn.textContent = `${d.icon} NIVEAU : ${d.name}`;
-  diffBtn.style.borderColor = d.color;
-  diffBtn.style.color = d.color;
-  playTone(400 + diffIndex * 140, 600 + diffIndex * 160, 0.1, 'triangle', 0.12);
-  if (state === 'JEU') startGame();
+  updateDiffButtonUI();
+  playTone(400 + diffIndex * 120, 600 + diffIndex * 140, 0.1, 'triangle', 0.12);
+  if (state === 'JEU' || state === 'VICTORY') startGame();
 });
 
-shapeBtn.addEventListener('click', (e) => {
+skinBtn.addEventListener('click', (e) => {
   e.stopPropagation();
-  shapeIndex = (shapeIndex + 1) % PLAYER_SHAPES.length;
-  shapeBtn.textContent = `🔷 FORME : ${PLAYER_SHAPES[shapeIndex]}`;
-  playTone(520, 780, 0.08, 'sine', 0.1);
+  skinIndex = (skinIndex + 1) % SKINS.length;
+  updateSkinButtonUI();
+  if (totalXP >= SKINS[skinIndex].xpReq) {
+    localStorage.setItem('cyber_dash_selected_skin', skinIndex);
+    playTone(540, 820, 0.08, 'sine', 0.12);
+  } else {
+    playTone(220, 160, 0.1, 'sawtooth', 0.1);
+  }
 });
 
 soundBtn.addEventListener('click', (e) => {
@@ -218,35 +303,82 @@ soundBtn.addEventListener('click', (e) => {
   soundBtn.textContent = soundOn ? '🔊 SON : ON' : '🔇 SON : OFF';
 });
 
+function getActiveSkin() {
+  // Si le joueur prévisualise un skin verrouillé dans le menu, on joue avec le dernier débloqué
+  if (totalXP >= SKINS[skinIndex].xpReq) return SKINS[skinIndex];
+  for (let i = SKINS.length - 1; i >= 0; i--) {
+    if (totalXP >= SKINS[i].xpReq) return SKINS[i];
+  }
+  return SKINS[0];
+}
+
+function handleAction() {
+  // Si un skin verrouillé est affiché sur le menu, on revient sur le skin actif au démarrage
+  if (totalXP < SKINS[skinIndex].xpReq) {
+    for (let i = SKINS.length - 1; i >= 0; i--) {
+      if (totalXP >= SKINS[i].xpReq) {
+        skinIndex = i;
+        updateSkinButtonUI();
+        break;
+      }
+    }
+  }
+
+  if (state === 'VICTORY') {
+    if (diffIndex < DIFFICULTIES.length - 1) {
+      diffIndex++;
+      updateDiffButtonUI();
+    }
+    startGame();
+    return;
+  }
+  if (state === 'MENU' || state === 'GAMEOVER') {
+    startGame();
+    return;
+  }
+  if (state === 'JEU') {
+    const activeSkin = getActiveSkin();
+    player.inverted = !player.inverted;
+    spawnParticles(player.x + player.size / 2, player.y + player.size / 2, activeSkin.color, 10);
+    playTone(player.inverted ? 350 : 600, player.inverted ? 750 : 280, 0.12, 'sine', 0.12);
+  }
+}
+
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  flipGravity();
+  handleAction();
 });
 
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown') {
     e.preventDefault();
-    flipGravity();
+    handleAction();
   }
 });
 
 // =============================================================================
-// D. LOGIQUE DE JEU & GÉNÉRATION DES PICS GEOMETRY DASH
+// D. LOGIQUE DE JEU & PORTAIL DE FIN
 // =============================================================================
 function getCurrentScore() {
   const diff = DIFFICULTIES[diffIndex];
   return Math.floor((distance + scoreBonus) * diff.mult);
 }
 
+function getProgressPercent() {
+  const diff = DIFFICULTIES[diffIndex];
+  if (!diff.goalDist) return null;
+  return Math.min(100, Math.floor((distance / diff.goalDist) * 100));
+}
+
 function spawnParticles(x, y, color, count = 14) {
   for (let i = 0; i < count; i++) {
     particles.push({
       x, y,
-      vx: (Math.random() - 0.65) * 9,
-      vy: (Math.random() - 0.5) * 9,
+      vx: (Math.random() - 0.5) * 11,
+      vy: (Math.random() - 0.5) * 11,
       life: 1.0,
       color,
-      size: Math.random() * 5 + 3
+      size: Math.random() * 6 + 3
     });
   }
 }
@@ -259,6 +391,8 @@ function startGame() {
   speed = diff.baseSpeed;
   isNewRecord = false;
   spawnTimer = 0;
+  finishPortal = null;
+  lastEarnedXP = 0;
 
   player.inverted = false;
   player.y = FLOOR_Y - player.size;
@@ -273,29 +407,15 @@ function startGame() {
   playTone(300, 700, 0.18, 'triangle', 0.15);
 }
 
-function flipGravity() {
-  if (state === 'MENU' || state === 'GAMEOVER') {
-    startGame();
-    return;
-  }
-  if (state === 'JEU') {
-    player.inverted = !player.inverted;
-    spawnParticles(player.x + player.size / 2, player.y + player.size / 2, '#00f2ff', 10);
-    playTone(player.inverted ? 350 : 600, player.inverted ? 750 : 280, 0.12, 'sine', 0.12);
-  }
-}
-
 function spawnWave() {
   const diff = DIFFICULTIES[diffIndex];
+  if (diff.goalDist && distance >= diff.goalDist - 45) return;
+
   const onTop = Math.random() < 0.5;
   const startX = canvas.width + 50;
   const spikeW = 42;
   const spikeH = 48;
 
-  // Motif aléatoire style Geometry Dash :
-  // 0 = Série de pics (1, 2 ou 3 pics côte à côte)
-  // 1 = Bloc néon + Pic pointu posé dessus
-  // 2 = Double pic décalé (un en bas, puis un en haut juste après)
   const pattern = Math.floor(Math.random() * 3);
   let totalWidth = spikeW;
 
@@ -308,7 +428,6 @@ function spawnWave() {
     }
     totalWidth = count * spikeW;
   } else if (pattern === 1) {
-    // Bloc plateforme + pic au bout
     const blockW = 46;
     const blockH = 46;
     const by = onTop ? CEIL_Y : (FLOOR_Y - blockH);
@@ -318,7 +437,6 @@ function spawnWave() {
     obstacles.push({ type: 'SPIKE', x: startX + 2, y: sy, w: spikeW, h: spikeH, onTop });
     totalWidth = blockW;
   } else {
-    // Pic sur un côté puis pic opposé légèrement plus loin
     const sy1 = onTop ? CEIL_Y : (FLOOR_Y - spikeH);
     obstacles.push({ type: 'SPIKE', x: startX, y: sy1, w: spikeW, h: spikeH, onTop });
 
@@ -329,7 +447,6 @@ function spawnWave() {
     }
   }
 
-  // Placement des récompenses à l'opposé du premier pic
   const itemX = startX + Math.min(totalWidth, 80) / 2;
   const itemY = onTop ? (FLOOR_Y - 42) : (CEIL_Y + 24);
 
@@ -344,9 +461,7 @@ function rectsCollide(ax, ay, aw, ah, bx, by, bw, bh) {
   return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
 }
 
-// Collision précise adaptée à la forme pointue d'un pic Geometry Dash
 function hitSpike(px, py, pw, ph, obs) {
-  // Zone centrale du pic (beaucoup plus juste qu'un grand rectangle)
   const hitX = obs.x + obs.w * 0.24;
   const hitW = obs.w * 0.52;
   const hitY = obs.onTop ? obs.y : (obs.y + obs.h * 0.22);
@@ -354,33 +469,69 @@ function hitSpike(px, py, pw, ph, obs) {
   return rectsCollide(px + 4, py + 4, pw - 8, ph - 8, hitX, hitY, hitW, hitH);
 }
 
+function saveRecordIfBest(finalScore) {
+  const diffId = DIFFICULTIES[diffIndex].id;
+  if (finalScore > (records[diffId] || 0)) {
+    records[diffId] = finalScore;
+    localStorage.setItem('cyber_dash_gd_v2', JSON.stringify(records));
+    isNewRecord = true;
+  }
+}
+
 function triggerGameOver(finalScore) {
-  const diffName = DIFFICULTIES[diffIndex].name;
   state = 'GAMEOVER';
   shakeTime = 16;
   spawnParticles(player.x + player.size / 2, player.y + player.size / 2, '#ff2666', 45);
   playTone(220, 55, 0.45, 'sawtooth', 0.22);
+  saveRecordIfBest(finalScore);
 
-  if (finalScore > (records[diffName] || 0)) {
-    records[diffName] = finalScore;
-    localStorage.setItem('cyber_dash_gd_v1', JSON.stringify(records));
-    isNewRecord = true;
+  // Attribution de l'XP (50% du score en cas de crash)
+  lastEarnedXP = Math.max(10, Math.floor(finalScore * 0.5));
+  addXP(lastEarnedXP);
+}
+
+function triggerVictory(finalScore) {
+  const diff = DIFFICULTIES[diffIndex];
+  state = 'VICTORY';
+  scoreBonus += 250;
+  const finalTotal = getCurrentScore();
+
+  completedLevels[diff.id] = true;
+  localStorage.setItem('cyber_dash_wins_v2', JSON.stringify(completedLevels));
+  updateDiffButtonUI();
+
+  saveRecordIfBest(finalTotal);
+  playVictoryFanfare();
+
+  // Attribution complète de l'XP + bonus victoire
+  lastEarnedXP = finalTotal + 150;
+  addXP(lastEarnedXP);
+
+  for (let k = 0; k < 5; k++) {
+    const colors = ['#00ff88', '#00f2ff', '#ffd900', '#ff2666', '#b366ff'];
+    spawnParticles(
+      200 + Math.random() * 560,
+      120 + Math.random() * 260,
+      colors[k % colors.length],
+      28
+    );
   }
 }
 
 function update() {
   const diff = DIFFICULTIES[diffIndex];
-  const scrollSpeed = (state === 'JEU') ? speed : 2.8;
+  const scrollSpeed = (state === 'JEU') ? speed : 2.5;
 
   gridX = (gridX - scrollSpeed) % 60;
-  globalAngle += 0.08;
+  globalAngle += 0.09;
   if (shakeTime > 0) shakeTime--;
+  if (unlockBannerTimer > 0) unlockBannerTimer--;
 
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.x += p.vx;
     p.y += p.vy;
-    p.life -= 0.04;
+    p.life -= 0.03;
     if (p.life <= 0) particles.splice(i, 1);
   }
 
@@ -389,6 +540,18 @@ function update() {
   speed += diff.accel;
   distance += speed * 0.05;
   const totalScore = getCurrentScore();
+
+  if (diff.goalDist && !finishPortal && distance >= diff.goalDist - 35) {
+    finishPortal = { x: canvas.width + 60, w: 64 };
+  }
+
+  if (finishPortal) {
+    finishPortal.x -= speed;
+    if (player.x + player.size >= finishPortal.x + 15) {
+      triggerVictory(totalScore);
+      return;
+    }
+  }
 
   const targetY = player.inverted ? CEIL_Y : (FLOOR_Y - player.size);
   if (player.y < targetY) player.y = Math.min(targetY, player.y + player.jumpSpeed);
@@ -456,16 +619,204 @@ function update() {
 }
 
 // =============================================================================
-// E. DESSIN DES PICS GEOMETRY DASH & DU JOUEUR
+// E. RENDU GRAPHIQUE DES 6 SKINS STYLÉS & DU DÉCOR
 // =============================================================================
+function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = false) {
+  const cx = x + size / 2;
+  const cy = y + size / 2;
+  const r = size / 2;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (isLockedPreview) ctx.globalAlpha = 0.45;
+
+  // Aura néon derrière le skin
+  ctx.shadowBlur = 14;
+  ctx.shadowColor = skin.color;
+
+  if (skin.id === 'CARRE_CYBER') {
+    // 1. Carré Cyber Geometry Dash
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.2;
+    ctx.fillRect(-r, -r, size, size);
+    ctx.strokeRect(-r, -r, size, size);
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#0d071f';
+    ctx.fillRect(-r * 0.55, -r * 0.45, r * 0.35, r * 0.35);
+    ctx.fillRect(r * 0.2, -r * 0.45, r * 0.35, r * 0.35);
+    ctx.fillRect(-r * 0.55, r * 0.2, r * 1.1, r * 0.28);
+
+  } else if (skin.id === 'ORBE_PLASMA') {
+    // 2. Orbe Plasma avec anneau orbital tournant
+    ctx.fillStyle = skin.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.rotate(globalAngle * 1.4);
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.05, r * 0.42, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+  } else if (skin.id === 'FLECHE_SUP') {
+    // 3. Vaisseau Flèche Supersonique orienté vers l'avant
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(r * 1.05, 0);
+    ctx.lineTo(-r * 0.9, -r * 0.85);
+    ctx.lineTo(-r * 0.45, 0);
+    ctx.lineTo(-r * 0.9, r * 0.85);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Cockpit lumineux
+    ctx.fillStyle = '#00f2ff';
+    ctx.beginPath();
+    ctx.moveTo(r * 0.35, 0);
+    ctx.lineTo(-r * 0.25, -r * 0.3);
+    ctx.lineTo(-r * 0.25, r * 0.3);
+    ctx.closePath();
+    ctx.fill();
+
+  } else if (skin.id === 'SHURIKEN') {
+    // 4. Étoile Ninja 8 branches rotative
+    ctx.rotate(globalAngle * (inverted ? -1.8 : 1.8));
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const spikes = 8;
+    for (let i = 0; i < spikes * 2; i++) {
+      const rad = (i % 2 === 0) ? r * 1.05 : r * 0.45;
+      const a = (i * Math.PI) / spikes;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#0d071f';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (skin.id === 'COURONNE') {
+    // 5. Couronne Royale Dorée avec rubis & saphirs
+    if (inverted) ctx.scale(1, -1);
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.95, r * 0.75);
+    ctx.lineTo(-r * 0.95, -r * 0.55);
+    ctx.lineTo(-r * 0.45, r * 0.05);
+    ctx.lineTo(0, -r * 0.85);
+    ctx.lineTo(r * 0.45, r * 0.05);
+    ctx.lineTo(r * 0.95, -r * 0.55);
+    ctx.lineTo(r * 0.95, r * 0.75);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Gemmes sur la couronne
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#ff2666';
+    ctx.beginPath(); ctx.arc(0, r * 0.32, r * 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#00f2ff';
+    ctx.beginPath(); ctx.arc(-r * 0.55, r * 0.38, r * 0.13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(r * 0.55, r * 0.38, r * 0.13, 0, Math.PI * 2); ctx.fill();
+
+  } else if (skin.id === 'PHENIX') {
+    // 6. Phénix Omega Légendaire (ailes flamboyantes + coeur cyan)
+    const flap = Math.sin(globalAngle * 2.2) * 0.18;
+    ctx.fillStyle = '#ff2666';
+    ctx.strokeStyle = '#ffd900';
+    ctx.lineWidth = 2;
+
+    // Ailes déployées
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.2);
+    ctx.lineTo(-r * 1.15, -r * (0.95 + flap));
+    ctx.lineTo(-r * 0.65, r * 0.25);
+    ctx.lineTo(-r * 1.0, r * 0.85);
+    ctx.lineTo(0, r * 0.45);
+    ctx.lineTo(r * 1.0, r * 0.85);
+    ctx.lineTo(r * 0.65, r * 0.25);
+    ctx.lineTo(r * 1.15, -r * (0.95 + flap));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Noyau énergétique cyan
+    ctx.fillStyle = '#00f2ff';
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.75);
+    ctx.lineTo(r * 0.42, 0);
+    ctx.lineTo(0, r * 0.75);
+    ctx.lineTo(-r * 0.42, 0);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawFinishPortal(portal) {
+  const x = portal.x;
+  const w = portal.w;
+  const h = FLOOR_Y - CEIL_Y;
+
+  ctx.save();
+  const grad = ctx.createLinearGradient(x, CEIL_Y, x + w, CEIL_Y);
+  grad.addColorStop(0, 'rgba(0, 255, 136, 0.15)');
+  grad.addColorStop(0.5, 'rgba(0, 255, 136, 0.75)');
+  grad.addColorStop(1, 'rgba(0, 242, 255, 0.2)');
+
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, CEIL_Y, w, h);
+
+  ctx.strokeStyle = '#00ff88';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(x + 8, CEIL_Y + 4, w - 16, h - 8);
+
+  const sq = 16;
+  for (let row = 0; row < Math.floor(h / sq); row++) {
+    ctx.fillStyle = (row % 2 === 0) ? '#ffffff' : '#00ff88';
+    ctx.fillRect(x + w / 2 - 8, CEIL_Y + row * sq, 8, sq);
+    ctx.fillStyle = (row % 2 === 0) ? '#00ff88' : '#ffffff';
+    ctx.fillRect(x + w / 2, CEIL_Y + row * sq, 8, sq);
+  }
+
+  ctx.translate(x - 14, CEIL_Y + h / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = 'bold 18px Segoe UI, sans-serif';
+  ctx.fillStyle = '#00ff88';
+  ctx.textAlign = 'center';
+  ctx.fillText('ARRIVÉE 100%', 0, 0);
+  ctx.restore();
+}
+
 function drawGeometrySpike(obs) {
   const cx = obs.x + obs.w / 2;
   const topY = obs.onTop ? (obs.y + obs.h) : obs.y;
   const baseY = obs.onTop ? obs.y : (obs.y + obs.h);
 
   ctx.save();
-
-  // 1. Corps principal du pic (dégradé noir/rouge néon style GD)
   const grad = ctx.createLinearGradient(obs.x, baseY, obs.x, topY);
   grad.addColorStop(0, '#14051a');
   grad.addColorStop(0.65, '#8a0e37');
@@ -479,9 +830,332 @@ function drawGeometrySpike(obs) {
   ctx.closePath();
   ctx.fill();
 
-  // 2. Facette gauche lumineuse (effet 3D biseauté Geometry Dash)
   ctx.fillStyle = 'rgba(255, 130, 170, 0.25)';
   ctx.beginPath();
   ctx.moveTo(cx, topY);
   ctx.lineTo(cx, baseY);
-  ctx.lineTo(obs.
+  ctx.lineTo(obs.x, baseY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, topY);
+  ctx.lineTo(obs.x + obs.w, baseY);
+  ctx.lineTo(obs.x, baseY);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawGeometryBlock(obs) {
+  ctx.save();
+  ctx.fillStyle = '#140826';
+  ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+  ctx.strokeStyle = '#ff2666';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(obs.x + 1, obs.y + 1, obs.w - 2, obs.h - 2);
+  ctx.strokeStyle = 'rgba(255, 38, 102, 0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(obs.x + 8, obs.y + 8, obs.w - 16, obs.h - 16);
+  ctx.restore();
+}
+
+function drawPolygon(sides, cx, cy, radius, rotation, fill, stroke) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rotation);
+  ctx.beginPath();
+  for (let i = 0; i < sides; i++) {
+    const a = (i * 2 * Math.PI) / sides;
+    const px = Math.cos(a) * radius;
+    const py = Math.sin(a) * radius;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function draw() {
+  const diff = DIFFICULTIES[diffIndex];
+  const theme = THEMES[diffIndex % THEMES.length];
+  const previewSkin = SKINS[skinIndex];
+  const activeSkin = getActiveSkin();
+
+  ctx.save();
+  if (shakeTime > 0) {
+    ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
+  }
+
+  // Fond & Grille
+  ctx.fillStyle = theme.bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = theme.grid;
+  ctx.lineWidth = 1;
+  for (let gx = gridX; gx < canvas.width; gx += 60) {
+    ctx.beginPath();
+    ctx.moveTo(gx, CEIL_Y);
+    ctx.lineTo(gx, FLOOR_Y);
+    ctx.stroke();
+  }
+
+  // Sol & Plafond
+  ctx.fillStyle = theme.wall;
+  ctx.fillRect(0, 0, canvas.width, CEIL_Y);
+  ctx.fillRect(0, FLOOR_Y, canvas.width, WALL_H);
+
+  ctx.strokeStyle = theme.neon;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, CEIL_Y); ctx.lineTo(canvas.width, CEIL_Y);
+  ctx.moveTo(0, FLOOR_Y); ctx.lineTo(canvas.width, FLOOR_Y);
+  ctx.stroke();
+
+  if (finishPortal) drawFinishPortal(finishPortal);
+
+  // Joueur en course
+  if (state === 'JEU' || state === 'VICTORY') {
+    player.trail.forEach((t, idx) => {
+      const alpha = (idx / player.trail.length) * 0.35;
+      ctx.fillStyle = activeSkin.trail;
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(t.x + player.size / 2, t.y + player.size / 2, player.size * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1.0;
+
+    drawStyledSkin(activeSkin, player.x, player.y, player.size, player.inverted, false);
+
+    if (player.hasShield) {
+      ctx.strokeStyle = '#00f2ff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(player.x + player.size / 2, player.y + player.size / 2, player.size * 0.78, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  // Obstacles
+  obstacles.forEach(obs => {
+    if (obs.type === 'SPIKE') drawGeometrySpike(obs);
+    else drawGeometryBlock(obs);
+  });
+
+  // Cristaux & Boucliers
+  crystals.forEach(c => drawPolygon(6, c.x, c.y, c.r, globalAngle, '#ffd900', '#ffffff'));
+
+  shields.forEach(s => {
+    ctx.strokeStyle = '#00f2ff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(0, 242, 255, 0.35)';
+    ctx.fill();
+  });
+
+  // Particules
+  particles.forEach(p => {
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  });
+  ctx.globalAlpha = 1.0;
+
+  // Bannière de déblocage de skin
+  if (unlockBannerTimer > 0) {
+    ctx.fillStyle = 'rgba(13, 7, 31, 0.92)';
+    ctx.strokeStyle = '#ffd900';
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(canvas.width / 2 - 220, FLOOR_Y + 10, 440, 44);
+    ctx.strokeRect(canvas.width / 2 - 220, FLOOR_Y + 10, 440, 44);
+
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 18px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`🔓 NOUVEAU SKIN DÉBLOQUÉ : ${lastUnlockedSkinName} !`, canvas.width / 2, FLOOR_Y + 38);
+  }
+
+  // HUD & Écrans
+  ctx.textAlign = 'center';
+  if (state === 'JEU') {
+    const totalScore = getCurrentScore();
+    const pct = getProgressPercent();
+
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 19px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`SCORE : ${totalScore}`, 20, 38);
+
+    ctx.fillStyle = '#ffd900';
+    ctx.font = 'bold 15px Segoe UI, sans-serif';
+    ctx.fillText(`⚡ ${totalXP} XP`, 165, 38);
+
+    if (pct !== null) {
+      const barW = 200;
+      const barH = 13;
+      const barX = 270;
+      const barY = 26;
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.fillRect(barX, barY, barW, barH);
+      ctx.strokeStyle = diff.color;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(barX, barY, barW, barH);
+
+      ctx.fillStyle = diff.color;
+      ctx.fillRect(barX + 2, barY + 2, (barW - 4) * (pct / 100), barH - 4);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px Segoe UI, sans-serif';
+      ctx.fillText(`${pct}%`, barX + barW + 8, 37);
+    }
+  } else if (state === 'MENU') {
+    ctx.fillStyle = 'rgba(13, 7, 31, 0.74)';
+    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
+
+    // Barre XP globale en haut à gauche du menu
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 18px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`⚡ XP TOTAL : ${totalXP} XP`, 22, 38);
+
+    const isUnlocked = totalXP >= previewSkin.xpReq;
+    drawStyledSkin(previewSkin, canvas.width / 2 - 28, 92, 56, false, !isUnlocked);
+
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 15px Segoe UI, sans-serif';
+    ctx.fillStyle = isUnlocked ? previewSkin.color : '#ff7777';
+    const skinStatus = isUnlocked
+      ? `SKIN : ${previewSkin.name} (DÉBLOQUÉ)`
+      : `🔒 ${previewSkin.name} — Requis : ${previewSkin.xpReq} XP (Manque ${previewSkin.xpReq - totalXP} XP)`;
+    ctx.fillText(skinStatus, canvas.width / 2, 172);
+
+    ctx.font = 'bold 48px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00f2ff';
+    ctx.fillText('CYBER DASH', canvas.width / 2, 224);
+
+    const goalText = diff.goalDist ? `Objectif : ${diff.goalDist} m` : 'Survie illimitée';
+    ctx.font = 'bold 19px Segoe UI, sans-serif';
+    ctx.fillStyle = diff.color;
+    ctx.fillText(`${diff.icon} ${diff.label} — ${goalText}`, canvas.width / 2, 258);
+
+    const nextSkin = getNextLockedSkin();
+    ctx.font = '16px Segoe UI, sans-serif';
+    ctx.fillStyle = '#d0c4ff';
+    if (nextSkin) {
+      ctx.fillText(`Prochain skin à débloquer : ${nextSkin.name} à ${nextSkin.xpReq} XP`, canvas.width / 2, 296);
+    } else {
+      ctx.fillText('🏆 Tous les skins légendaires sont débloqués !', canvas.width / 2, 296);
+    }
+
+    const bestInMode = records[diff.id] || 0;
+    const statusBadge = completedLevels[diff.id] ? '⭐ TERMINÉ' : 'NON TERMINÉ';
+    ctx.font = 'bold 19px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`RECORD : ${bestInMode}  •  STATUT : ${statusBadge}`, canvas.width / 2, 344);
+
+    ctx.font = 'bold 22px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00ff88';
+    ctx.fillText('▶ CLIQUEZ POUR COMMENCER', canvas.width / 2, 412);
+
+  } else if (state === 'GAMEOVER') {
+    const finalScore = getCurrentScore();
+    const bestInMode = records[diff.id] || 0;
+    const pct = getProgressPercent();
+
+    ctx.fillStyle = 'rgba(13, 7, 31, 0.78)';
+    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
+
+    ctx.font = 'bold 44px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ff2666';
+    ctx.fillText('CRASH SUR UN PIC !', canvas.width / 2, 175);
+
+    if (pct !== null) {
+      ctx.font = 'bold 22px Segoe UI, sans-serif';
+      ctx.fillStyle = diff.color;
+      ctx.fillText(`Progression : ${pct}%`, canvas.width / 2, 215);
+    }
+
+    ctx.font = 'bold 24px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`Score : ${finalScore}   |   Record : ${bestInMode}`, canvas.width / 2, 260);
+
+    ctx.font = 'bold 21px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`⚡ +${lastEarnedXP} XP gagnés (Total : ${totalXP} XP)`, canvas.width / 2, 302);
+
+    if (isNewRecord) {
+      ctx.font = 'bold 20px Segoe UI, sans-serif';
+      ctx.fillStyle = '#00ff88';
+      ctx.fillText('★ NOUVEAU RECORD ! ★', canvas.width / 2, 340);
+    }
+
+    ctx.font = 'bold 22px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00f2ff';
+    ctx.fillText('↻ CLIQUEZ POUR RÉESSAYER', canvas.width / 2, 408);
+
+  } else if (state === 'VICTORY') {
+    const finalScore = getCurrentScore();
+    const bestInMode = records[diff.id] || 0;
+
+    ctx.fillStyle = 'rgba(4, 26, 20, 0.80)';
+    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
+
+    ctx.font = 'bold 46px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00ff88';
+    ctx.fillText('🏆 NIVEAU TERMINÉ ! 100%', canvas.width / 2, 172);
+
+    ctx.font = 'bold 21px Segoe UI, sans-serif';
+    ctx.fillStyle = diff.color;
+    ctx.fillText(`${diff.label} COMPLÉTÉ (+250 pts bonus)`, canvas.width / 2, 214);
+
+    ctx.font = 'bold 24px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`Score Final : ${finalScore}   |   Record : ${bestInMode}`, canvas.width / 2, 260);
+
+    ctx.font = 'bold 22px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`⚡ +${lastEarnedXP} XP GAGNÉS ! (Total : ${totalXP} XP)`, canvas.width / 2, 304);
+
+    const nextLabel = (diffIndex < DIFFICULTIES.length - 1)
+      ? `▶ CLIQUEZ POUR PASSER AU ${DIFFICULTIES[diffIndex + 1].label}`
+      : '▶ CLIQUEZ POUR JOUER EN MODE INFINI';
+
+    ctx.font = 'bold 22px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00f2ff';
+    ctx.fillText(nextLabel, canvas.width / 2, 408);
+  }
+
+  ctx.restore();
+}
+
+// =============================================================================
+// F. BOUCLE PRINCIPALE
+// =============================================================================
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
+"""
+
+# ==============================================================================
+# 3. AFFICHAGE DU COMPOSANT DANS STREAMLIT
+# ==============================================================================
+components.html(GAME_HTML, height=620, scrolling=False)
