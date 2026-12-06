@@ -107,14 +107,14 @@ GAME_HTML = """
     color: #0d071f;
   }
 
-  /* Fenêtre modale de la Boutique Premium (Monnaie Réelle) */
+  /* Fenêtre modale de la Boutique Premium */
   #shopOverlay {
     display: none;
     position: absolute;
     inset: 0;
-    background: rgba(9, 4, 24, 0.94);
+    background: rgba(9, 4, 24, 0.96);
     z-index: 25;
-    padding: 18px 24px;
+    padding: 14px 22px;
     flex-direction: column;
     justify-content: space-between;
   }
@@ -126,85 +126,75 @@ GAME_HTML = """
     justify-content: space-between;
     align-items: center;
     border-bottom: 1.5px solid rgba(255, 217, 0, 0.35);
-    padding-bottom: 8px;
+    padding-bottom: 6px;
   }
   .shopTitle {
-    font-size: 21px;
+    font-size: 19px;
     font-weight: 800;
     color: #ffd900;
-    letter-spacing: 0.5px;
   }
   .closeShopBtn {
     background: #ff2666;
     color: #ffffff;
     border: none;
     border-radius: 8px;
-    padding: 6px 14px;
+    padding: 5px 13px;
     font-weight: bold;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12.5px;
   }
   .shopGrid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin: 10px 0;
+    gap: 8px;
+    margin: 8px 0;
     flex: 1;
   }
   .shopCard {
     background: rgba(28, 17, 64, 0.95);
     border: 1.5px solid #8c33ff;
     border-radius: 10px;
-    padding: 10px 12px;
+    padding: 8px 11px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: transform 0.15s ease, border-color 0.15s ease;
-  }
-  .shopCard:hover {
-    transform: translateY(-2px);
-    border-color: #00f2ff;
   }
   .shopCard.vipCard {
     border: 2px solid #ffd900;
     background: linear-gradient(160deg, rgba(61, 38, 5, 0.95), rgba(31, 20, 71, 0.95));
   }
   .cardBadge {
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: bold;
     text-transform: uppercase;
-    padding: 2px 7px;
+    padding: 2px 6px;
     border-radius: 5px;
     display: inline-block;
     width: fit-content;
-    margin-bottom: 4px;
-  }
-  .cardTitle {
-    font-size: 14.5px;
-    font-weight: bold;
-    color: #ffffff;
     margin-bottom: 3px;
   }
+  .cardTitle {
+    font-size: 13.5px;
+    font-weight: bold;
+    color: #ffffff;
+    margin-bottom: 2px;
+  }
   .cardDesc {
-    font-size: 11.5px;
+    font-size: 11px;
     color: #cfc6f5;
-    line-height: 1.3;
+    line-height: 1.25;
   }
   .buyBtn {
-    margin-top: 8px;
+    margin-top: 6px;
     width: 100%;
-    padding: 6px 0;
+    padding: 5px 0;
     border-radius: 7px;
     border: none;
     font-weight: 800;
-    font-size: 13px;
+    font-size: 12.5px;
     cursor: pointer;
     background: #00ff88;
     color: #090418;
-    transition: opacity 0.15s;
-  }
-  .buyBtn:hover {
-    opacity: 0.9;
   }
   .buyBtn.vipBuy {
     background: linear-gradient(90deg, #ffd900, #ff9900);
@@ -216,38 +206,45 @@ GAME_HTML = """
     border: 1px solid #00ff88;
     cursor: default;
   }
-  .shopFooter {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11.5px;
-    color: #aaa0d6;
-    border-top: 1px solid rgba(255,255,255,0.12);
-    padding-top: 6px;
-  }
 
-  /* Fenêtre de confirmation paiement */
-  #checkoutModal {
-    display: none;
-    position: absolute;
-    inset: 0;
-    background: rgba(5, 2, 15, 0.88);
-    z-index: 40;
-    align-items: center;
-    justify-content: center;
-  }
-  #checkoutModal.open {
+  /* Barre d'activation de code après paiement */
+  .redeemBar {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(20, 12, 48, 0.95);
+    border: 1.5px solid #00f2ff;
+    border-radius: 8px;
+    padding: 6px 12px;
   }
-  .checkoutBox {
-    background: #170d38;
-    border: 2px solid #ffd900;
-    border-radius: 14px;
-    padding: 20px 26px;
-    width: 380px;
-    max-width: 90%;
-    text-align: center;
-    box-shadow: 0 0 30px rgba(255, 217, 0, 0.4);
+  .redeemInput {
+    background: #0d071f;
+    border: 1px solid #8c33ff;
+    border-radius: 6px;
+    color: #ffffff;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    font-weight: bold;
+    width: 210px;
+    text-transform: uppercase;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .redeemBtn {
+    background: #00f2ff;
+    color: #090418;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  #redeemMsg {
+    font-size: 12px;
+    font-weight: bold;
+    color: #ffd900;
   }
 </style>
 </head>
@@ -261,7 +258,7 @@ GAME_HTML = """
     <button id="soundBtn" class="hudBtn">🔊 ON</button>
   </div>
 
-  <!-- BOUTIQUE PREMIUM (MONNAIE RÉELLE) -->
+  <!-- BOUTIQUE PREMIUM (PAIEMENT RÉEL + CODE D'ACTIVATION) -->
   <div id="shopOverlay">
     <div class="shopHeader">
       <div class="shopTitle">🛒 BOUTIQUE CYBER DASH — PASS VIP & SKINS EXCLUSIFS</div>
@@ -270,22 +267,13 @@ GAME_HTML = """
 
     <div id="shopGrid" class="shopGrid"></div>
 
-    <div class="shopFooter">
-      <span id="shopWalletInfo">⚡ Solde actuel : 0 XP | Statut : Joueur Standard</span>
-      <span>💳 Paiement sécurisé (Carte / Apple Pay / Google Pay)</span>
-    </div>
-  </div>
-
-  <!-- FENÊTRE DE VALIDATION D'ACHAT -->
-  <div id="checkoutModal">
-    <div class="checkoutBox">
-      <div style="font-size:18px; font-weight:bold; color:#ffd900; margin-bottom:8px;" id="checkoutTitle">Confirmation d'achat</div>
-      <div style="font-size:13.5px; color:#e0d8ff; margin-bottom:14px;" id="checkoutDesc"></div>
-      <div style="font-size:22px; font-weight:900; color:#00ff88; margin-bottom:16px;" id="checkoutPrice"></div>
-      <div style="display:flex; gap:10px; justify-content:center;">
-        <button id="confirmPayBtn" style="background:#00ff88; color:#090418; border:none; padding:9px 18px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:13px;">💳 PAYER MAINTENANT</button>
-        <button id="cancelPayBtn" style="background:#33265c; color:#ffffff; border:none; padding:9px 16px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:13px;">Annuler</button>
+    <div class="redeemBar">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:12px; color:#00f2ff; font-weight:bold;">🔑 Déjà payé ? Code :</span>
+        <input id="redeemInput" class="redeemInput" type="text" placeholder="EX: VIP-OMEGA-2026" />
+        <button id="redeemBtn" class="redeemBtn">ACTIVER</button>
       </div>
+      <span id="redeemMsg">Entrez le code reçu après paiement</span>
     </div>
   </div>
 
@@ -294,7 +282,7 @@ GAME_HTML = """
 
 <script>
 // =============================================================================
-// A. PARAMÈTRES BOUTIQUE MONNAIE RÉELLE, 10 ÉTAPES & 16 SKINS
+// A. PARAMÈTRES BOUTIQUE, 10 ÉTAPES (VITESSE NORMALE) & 16 SKINS
 // =============================================================================
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -304,14 +292,9 @@ const shopBtn = document.getElementById('shopBtn');
 const shopOverlay = document.getElementById('shopOverlay');
 const closeShopBtn = document.getElementById('closeShopBtn');
 const shopGrid = document.getElementById('shopGrid');
-const shopWalletInfo = document.getElementById('shopWalletInfo');
-
-const checkoutModal = document.getElementById('checkoutModal');
-const checkoutTitle = document.getElementById('checkoutTitle');
-const checkoutDesc = document.getElementById('checkoutDesc');
-const checkoutPrice = document.getElementById('checkoutPrice');
-const confirmPayBtn = document.getElementById('confirmPayBtn');
-const cancelPayBtn = document.getElementById('cancelPayBtn');
+const redeemInput = document.getElementById('redeemInput');
+const redeemBtn = document.getElementById('redeemBtn');
+const redeemMsg = document.getElementById('redeemMsg');
 
 const diffBtn = document.getElementById('diffBtn');
 const skinBtn = document.getElementById('skinBtn');
@@ -321,10 +304,7 @@ const WALL_H = 65;
 const FLOOR_Y = canvas.height - WALL_H;
 const CEIL_Y = WALL_H;
 
-// Passe à true et renseigne tes liens Stripe/Gumroad pour encaisser en réel
-const REAL_PAYMENT_MODE = false;
-
-// Articles en monnaie réelle (€)
+// REMPLACE chaque paymentUrl par le vrai lien de ton produit Gumroad / Stripe
 const SHOP_ITEMS = [
   {
     id: 'VIP_PASS',
@@ -335,8 +315,8 @@ const SHOP_ITEMS = [
     title: 'PASS VIP ÉTERNEL',
     desc: 'XP ×2 à vie + Bouclier offert au départ de chaque étape + Skin EMPÉREUR VIP exclusif !',
     priceLabel: '4,99 €',
-    vipSkinId: 'EMPEREUR_VIP',
-    paymentUrl: 'https://buy.stripe.com/exemple-vip'
+    secretCode: 'VIP-OMEGA-2026',
+    paymentUrl: 'https://gumroad.com'
   },
   {
     id: 'SKIN_TROU_NOIR',
@@ -348,7 +328,8 @@ const SHOP_ITEMS = [
     title: 'TROU NOIR SUPRÊME',
     desc: 'Skin collector exclusif introuvable avec l’XP : vortex gravitationnel animé.',
     priceLabel: '2,99 €',
-    paymentUrl: 'https://buy.stripe.com/exemple-trounoir'
+    secretCode: 'BLACKHOLE-99',
+    paymentUrl: 'https://gumroad.com'
   },
   {
     id: 'SKIN_ZEUS',
@@ -360,7 +341,8 @@ const SHOP_ITEMS = [
     title: 'ZEUS FOUDRE DIVINE',
     desc: 'Skin collector exclusif avec éclairs électriques haute tension permanents.',
     priceLabel: '3,49 €',
-    paymentUrl: 'https://buy.stripe.com/exemple-zeus'
+    secretCode: 'ZEUS-BOLT-77',
+    paymentUrl: 'https://gumroad.com'
   },
   {
     id: 'SKIN_LEVIATHAN',
@@ -372,7 +354,8 @@ const SHOP_ITEMS = [
     title: 'LÉVIATHAN D’OR PUR',
     desc: 'Dragon impérial forgé en or massif avec aura royale dorée.',
     priceLabel: '3,99 €',
-    paymentUrl: 'https://buy.stripe.com/exemple-leviathan'
+    secretCode: 'DRAGON-GOLD-88',
+    paymentUrl: 'https://gumroad.com'
   },
   {
     id: 'XP_PACK_5000',
@@ -384,7 +367,8 @@ const SHOP_ITEMS = [
     title: '+5 000 XP INSTANTANÉS',
     desc: 'Débloque immédiatement plusieurs skins de la collection XP !',
     priceLabel: '1,99 €',
-    paymentUrl: 'https://buy.stripe.com/exemple-5000xp'
+    secretCode: 'XP5000-BOOST',
+    paymentUrl: 'https://gumroad.com'
   },
   {
     id: 'XP_PACK_15000',
@@ -396,26 +380,26 @@ const SHOP_ITEMS = [
     title: '+15 000 XP INSTANTANÉS',
     desc: 'Propulse ton compte vers les skins légendaires en un clic !',
     priceLabel: '4,49 €',
-    paymentUrl: 'https://buy.stripe.com/exemple-15000xp'
+    secretCode: 'XP15000-MAX',
+    paymentUrl: 'https://gumroad.com'
   }
 ];
 
-// 10 Étapes progressives à rythme doux (Mode Flying sur étapes 5 à 10 + Infini)
+// Vitesse normale et fluide sur les 10 étapes (Mode Flying sur étapes 5 à 10 + Infini)
 const STAGES = [
-  { id: 'ETAPE_1',  label: 'ÉTAPE 1 : INITIATION',         icon: '🟢', color: '#00ff88', baseSpeed: 4.4, accel: 0.0003, spawnGap: 430, maxSpikes: 1, shieldRate: 0.22, turboRate: 0.00, laserRate: 0.00, magnetRate: 0.00, mult: 1.0, goalDist: 300,  flightMode: 'NONE',  desc: 'Rythme calme — Pics simples pour maîtriser la gravité !' },
-  { id: 'ETAPE_2',  label: 'ÉTAPE 2 : DOUBLE PICS',        icon: '🟡', color: '#ffd900', baseSpeed: 4.8, accel: 0.0004, spawnGap: 410, maxSpikes: 2, shieldRate: 0.20, turboRate: 0.00, laserRate: 0.00, magnetRate: 0.00, mult: 1.2, goalDist: 420,  flightMode: 'NONE',  desc: 'Paires de pics collés et blocs néon à vitesse douce.' },
-  { id: 'ETAPE_3',  label: 'ÉTAPE 3 : TURBO BOOST',        icon: '🟠', color: '#ff9900', baseSpeed: 5.2, accel: 0.0005, spawnGap: 395, maxSpikes: 2, shieldRate: 0.18, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.00, mult: 1.5, goalDist: 550,  flightMode: 'NONE',  desc: 'Passe sur les PADS TURBO ⚡ pour accélérer et gagner des bonus !' },
-  { id: 'ETAPE_4',  label: 'ÉTAPE 4 : TRIPLE PICS',        icon: '🔴', color: '#ff2666', baseSpeed: 5.6, accel: 0.0006, spawnGap: 380, maxSpikes: 3, shieldRate: 0.16, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.00, mult: 1.8, goalDist: 680,  flightMode: 'NONE',  desc: 'Séries de 3 pics Geometry Dash à rythme maîtrisé !' },
-  { id: 'ETAPE_5',  label: 'ÉTAPE 5 : ENVOL LASER 🚀',     icon: '🟣', color: '#b366ff', baseSpeed: 6.0, accel: 0.0006, spawnGap: 375, maxSpikes: 2, shieldRate: 0.16, turboRate: 0.22, laserRate: 0.32, magnetRate: 0.00, mult: 2.1, goalDist: 820,  flightMode: 'MIXED', desc: 'NOUVEAU : Lasers + Portail FLYING 🚀 (Maintiens clic/ESPACE pour voler) !' },
-  { id: 'ETAPE_6',  label: 'ÉTAPE 6 : ESCADRILLE 🚀',      icon: '🔵', color: '#00f2ff', baseSpeed: 6.3, accel: 0.0007, spawnGap: 365, maxSpikes: 3, shieldRate: 0.16, turboRate: 0.20, laserRate: 0.00, magnetRate: 0.25, mult: 2.5, goalDist: 960,  flightMode: 'FULL',  desc: '100% MODE FLYING 🚀 + AIMANT 🧲 — Slalome en douceur entre les piliers !' },
-  { id: 'ETAPE_7',  label: 'ÉTAPE 7 : PLUIE DE PICS 🚀',   icon: '🌪️', color: '#ff5588', baseSpeed: 6.7, accel: 0.0008, spawnGap: 355, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.35, laserRate: 0.20, magnetRate: 0.22, mult: 2.9, goalDist: 1120, flightMode: 'MIXED', desc: 'Alternance fluide Gravité & Flying 🚀 avec turbos !' },
-  { id: 'ETAPE_8',  label: 'ÉTAPE 8 : TEMPÊTE VOLANTE 🚀', icon: '⚡', color: '#ff00ff', baseSpeed: 7.0, accel: 0.0009, spawnGap: 345, maxSpikes: 3, shieldRate: 0.13, turboRate: 0.30, laserRate: 0.35, magnetRate: 0.24, mult: 3.3, goalDist: 1300, flightMode: 'MIXED', desc: 'Lasers, triples pics et mines spatiales 🚀 !' },
-  { id: 'ETAPE_9',  label: 'ÉTAPE 9 : CITADELLE CYBER 🚀', icon: '💎', color: '#00ffcc', baseSpeed: 7.4, accel: 0.0010, spawnGap: 340, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.26, mult: 3.8, goalDist: 1500, flightMode: 'FULL',  desc: '100% FLYING 🚀 (×3.8 pts) — Jackpot XP à l’arrivée !' },
-  { id: 'ETAPE_10', label: 'ÉTAPE 10 : LÉGENDE OMEGA 🚀',  icon: '👑', color: '#ffd900', baseSpeed: 7.8, accel: 0.0011, spawnGap: 330, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.40, laserRate: 0.35, magnetRate: 0.28, mult: 4.5, goalDist: 1800, flightMode: 'MIXED', desc: 'L’ÉPREUVE FINALE (×4.5 pts) — Gravité + Envol final 🚀 !' },
-  { id: 'INFINI',   label: 'MODE INFINI 🚀',               icon: '♾️', color: '#00ff88', baseSpeed: 6.2, accel: 0.0008, spawnGap: 355, maxSpikes: 3, shieldRate: 0.15, turboRate: 0.28, laserRate: 0.25, magnetRate: 0.24, mult: 2.0, goalDist: null, flightMode: 'MIXED', desc: 'Survie infinie — Alterne entre Gravité et Flying 🚀 !' }
+  { id: 'ETAPE_1',  label: 'ÉTAPE 1 : INITIATION',         icon: '🟢', color: '#00ff88', baseSpeed: 6.8,  accel: 0.0008, spawnGap: 390, maxSpikes: 1, shieldRate: 0.20, turboRate: 0.00, laserRate: 0.00, magnetRate: 0.00, mult: 1.0, goalDist: 350,  flightMode: 'NONE',  desc: 'Pics simples — Rythme normal pour maîtriser la gravité !' },
+  { id: 'ETAPE_2',  label: 'ÉTAPE 2 : DOUBLE PICS',        icon: '🟡', color: '#ffd900', baseSpeed: 7.4,  accel: 0.0010, spawnGap: 370, maxSpikes: 2, shieldRate: 0.18, turboRate: 0.00, laserRate: 0.00, magnetRate: 0.00, mult: 1.2, goalDist: 500,  flightMode: 'NONE',  desc: 'Paires de pics collés et blocs néon.' },
+  { id: 'ETAPE_3',  label: 'ÉTAPE 3 : TURBO BOOST',        icon: '🟠', color: '#ff9900', baseSpeed: 7.8,  accel: 0.0011, spawnGap: 355, maxSpikes: 2, shieldRate: 0.16, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.00, mult: 1.5, goalDist: 650,  flightMode: 'NONE',  desc: 'Passe sur les PADS TURBO ⚡ pour accélérer !' },
+  { id: 'ETAPE_4',  label: 'ÉTAPE 4 : TRIPLE PICS',        icon: '🔴', color: '#ff2666', baseSpeed: 8.3,  accel: 0.0012, spawnGap: 345, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.00, mult: 1.8, goalDist: 800,  flightMode: 'NONE',  desc: 'Séries de 3 pics Geometry Dash — Réflexes requis !' },
+  { id: 'ETAPE_5',  label: 'ÉTAPE 5 : ENVOL LASER 🚀',     icon: '🟣', color: '#b366ff', baseSpeed: 8.7,  accel: 0.0013, spawnGap: 340, maxSpikes: 2, shieldRate: 0.14, turboRate: 0.22, laserRate: 0.34, magnetRate: 0.00, mult: 2.1, goalDist: 950,  flightMode: 'MIXED', desc: 'Lasers + Portail FLYING 🚀 (Maintiens clic/ESPACE pour voler) !' },
+  { id: 'ETAPE_6',  label: 'ÉTAPE 6 : ESCADRILLE 🚀',      icon: '🔵', color: '#00f2ff', baseSpeed: 9.0,  accel: 0.0014, spawnGap: 335, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.20, laserRate: 0.00, magnetRate: 0.24, mult: 2.5, goalDist: 1150, flightMode: 'FULL',  desc: '100% MODE FLYING 🚀 + AIMANT 🧲 — Slalome entre les piliers !' },
+  { id: 'ETAPE_7',  label: 'ÉTAPE 7 : PLUIE DE PICS 🚀',   icon: '🌪️', color: '#ff5588', baseSpeed: 9.4,  accel: 0.0015, spawnGap: 325, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.35, laserRate: 0.20, magnetRate: 0.22, mult: 2.9, goalDist: 1350, flightMode: 'MIXED', desc: 'Alternance rapide Gravité & Flying 🚀 avec turbos !' },
+  { id: 'ETAPE_8',  label: 'ÉTAPE 8 : TEMPÊTE VOLANTE 🚀', icon: '⚡', color: '#ff00ff', baseSpeed: 9.8,  accel: 0.0016, spawnGap: 315, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.30, laserRate: 0.36, magnetRate: 0.24, mult: 3.3, goalDist: 1550, flightMode: 'MIXED', desc: 'Lasers fréquents, triples pics et mines spatiales 🚀 !' },
+  { id: 'ETAPE_9',  label: 'ÉTAPE 9 : CITADELLE CYBER 🚀', icon: '💎', color: '#00ffcc', baseSpeed: 10.3, accel: 0.0018, spawnGap: 310, maxSpikes: 3, shieldRate: 0.11, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.26, mult: 3.8, goalDist: 1800, flightMode: 'FULL',  desc: '100% FLYING 🚀 (×3.8 pts) — Jackpot XP à l’arrivée !' },
+  { id: 'ETAPE_10', label: 'ÉTAPE 10 : LÉGENDE OMEGA 🚀',  icon: '👑', color: '#ffd900', baseSpeed: 10.8, accel: 0.0020, spawnGap: 300, maxSpikes: 3, shieldRate: 0.10, turboRate: 0.40, laserRate: 0.36, magnetRate: 0.28, mult: 4.5, goalDist: 2100, flightMode: 'MIXED', desc: 'L’ÉPREUVE FINALE (×4.5 pts) — Gravité + Envol final 🚀 !' },
+  { id: 'INFINI',   label: 'MODE INFINI 🚀',               icon: '♾️', color: '#00ff88', baseSpeed: 8.5,  accel: 0.0015, spawnGap: 325, maxSpikes: 3, shieldRate: 0.13, turboRate: 0.28, laserRate: 0.25, magnetRate: 0.24, mult: 2.0, goalDist: null, flightMode: 'MIXED', desc: 'Survie infinie — Alterne entre Gravité et Flying 🚀 !' }
 ];
 
-// 12 Skins XP + 4 Skins Exclusifs Boutique (16 Skins au total)
 const SKINS = [
   { id: 'CARRE_CYBER',   name: 'CARRÉ CYBER',       xpReq: 0,     exclusive: false, color: '#00f2ff', accent: '#ffffff', trail: 'rgba(0, 242, 255, 0.32)' },
   { id: 'ORBE_PLASMA',   name: 'ORBE PLASMA',       xpReq: 500,   exclusive: false, color: '#00ff88', accent: '#ccffea', trail: 'rgba(0, 255, 136, 0.32)' },
@@ -429,14 +413,12 @@ const SKINS = [
   { id: 'DRAGON_CYBER',  name: 'DRAGON CYBER',      xpReq: 16000, exclusive: false, color: '#00ff66', accent: '#ff2666', trail: 'rgba(0, 255, 102, 0.38)' },
   { id: 'PHENIX',        name: 'PHÉNIX OMEGA',      xpReq: 20000, exclusive: false, color: '#ff7700', accent: '#00f2ff', trail: 'rgba(255, 119, 0, 0.40)' },
   { id: 'DIEU_COSMIQUE', name: 'DIEU COSMIQUE',     xpReq: 25000, exclusive: false, color: '#ffffff', accent: '#00f2ff', trail: 'rgba(255, 255, 255, 0.42)' },
-  // 4 Skins Exclusifs Boutique (Monnaie Réelle / VIP)
-  { id: 'EMPEREUR_VIP',  name: 'EMPÉREUR VIP 👑',   xpReq: 0,     exclusive: true,  shopLabel: 'Inclus avec Pass VIP', color: '#ffd900', accent: '#ff2666', trail: 'rgba(255, 217, 0, 0.45)' },
+  { id: 'EMPEREUR_VIP',  name: 'EMPÉREUR VIP 👑',   xpReq: 0,     exclusive: true,  shopLabel: 'Pass VIP (4,99 €)',    color: '#ffd900', accent: '#ff2666', trail: 'rgba(255, 217, 0, 0.45)' },
   { id: 'TROU_NOIR',     name: 'TROU NOIR 🌌',      xpReq: 0,     exclusive: true,  shopLabel: 'Boutique (2,99 €)',    color: '#b366ff', accent: '#00f2ff', trail: 'rgba(179, 102, 255, 0.45)' },
   { id: 'ZEUS_FOUDRE',   name: 'ZEUS FOUDRE ⚡',    xpReq: 0,     exclusive: true,  shopLabel: 'Boutique (3,49 €)',    color: '#00f2ff', accent: '#ffd900', trail: 'rgba(0, 242, 255, 0.45)' },
   { id: 'LEVIATHAN_OR',  name: 'LÉVIATHAN OR 🐲',   xpReq: 0,     exclusive: true,  shopLabel: 'Boutique (3,99 €)',    color: '#ffaa00', accent: '#ffffff', trail: 'rgba(255, 170, 0, 0.48)' }
 ];
 
-// 6 Palettes de couleurs qui changent automatiquement toutes les 30 secondes
 const THEMES = [
   { name: 'VIOLET CYBER',   bg: '#0d071f', wall: '#1f1447', neon: '#8c33ff', grid: 'rgba(140, 51, 255, 0.18)' },
   { name: 'ROUGE CRIMSON',  bg: '#1a0612', wall: '#3b0d26', neon: '#ff2666', grid: 'rgba(255, 38, 102, 0.18)' },
@@ -446,10 +428,10 @@ const THEMES = [
   { name: 'ROSE SYNTHWAVE', bg: '#1d0624', wall: '#420d52', neon: '#ff44cc', grid: 'rgba(255, 68, 204, 0.18)' }
 ];
 
-// Données persistantes (XP, VIP, Achats Boutique, Records)
 let totalXP = parseInt(localStorage.getItem('cyber_dash_xp_v2') || '0', 10);
 let isVIP = localStorage.getItem('cyber_dash_vip_v1') === 'true';
 let ownedExclusiveSkins = JSON.parse(localStorage.getItem('cyber_dash_excl_skins_v1') || '{}');
+let usedCodes = JSON.parse(localStorage.getItem('cyber_dash_used_codes_v1') || '{}');
 if (isVIP) ownedExclusiveSkins['EMPEREUR_VIP'] = true;
 
 let skinIndex = parseInt(localStorage.getItem('cyber_dash_selected_skin_v2') || '0', 10);
@@ -461,11 +443,10 @@ let completedLevels = JSON.parse(localStorage.getItem('cyber_dash_10stages_win')
 let stageIndex = 0;
 let soundOn = true;
 let state = 'MENU';
-let pendingCheckoutItem = null;
 
 let scoreBonus = 0;
 let distance = 0;
-let speed = 4.4;
+let speed = 6.8;
 let gridX = 0;
 let shakeTime = 0;
 let isNewRecord = false;
@@ -494,7 +475,7 @@ const player = {
   vy: 0,
   size: 40,
   inverted: false,
-  jumpSpeed: 26,
+  jumpSpeed: 30,
   hasShield: false,
   trail: []
 };
@@ -542,12 +523,10 @@ function playUnlockSound() {
 }
 
 // =============================================================================
-// C. LOGIQUE BOUTIQUE (MONNAIE RÉELLE / VIP) & DÉBLOCAGE SKINS
+// C. BOUTIQUE PAIEMENT RÉEL & ACTIVATION PAR CODE
 // =============================================================================
 function isSkinUnlocked(skin) {
-  if (skin.exclusive) {
-    return !!ownedExclusiveSkins[skin.id];
-  }
+  if (skin.exclusive) return !!ownedExclusiveSkins[skin.id];
   return totalXP >= skin.xpReq;
 }
 
@@ -568,7 +547,7 @@ function renderShop() {
         <div class="cardDesc">${item.desc}</div>
       </div>
       <button class="buyBtn ${item.type === 'VIP' ? 'vipBuy' : ''} ${isOwned ? 'owned' : ''}" ${isOwned ? 'disabled' : ''}>
-        ${isOwned ? '✓ DÉJÀ ACTIVÉ' : `ACHETER — ${item.priceLabel}`}
+        ${isOwned ? '✓ DÉJÀ ACTIVÉ' : `💳 ACHETER — ${item.priceLabel}`}
       </button>
     `;
 
@@ -576,35 +555,35 @@ function renderShop() {
     if (!isOwned) {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        openCheckout(item);
+        window.open(item.paymentUrl, '_blank');
+        redeemMsg.style.color = '#00f2ff';
+        redeemMsg.textContent = 'Page de paiement ouverte ! Copie ton code reçu et active-le à gauche.';
       });
     }
     shopGrid.appendChild(card);
   });
-
-  const vipLabel = isVIP ? '👑 MEMBRE VIP (XP ×2)' : 'Joueur Standard';
-  shopWalletInfo.textContent = `⚡ Solde : ${totalXP} XP  |  Statut : ${vipLabel}`;
 }
 
-function openCheckout(item) {
-  if (REAL_PAYMENT_MODE && item.paymentUrl) {
-    window.open(item.paymentUrl, '_blank');
+redeemBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const code = redeemInput.value.trim().toUpperCase();
+  if (!code) return;
+
+  const matched = SHOP_ITEMS.find(it => it.secretCode.toUpperCase() === code);
+  if (!matched) {
+    redeemMsg.style.color = '#ff2666';
+    redeemMsg.textContent = '❌ Code invalide. Vérifie ton reçu de paiement.';
+    playTone(200, 140, 0.15, 'sawtooth', 0.12);
     return;
   }
-  pendingCheckoutItem = item;
-  checkoutTitle.textContent = item.title;
-  checkoutDesc.textContent = item.desc;
-  checkoutPrice.textContent = item.priceLabel;
-  checkoutModal.classList.add('open');
-  playTone(520, 740, 0.1, 'sine', 0.12);
-}
 
-confirmPayBtn.addEventListener('click', (e) => {
-  e.stopPropagation();
-  if (!pendingCheckoutItem) return;
-  const item = pendingCheckoutItem;
+  if (matched.type === 'XP_PACK' && usedCodes[code]) {
+    redeemMsg.style.color = '#ff9900';
+    redeemMsg.textContent = '⚠️ Ce code XP a déjà été utilisé sur ce navigateur.';
+    return;
+  }
 
-  if (item.type === 'VIP') {
+  if (matched.type === 'VIP') {
     isVIP = true;
     localStorage.setItem('cyber_dash_vip_v1', 'true');
     ownedExclusiveSkins['EMPEREUR_VIP'] = true;
@@ -613,33 +592,30 @@ confirmPayBtn.addEventListener('click', (e) => {
     localStorage.setItem('cyber_dash_selected_skin_v2', skinIndex);
     lastUnlockedSkinName = 'PASS VIP + EMPÉREUR VIP 👑';
     unlockBannerTimer = 220;
-  } else if (item.type === 'EXCLUSIVE_SKIN') {
-    ownedExclusiveSkins[item.skinId] = true;
+  } else if (matched.type === 'EXCLUSIVE_SKIN') {
+    ownedExclusiveSkins[matched.skinId] = true;
     localStorage.setItem('cyber_dash_excl_skins_v1', JSON.stringify(ownedExclusiveSkins));
-    const idx = SKINS.findIndex(s => s.id === item.skinId);
+    const idx = SKINS.findIndex(s => s.id === matched.skinId);
     if (idx !== -1) {
       skinIndex = idx;
       localStorage.setItem('cyber_dash_selected_skin_v2', skinIndex);
       lastUnlockedSkinName = SKINS[idx].name;
       unlockBannerTimer = 220;
     }
-  } else if (item.type === 'XP_PACK') {
-    addXP(item.xpAmount, true);
-    lastUnlockedSkinName = `+${item.xpAmount} XP AJOUTÉS !`;
+  } else if (matched.type === 'XP_PACK') {
+    usedCodes[code] = true;
+    localStorage.setItem('cyber_dash_used_codes_v1', JSON.stringify(usedCodes));
+    addXP(matched.xpAmount, true);
+    lastUnlockedSkinName = `+${matched.xpAmount} XP AJOUTÉS !`;
     unlockBannerTimer = 200;
   }
 
   playVictoryFanfare();
   updateSkinButtonUI();
   renderShop();
-  checkoutModal.classList.remove('open');
-  pendingCheckoutItem = null;
-});
-
-cancelPayBtn.addEventListener('click', (e) => {
-  e.stopPropagation();
-  checkoutModal.classList.remove('open');
-  pendingCheckoutItem = null;
+  redeemInput.value = '';
+  redeemMsg.style.color = '#00ff88';
+  redeemMsg.textContent = `✅ ACTIVÉ : ${matched.title} !`;
 });
 
 shopBtn.addEventListener('click', (e) => {
@@ -653,7 +629,6 @@ shopBtn.addEventListener('click', (e) => {
 closeShopBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   shopOverlay.classList.remove('open');
-  checkoutModal.classList.remove('open');
 });
 
 function addXP(amount, skipVipMultiplier = false) {
@@ -866,7 +841,6 @@ function startGame() {
   player.inverted = false;
   player.vy = 0;
   player.y = isFlying ? (canvas.height / 2 - player.size / 2) : (FLOOR_Y - player.size);
-  // Avantage VIP : Bouclier offert au départ de chaque étape !
   player.hasShield = isVIP;
   player.trail = [];
 
@@ -877,7 +851,7 @@ function startGame() {
   } else if (stg.flightMode === 'MIXED') {
     modeBannerText = '';
     modeBannerTimer = 0;
-    nextPortalDist = stg.goalDist ? Math.floor(stg.goalDist * 0.36) : 280;
+    nextPortalDist = stg.goalDist ? Math.floor(stg.goalDist * 0.36) : 320;
   } else {
     modeBannerText = '';
     modeBannerTimer = 0;
@@ -897,54 +871,54 @@ function startGame() {
 
 function spawnWave() {
   const stg = STAGES[stageIndex];
-  if (stg.goalDist && distance >= stg.goalDist - 40) return;
-  if (modePortals.some(p => p.x > canvas.width - 150)) return;
+  if (stg.goalDist && distance >= stg.goalDist - 45) return;
+  if (modePortals.some(p => p.x > canvas.width - 140)) return;
 
   const startX = canvas.width + 50;
 
   if (isFlying) {
     const roll = Math.random();
     if (roll < 0.65) {
-      const gapH = Math.max(175, 225 - stageIndex * 4);
-      const minTopH = 38;
-      const maxTopH = (FLOOR_Y - CEIL_Y) - gapH - 38;
+      const gapH = Math.max(165, 215 - stageIndex * 4);
+      const minTopH = 40;
+      const maxTopH = (FLOOR_Y - CEIL_Y) - gapH - 40;
       const topH = Math.floor(Math.random() * (maxTopH - minTopH)) + minTopH;
       const botY = CEIL_Y + topH + gapH;
       const botH = FLOOR_Y - botY;
 
-      obstacles.push({ type: 'PILLAR', x: startX, y: CEIL_Y, w: 46, h: topH, onTop: true });
-      obstacles.push({ type: 'PILLAR', x: startX, y: botY, w: 46, h: botH, onTop: false });
+      obstacles.push({ type: 'PILLAR', x: startX, y: CEIL_Y, w: 48, h: topH, onTop: true });
+      obstacles.push({ type: 'PILLAR', x: startX, y: botY, w: 48, h: botH, onTop: false });
 
       const midY = CEIL_Y + topH + gapH / 2;
       if (!player.hasShield && Math.random() < stg.shieldRate) {
-        shields.push({ x: startX + 23, y: midY, r: 15 });
+        shields.push({ x: startX + 24, y: midY, r: 15 });
       } else if (stg.magnetRate > 0 && magnetTimer <= 0 && Math.random() < stg.magnetRate) {
-        magnets.push({ x: startX + 23, y: midY, r: 15 });
+        magnets.push({ x: startX + 24, y: midY, r: 15 });
       } else {
-        crystals.push({ x: startX + 23, y: midY, r: 12 });
+        crystals.push({ x: startX + 24, y: midY, r: 12 });
       }
     } else {
-      const y1 = CEIL_Y + 60 + Math.random() * 85;
-      const y2 = FLOOR_Y - 60 - Math.random() * 85;
-      obstacles.push({ type: 'MINE', x: startX, y: y1, w: 42, h: 42, onTop: true });
-      if (stageIndex >= 6) {
-        obstacles.push({ type: 'MINE', x: startX + 140, y: y2, w: 42, h: 42, onTop: false });
+      const y1 = CEIL_Y + 65 + Math.random() * 90;
+      const y2 = FLOOR_Y - 65 - Math.random() * 90;
+      obstacles.push({ type: 'MINE', x: startX, y: y1, w: 44, h: 44, onTop: true });
+      if (stageIndex >= 5) {
+        obstacles.push({ type: 'MINE', x: startX + 130, y: y2, w: 44, h: 44, onTop: false });
       }
-      crystals.push({ x: startX + 21, y: (y1 + y2) / 2, r: 12 });
+      crystals.push({ x: startX + 22, y: (y1 + y2) / 2, r: 12 });
       crystals.push({ x: startX + 58, y: (y1 + y2) / 2, r: 12 });
     }
     return;
   }
 
   const onTop = Math.random() < 0.5;
-  const spikeW = 40;
-  const spikeH = 46;
+  const spikeW = 42;
+  const spikeH = 48;
 
   const roll = Math.random();
   let totalWidth = spikeW;
 
   if (stg.laserRate > 0 && roll < stg.laserRate) {
-    const laserH = 165;
+    const laserH = 170;
     const ly = onTop ? CEIL_Y : (FLOOR_Y - laserH);
     obstacles.push({ type: 'LASER', x: startX, y: ly, w: 22, h: laserH, onTop });
     totalWidth = 22;
@@ -957,8 +931,8 @@ function spawnWave() {
     }
     totalWidth = count * spikeW;
   } else {
-    const blockW = 44;
-    const blockH = 44;
+    const blockW = 46;
+    const blockH = 46;
     const by = onTop ? CEIL_Y : (FLOOR_Y - blockH);
     obstacles.push({ type: 'BLOCK', x: startX, y: by, w: blockW, h: blockH, onTop });
 
@@ -990,11 +964,11 @@ function rectsCollide(ax, ay, aw, ah, bx, by, bw, bh) {
 }
 
 function hitSpike(px, py, pw, ph, obs) {
-  const hitX = obs.x + obs.w * 0.25;
-  const hitW = obs.w * 0.50;
-  const hitY = obs.onTop ? obs.y : (obs.y + obs.h * 0.24);
-  const hitH = obs.h * 0.76;
-  return rectsCollide(px + 5, py + 5, pw - 10, ph - 10, hitX, hitY, hitW, hitH);
+  const hitX = obs.x + obs.w * 0.24;
+  const hitW = obs.w * 0.52;
+  const hitY = obs.onTop ? obs.y : (obs.y + obs.h * 0.22);
+  const hitH = obs.h * 0.78;
+  return rectsCollide(px + 4, py + 4, pw - 8, ph - 8, hitX, hitY, hitW, hitH);
 }
 
 function saveRecordIfBest(finalScore) {
@@ -1045,7 +1019,6 @@ function triggerVictory(finalScore) {
 }
 
 function update() {
-  // Changement automatique de couleur toutes les 30 secondes (30 000 ms)
   const nowMs = performance.now();
   const newThemeIdx = Math.floor(nowMs / 30000) % THEMES.length;
   secondsToNextColor = 30 - Math.floor((nowMs % 30000) / 1000);
@@ -1066,11 +1039,11 @@ function update() {
 
   const stg = STAGES[stageIndex];
   const activeSpeed = (state === 'JEU')
-    ? (turboTimer > 0 ? speed * 1.26 : speed)
-    : 2.0;
+    ? (turboTimer > 0 ? speed * 1.30 : speed)
+    : 2.5;
 
   gridX = (gridX - activeSpeed) % 60;
-  globalAngle += 0.08;
+  globalAngle += 0.09;
   if (shakeTime > 0) shakeTime--;
   if (unlockBannerTimer > 0) unlockBannerTimer--;
   if (modeBannerTimer > 0) modeBannerTimer--;
@@ -1092,10 +1065,10 @@ function update() {
   const totalScore = getCurrentScore();
 
   if (stg.flightMode === 'MIXED' && distance >= nextPortalDist) {
-    if (!stg.goalDist || distance < stg.goalDist - 85) {
+    if (!stg.goalDist || distance < stg.goalDist - 95) {
       const targetFly = !isFlying;
       modePortals.push({ x: canvas.width + 60, w: 54, targetFlying: targetFly, passed: false });
-      nextPortalDist += stg.goalDist ? Math.floor(stg.goalDist * 0.42) : 320;
+      nextPortalDist += stg.goalDist ? Math.floor(stg.goalDist * 0.42) : 360;
     }
   }
 
@@ -1119,7 +1092,7 @@ function update() {
     if (mp.x + mp.w < 0) modePortals.splice(i, 1);
   }
 
-  if (stg.goalDist && !finishPortal && distance >= stg.goalDist - 30) {
+  if (stg.goalDist && !finishPortal && distance >= stg.goalDist - 35) {
     finishPortal = { x: canvas.width + 60, w: 64 };
   }
 
@@ -1133,22 +1106,22 @@ function update() {
 
   if (isFlying) {
     if (isHoldingInput) {
-      player.vy -= 0.56;
+      player.vy -= 0.66;
       if (Math.random() < 0.65) {
         particles.push({
           x: player.x - 4,
           y: player.y + player.size / 2 + (Math.random() - 0.5) * 10,
-          vx: -3.5 - Math.random() * 2.5,
-          vy: (Math.random() - 0.5) * 2.2,
+          vx: -4 - Math.random() * 3,
+          vy: (Math.random() - 0.5) * 2.5,
           life: 0.75,
           color: '#ff9900',
           size: 5
         });
       }
     } else {
-      player.vy += 0.48;
+      player.vy += 0.56;
     }
-    player.vy = Math.max(-6.8, Math.min(6.8, player.vy));
+    player.vy = Math.max(-7.8, Math.min(7.8, player.vy));
     player.y += player.vy;
 
     if (player.y < CEIL_Y) {
@@ -1197,7 +1170,7 @@ function update() {
     } else if (obs.type === 'MINE') {
       collided = rectsCollide(player.x + 6, player.y + 6, player.size - 12, player.size - 12, obs.x + 8, obs.y + 8, obs.w - 16, obs.h - 16);
     } else {
-      collided = rectsCollide(player.x + 5, player.y + 5, player.size - 10, player.size - 10, obs.x + 4, obs.y + 4, obs.w - 8, obs.h - 8);
+      collided = rectsCollide(player.x + 4, player.y + 4, player.size - 8, player.size - 8, obs.x + 3, obs.y + 3, obs.w - 6, obs.h - 6);
     }
 
     if (collided) {
@@ -1265,7 +1238,7 @@ function update() {
 }
 
 // =============================================================================
-// E. RENDU GRAPHIQUE DES 16 SKINS (DONT 4 EXCLUSIFS BOUTIQUE) & DÉCOR
+// E. RENDU GRAPHIQUE DES 16 SKINS & DU DÉCOR
 // =============================================================================
 function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = false) {
   const cx = x + size / 2;
@@ -1571,7 +1544,6 @@ function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = fa
     ctx.fill();
 
   } else if (skin.id === 'EMPEREUR_VIP') {
-    // Skin exclusif Pass VIP : Bouclier impérial doré + couronne royale + halo
     ctx.rotate(globalAngle * 0.6);
     ctx.strokeStyle = '#ffd900';
     ctx.lineWidth = 2.5;
@@ -1585,7 +1557,6 @@ function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = fa
     ctx.fill();
 
   } else if (skin.id === 'TROU_NOIR') {
-    // Skin exclusif Boutique : Vortex gravitationnel sombre
     ctx.rotate(-globalAngle * 2.2);
     const grad = ctx.createRadialGradient(0, 0, dr * 0.2, 0, 0, dr * 1.15);
     grad.addColorStop(0, '#000000');
@@ -1608,7 +1579,6 @@ function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = fa
     ctx.fill();
 
   } else if (skin.id === 'ZEUS_FOUDRE') {
-    // Skin exclusif Boutique : Éclair divin électrique
     ctx.fillStyle = '#00f2ff';
     ctx.strokeStyle = '#ffd900';
     ctx.lineWidth = 2.4;
@@ -1624,7 +1594,6 @@ function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = fa
     ctx.stroke();
 
   } else if (skin.id === 'LEVIATHAN_OR') {
-    // Skin exclusif Boutique : Dragon impérial en or pur
     if (inverted && !isFlying) ctx.scale(1, -1);
     ctx.fillStyle = '#ffd900';
     ctx.strokeStyle = '#ffffff';
@@ -1866,7 +1835,6 @@ function draw() {
     ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
   }
 
-  // Fond & Grille
   ctx.fillStyle = theme.bg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -1879,7 +1847,6 @@ function draw() {
     ctx.stroke();
   }
 
-  // Flash lumineux lors du changement de couleur toutes les 30 secondes
   if (colorFlashAlpha > 0) {
     ctx.fillStyle = theme.neon;
     ctx.globalAlpha = colorFlashAlpha;
@@ -1887,7 +1854,6 @@ function draw() {
     ctx.globalAlpha = 1.0;
   }
 
-  // Sol & Plafond
   ctx.fillStyle = theme.wall;
   ctx.fillRect(0, 0, canvas.width, CEIL_Y);
   ctx.fillRect(0, FLOOR_Y, canvas.width, WALL_H);
@@ -1899,11 +1865,9 @@ function draw() {
   ctx.moveTo(0, FLOOR_Y); ctx.lineTo(canvas.width, FLOOR_Y);
   ctx.stroke();
 
-  // Portails
   modePortals.forEach(mp => drawModePortal(mp));
   if (finishPortal) drawFinishPortal(finishPortal);
 
-  // Pads Turbo
   turboPads.forEach(pad => {
     ctx.save();
     ctx.fillStyle = pad.used ? '#554422' : '#ff9900';
@@ -1916,7 +1880,6 @@ function draw() {
     ctx.restore();
   });
 
-  // Joueur en course
   if (state === 'JEU' || state === 'VICTORY') {
     player.trail.forEach((t, idx) => {
       const alpha = (idx / player.trail.length) * 0.38;
@@ -1950,7 +1913,6 @@ function draw() {
     }
   }
 
-  // Obstacles
   obstacles.forEach(obs => {
     if (obs.type === 'SPIKE') drawGeometrySpike(obs);
     else if (obs.type === 'LASER') drawLaserBarrier(obs);
@@ -1959,7 +1921,6 @@ function draw() {
     else drawGeometryBlock(obs);
   });
 
-  // Cristaux, Boucliers & Aimants
   crystals.forEach(c => drawPolygon(6, c.x, c.y, c.r, globalAngle, '#ffd900', '#ffffff'));
 
   shields.forEach(s => {
@@ -1976,7 +1937,6 @@ function draw() {
     drawPolygon(4, m.x, m.y, m.r, -globalAngle, '#b366ff', '#ffffff');
   });
 
-  // Particules
   particles.forEach(p => {
     ctx.globalAlpha = Math.max(0, p.life);
     ctx.fillStyle = p.color;
@@ -1984,7 +1944,6 @@ function draw() {
   });
   ctx.globalAlpha = 1.0;
 
-  // Bannière d'annonce
   if (modeBannerTimer > 0 && state === 'JEU') {
     ctx.fillStyle = 'rgba(13, 7, 31, 0.88)';
     ctx.strokeStyle = isFlying ? '#ff44cc' : theme.neon;
@@ -1998,7 +1957,6 @@ function draw() {
     ctx.fillText(modeBannerText, canvas.width / 2, CEIL_Y + 35);
   }
 
-  // Bannière de déblocage / achat
   if (unlockBannerTimer > 0) {
     ctx.fillStyle = 'rgba(13, 7, 31, 0.92)';
     ctx.strokeStyle = '#ffd900';
@@ -2012,7 +1970,6 @@ function draw() {
     ctx.fillText(`🔓 DÉBLOQUÉ : ${lastUnlockedSkinName} !`, canvas.width / 2, FLOOR_Y + 38);
   }
 
-  // HUD & Écrans
   ctx.textAlign = 'center';
   if (state === 'JEU') {
     const totalScore = getCurrentScore();
