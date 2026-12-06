@@ -51,7 +51,7 @@ GAME_HTML = """
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <style>
-  * {
+  *, *::before, *::after {
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
@@ -137,7 +137,6 @@ GAME_HTML = """
     color: #0d071f;
   }
 
-  /* Fenêtres modales (Boutique & Classement Compétition) */
   .modalOverlay {
     display: none;
     position: absolute;
@@ -177,7 +176,6 @@ GAME_HTML = """
     flex-shrink: 0;
   }
 
-  /* Boutique */
   .shopGrid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -277,7 +275,6 @@ GAME_HTML = """
     cursor: pointer;
   }
 
-  /* Tableau Classement Compétition */
   .lbTable {
     width: 100%;
     border-collapse: collapse;
@@ -311,7 +308,6 @@ GAME_HTML = """
     cursor: pointer;
   }
 
-  /* ADAPTATION SPÉCIALE TÉLÉPHONE & TABLETTE */
   @media (max-width: 900px) {
     #gameWrapper {
       width: 100vw;
@@ -385,6 +381,7 @@ GAME_HTML = """
         <input id="playerNameInput" class="textInput" type="text" maxlength="14" placeholder="TON PSEUDO" />
         <button id="saveNameBtn" class="actionBtn" style="background:#ff44cc; color:#fff;">ENREGISTRER</button>
       </div>
+      <span id="playerStatsSummary" style="font-size:11px; color:#cfc6f5;"></span>
       <button id="launchCompBtn" class="playCompBtn">⚔️ LANCER UN MATCH COMPÉTITIF</button>
     </div>
   </div>
@@ -412,11 +409,7 @@ GAME_HTML = """
 </div>
 
 <script>
-// =============================================================================
-// A. PARAMÈTRES COMPÉTITION, BOUTIQUE, 10 ÉTAPES & 16 SKINS
-// =============================================================================
 const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
 const gameWrapper = document.getElementById('gameWrapper');
 
 const compBtn = document.getElementById('compBtn');
@@ -425,6 +418,7 @@ const closeCompBtn = document.getElementById('closeCompBtn');
 const lbBody = document.getElementById('lbBody');
 const playerNameInput = document.getElementById('playerNameInput');
 const saveNameBtn = document.getElementById('saveNameBtn');
+const playerStatsSummary = document.getElementById('playerStatsSummary');
 const launchCompBtn = document.getElementById('launchCompBtn');
 
 const shopBtn = document.getElementById('shopBtn');
@@ -452,7 +446,16 @@ function ensureGameFocus() {
 window.addEventListener('load', ensureGameFocus);
 setTimeout(ensureGameFocus, 150);
 
-// Rivaux calibrés pour le Classement Compétition Top 10
+let totalRunsPlayed = parseInt(localStorage.getItem('cyber_dash_runs_v1') || '0', 10);
+let sessionCount = parseInt(localStorage.getItem('cyber_dash_sessions_v1') || '0', 10) + 1;
+localStorage.setItem('cyber_dash_sessions_v1', String(sessionCount));
+
+function getEstimatedOnlinePlayers() {
+  const minuteBucket = Math.floor(Date.now() / 60000);
+  const wave = Math.sin(minuteBucket * 0.7) * 3 + Math.cos(minuteBucket * 0.3) * 2;
+  return Math.max(1, Math.round(11 + wave));
+}
+
 const COMP_RIVALS = [
   { name: 'NEO_ATLAS',    score: 4850, isBot: true },
   { name: 'SHADOW_RABAT', score: 3920, isBot: true },
@@ -492,6 +495,7 @@ function getPlayerCompPosition(scoreToTest = bestCompScore) {
 
 function renderCompetitionModal() {
   playerNameInput.value = playerPseudo;
+  playerStatsSummary.textContent = `Parties : ${totalRunsPlayed} • Sessions : ${sessionCount} • ~${getEstimatedOnlinePlayers()} en ligne (estim.)`;
   const board = getCompetitionLeaderboard();
   lbBody.innerHTML = '';
 
@@ -512,81 +516,34 @@ function renderCompetitionModal() {
 
 const SHOP_ITEMS = [
   {
-    id: 'VIP_PASS',
-    type: 'VIP',
-    badge: '👑 OFFRE POPULAIRE',
-    badgeBg: '#ffd900',
-    badgeColor: '#090418',
-    title: 'PASS VIP ÉTERNEL',
-    desc: 'XP ×2 à vie + Bouclier au départ (hors Compétition) + Skin EMPÉREUR VIP !',
-    priceLabel: '4,99 €',
-    secretCode: 'VIP-OMEGA-2026',
-    paymentUrl: 'https://gumroad.com'
+    id: 'VIP_PASS', type: 'VIP', badge: '👑 OFFRE POPULAIRE', badgeBg: '#ffd900', badgeColor: '#090418',
+    title: 'PASS VIP ÉTERNEL', desc: 'XP ×2 à vie + Bouclier au départ (hors Compétition) + Skin EMPÉREUR VIP !',
+    priceLabel: '4,99 €', secretCode: 'VIP-OMEGA-2026', paymentUrl: 'https://gumroad.com'
   },
   {
-    id: 'SKIN_TROU_NOIR',
-    type: 'EXCLUSIVE_SKIN',
-    skinId: 'TROU_NOIR',
-    badge: '🌌 SKIN EXCLUSIF',
-    badgeBg: '#b366ff',
-    badgeColor: '#ffffff',
-    title: 'TROU NOIR SUPRÊME',
-    desc: 'Skin collector exclusif avec vortex gravitationnel animé.',
-    priceLabel: '2,99 €',
-    secretCode: 'BLACKHOLE-99',
-    paymentUrl: 'https://gumroad.com'
+    id: 'SKIN_TROU_NOIR', type: 'EXCLUSIVE_SKIN', skinId: 'TROU_NOIR', badge: '🌌 SKIN EXCLUSIF', badgeBg: '#b366ff', badgeColor: '#ffffff',
+    title: 'TROU NOIR SUPRÊME', desc: 'Skin collector exclusif avec vortex gravitationnel animé.',
+    priceLabel: '2,99 €', secretCode: 'BLACKHOLE-99', paymentUrl: 'https://gumroad.com'
   },
   {
-    id: 'SKIN_ZEUS',
-    type: 'EXCLUSIVE_SKIN',
-    skinId: 'ZEUS_FOUDRE',
-    badge: '⚡ SKIN EXCLUSIF',
-    badgeBg: '#00f2ff',
-    badgeColor: '#090418',
-    title: 'ZEUS FOUDRE DIVINE',
-    desc: 'Skin collector exclusif avec éclairs haute tension permanents.',
-    priceLabel: '3,49 €',
-    secretCode: 'ZEUS-BOLT-77',
-    paymentUrl: 'https://gumroad.com'
+    id: 'SKIN_ZEUS', type: 'EXCLUSIVE_SKIN', skinId: 'ZEUS_FOUDRE', badge: '⚡ SKIN EXCLUSIF', badgeBg: '#00f2ff', badgeColor: '#090418',
+    title: 'ZEUS FOUDRE DIVINE', desc: 'Skin collector exclusif avec éclairs haute tension permanents.',
+    priceLabel: '3,49 €', secretCode: 'ZEUS-BOLT-77', paymentUrl: 'https://gumroad.com'
   },
   {
-    id: 'SKIN_LEVIATHAN',
-    type: 'EXCLUSIVE_SKIN',
-    skinId: 'LEVIATHAN_OR',
-    badge: '🐲 ÉDITION LIMITÉE',
-    badgeBg: '#ff9900',
-    badgeColor: '#090418',
-    title: 'LÉVIATHAN D’OR PUR',
-    desc: 'Dragon impérial forgé en or massif avec aura royale dorée.',
-    priceLabel: '3,99 €',
-    secretCode: 'DRAGON-GOLD-88',
-    paymentUrl: 'https://gumroad.com'
+    id: 'SKIN_LEVIATHAN', type: 'EXCLUSIVE_SKIN', skinId: 'LEVIATHAN_OR', badge: '🐲 ÉDITION LIMITÉE', badgeBg: '#ff9900', badgeColor: '#090418',
+    title: 'LÉVIATHAN D’OR PUR', desc: 'Dragon impérial forgé en or massif avec aura royale dorée.',
+    priceLabel: '3,99 €', secretCode: 'DRAGON-GOLD-88', paymentUrl: 'https://gumroad.com'
   },
   {
-    id: 'XP_PACK_5000',
-    type: 'XP_PACK',
-    xpAmount: 5000,
-    badge: '⚡ PACK DÉMARRAGE',
-    badgeBg: '#00ff88',
-    badgeColor: '#090418',
-    title: '+5 000 XP INSTANTANÉS',
-    desc: 'Débloque immédiatement plusieurs skins de la collection XP !',
-    priceLabel: '1,99 €',
-    secretCode: 'XP5000-BOOST',
-    paymentUrl: 'https://gumroad.com'
+    id: 'XP_PACK_5000', type: 'XP_PACK', xpAmount: 5000, badge: '⚡ PACK DÉMARRAGE', badgeBg: '#00ff88', badgeColor: '#090418',
+    title: '+5 000 XP INSTANTANÉS', desc: 'Débloque immédiatement plusieurs skins de la collection XP !',
+    priceLabel: '1,99 €', secretCode: 'XP5000-BOOST', paymentUrl: 'https://gumroad.com'
   },
   {
-    id: 'XP_PACK_15000',
-    type: 'XP_PACK',
-    xpAmount: 15000,
-    badge: '🔥 MÉGA PACK XP',
-    badgeBg: '#ff2666',
-    badgeColor: '#ffffff',
-    title: '+15 000 XP INSTANTANÉS',
-    desc: 'Propulse ton compte vers les skins légendaires en un clic !',
-    priceLabel: '4,49 €',
-    secretCode: 'XP15000-MAX',
-    paymentUrl: 'https://gumroad.com'
+    id: 'XP_PACK_15000', type: 'XP_PACK', xpAmount: 15000, badge: '🔥 MÉGA PACK XP', badgeBg: '#ff2666', badgeColor: '#ffffff',
+    title: '+15 000 XP INSTANTANÉS', desc: 'Propulse ton compte vers les skins légendaires en un clic !',
+    priceLabel: '4,49 €', secretCode: 'XP15000-MAX', paymentUrl: 'https://gumroad.com'
   }
 ];
 
@@ -696,9 +653,6 @@ let shields = [];
 let magnets = [];
 let particles = [];
 
-// =============================================================================
-// B. AUDIO SYNTHÉTIQUE
-// =============================================================================
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
 function playTone(freqStart, freqEnd, duration, type = 'sine', vol = 0.15, delay = 0) {
@@ -709,7 +663,7 @@ function playTone(freqStart, freqEnd, duration, type = 'sine', vol = 0.15, delay
   const gain = audioCtx.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freqStart, startTime);
-  osc.frequency.exponentialRampToValueAtTime(freqEnd, startTime + duration);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), startTime + duration);
   gain.gain.setValueAtTime(vol, startTime);
   gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
   osc.connect(gain);
@@ -730,9 +684,6 @@ function playUnlockSound() {
   playTone(880, 1174.66, 0.25, 'triangle', 0.22, 0.12);
 }
 
-// =============================================================================
-// C. ÉVÉNEMENTS COMPÉTITION & BOUTIQUE
-// =============================================================================
 function isAnyModalOpen() {
   return shopOverlay.classList.contains('open') || compOverlay.classList.contains('open');
 }
@@ -900,29 +851,6 @@ function addXP(amount, skipVipMultiplier = false) {
   return finalGain;
 }
 
-function getNextLockedSkin() {
-  for (let i = 0; i < SKINS.length; i++) {
-    if (!SKINS[i].exclusive && totalXP < SKINS[i].xpReq) return SKINS[i];
-  }
-  return null;
-}
-
-function getUnlockedSkinCount() {
-  let count = 0;
-  for (let i = 0; i < SKINS.length; i++) {
-    if (isSkinUnlocked(SKINS[i])) count++;
-  }
-  return count;
-}
-
-function getCompletedCount() {
-  let count = 0;
-  for (let i = 0; i < 10; i++) {
-    if (completedLevels[STAGES[i].id]) count++;
-  }
-  return count;
-}
-
 function isMobileScreen() {
   return window.innerWidth <= 900;
 }
@@ -1074,9 +1002,6 @@ document.addEventListener('keyup', (e) => {
   }
 }, { capture: true });
 
-// =============================================================================
-// D. LOGIQUE DE JEU, MODE COMPÉTITION & MODE FLYING
-// =============================================================================
 function getCurrentScore() {
   const stg = STAGES[stageIndex];
   return Math.floor((distance + scoreBonus) * stg.mult);
@@ -1103,6 +1028,9 @@ function spawnParticles(x, y, color, count = 14) {
 
 function startGame() {
   const stg = STAGES[stageIndex];
+  totalRunsPlayed += 1;
+  localStorage.setItem('cyber_dash_runs_v1', String(totalRunsPlayed));
+
   state = 'JEU';
   scoreBonus = 0;
   distance = 0;
@@ -1119,7 +1047,6 @@ function startGame() {
   player.inverted = false;
   player.vy = 0;
   player.y = isFlying ? (canvas.height / 2 - player.size / 2) : (FLOOR_Y - player.size);
-  // En mode Compétition, règles strictes : aucun bouclier gratuit au départ
   player.hasShield = stg.isComp ? false : isVIP;
   player.trail = [];
 
@@ -1533,199 +1460,14 @@ function update() {
   }
 }
 
-// =============================================================================
-// E. RENDU GRAPHIQUE DES 16 SKINS & DU DÉCOR
-// =============================================================================
-function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = false) {
-  const cx = x + size / 2;
-  const cy = y + size / 2;
-  const r = size / 2;
+function loop() {
+  update();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
+"""
 
-  ctx.save();
-  ctx.translate(cx, cy);
-  if (isLockedPreview) ctx.globalAlpha = 0.45;
-
-  if (isFlying && state === 'JEU' && !isLockedPreview) {
-    ctx.rotate(player.vy * 0.055);
-  }
-
-  ctx.shadowBlur = 14;
-  ctx.shadowColor = (turboTimer > 0 && state === 'JEU') ? '#ff9900' : skin.color;
-
-  if (isFlying && !isLockedPreview) {
-    ctx.fillStyle = '#ff44cc';
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-r * 1.15, r * 0.25);
-    ctx.lineTo(r * 1.25, r * 0.45);
-    ctx.lineTo(r * 0.65, r * 0.95);
-    ctx.lineTo(-r * 0.95, r * 0.95);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  const drawSize = isFlying && !isLockedPreview ? size * 0.76 : size;
-  const dr = drawSize / 2;
-  if (isFlying && !isLockedPreview) ctx.translate(0, -r * 0.15);
-
-  if (skin.id === 'CARRE_CYBER') {
-    ctx.fillStyle = skin.color;
-    ctx.strokeStyle = skin.accent;
-    ctx.lineWidth = 2.2;
-    ctx.fillRect(-dr, -dr, drawSize, drawSize);
-    ctx.strokeRect(-dr, -dr, drawSize, drawSize);
-
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#0d071f';
-    ctx.fillRect(-dr * 0.55, -dr * 0.45, dr * 0.35, dr * 0.35);
-    ctx.fillRect(dr * 0.2, -dr * 0.45, dr * 0.35, dr * 0.35);
-    ctx.fillRect(-dr * 0.55, dr * 0.2, dr * 1.1, dr * 0.28);
-
-  } else if (skin.id === 'ORBE_PLASMA') {
-    ctx.fillStyle = skin.color;
-    ctx.beginPath();
-    ctx.arc(0, 0, dr * 0.72, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(0, 0, dr * 0.32, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.rotate(globalAngle * 1.4);
-    ctx.strokeStyle = skin.accent;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, dr * 1.05, dr * 0.42, 0, 0, Math.PI * 2);
-    ctx.stroke();
-
-  } else if (skin.id === 'FLECHE_SUP') {
-    ctx.fillStyle = skin.color;
-    ctx.strokeStyle = skin.accent;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(dr * 1.05, 0);
-    ctx.lineTo(-dr * 0.9, -dr * 0.85);
-    ctx.lineTo(-dr * 0.45, 0);
-    ctx.lineTo(-dr * 0.9, dr * 0.85);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#00f2ff';
-    ctx.beginPath();
-    ctx.moveTo(dr * 0.35, 0);
-    ctx.lineTo(-dr * 0.25, -dr * 0.3);
-    ctx.lineTo(-dr * 0.25, dr * 0.3);
-    ctx.closePath();
-    ctx.fill();
-
-  } else if (skin.id === 'CRISTAL_PRISM') {
-    ctx.rotate(globalAngle * 0.9);
-    ctx.fillStyle = skin.color;
-    ctx.strokeStyle = skin.accent;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(0, -dr * 1.05);
-    ctx.lineTo(dr * 0.85, 0);
-    ctx.lineTo(0, dr * 1.05);
-    ctx.lineTo(-dr * 0.85, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.rotate(-globalAngle * 1.8);
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(0, -dr * 0.5);
-    ctx.lineTo(dr * 0.5, 0);
-    ctx.lineTo(0, dr * 0.5);
-    ctx.lineTo(-dr * 0.5, 0);
-    ctx.closePath();
-    ctx.fill();
-
-  } else if (skin.id === 'SHURIKEN') {
-    ctx.rotate(globalAngle * (inverted && !isFlying ? -1.8 : 1.8));
-    ctx.fillStyle = skin.color;
-    ctx.strokeStyle = skin.accent;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    const spikes = 8;
-    for (let i = 0; i < spikes * 2; i++) {
-      const rad = (i % 2 === 0) ? dr * 1.05 : dr * 0.45;
-      const a = (i * Math.PI) / spikes;
-      const px = Math.cos(a) * rad;
-      const py = Math.sin(a) * rad;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#0d071f';
-    ctx.beginPath();
-    ctx.arc(0, 0, dr * 0.24, 0, Math.PI * 2);
-    ctx.fill();
-
-  } else if (skin.id === 'TRIDENT') {
-    ctx.fillStyle = skin.color;
-    ctx.strokeStyle = skin.accent;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-dr * 0.85, -dr * 0.75);
-    ctx.lineTo(dr * 0.75, -dr * 0.75);
-    ctx.lineTo(dr * 0.25, -dr * 0.35);
-    ctx.lineTo(dr * 1.1, 0);
-    ctx.lineTo(dr * 0.25, dr * 0.35);
-    ctx.lineTo(dr * 0.75, dr * 0.75);
-    ctx.lineTo(-dr * 0.85, dr * 0.75);
-    ctx.lineTo(-dr * 0.45, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-  } else if (skin.id === 'TITAN_HEX') {
-    ctx.fillStyle = '#1f1404';
-    ctx.strokeStyle = skin.color;
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const a = (i * Math.PI) / 3;
-      const px = Math.cos(a) * dr * 0.98;
-      const py = Math.sin(a) * dr * 0.98;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = skin.color;
-    ctx.beginPath();
-    ctx.arc(0, 0, dr * 0.42, 0, Math.PI * 2);
-    ctx.fill();
-
-  } else if (skin.id === 'COURONNE') {
-    if (inverted && !isFlying) ctx.scale(1, -1);
-    ctx.fillStyle = skin.color;
-    ctx.strokeStyle = skin.accent;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(-dr * 0.95, dr * 0.75);
-    ctx.lineTo(-dr * 0.95, -dr * 0.55);
-    ctx.lineTo(-dr * 0.45, dr * 0.05);
-    ctx.lineTo(0, -dr * 0.85);
-    ctx.lineTo(dr * 0.45, dr * 0.05);
-    ctx.lineTo(dr * 0.95, -dr * 0.55);
-    ctx.lineTo(dr * 0.95, dr * 0.75);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#ff2666';
-    ctx.beginPath(); ctx.arc(0, dr * 0.32, dr * 0.18, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#0
+components.html(GAME_HTML, height=800, scrolling=False)
