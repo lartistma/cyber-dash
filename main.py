@@ -5,13 +5,12 @@ import streamlit.components.v1 as components
 # 1. CONFIGURATION DE LA PAGE STREAMLIT
 # ==============================================================================
 st.set_page_config(
-    page_title="Cyber Dash - Gravity Flip",
+    page_title="Cyber Dash - Geometry Spikes",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
 
-# Masquage des menus par défaut de Streamlit pour un affichage plein écran
 st.markdown(
     """
     <style>
@@ -104,7 +103,7 @@ GAME_HTML = """
 <div id="gameWrapper">
   <div class="topControls">
     <button id="diffBtn" class="hudBtn">🟢 NIVEAU : FACILE</button>
-    <button id="shapeBtn" class="hudBtn">🔷 FORME : CERCLE</button>
+    <button id="shapeBtn" class="hudBtn">🔷 FORME : CARRÉ GD</button>
     <button id="soundBtn" class="hudBtn">🔊 SON : ON</button>
   </div>
   <canvas id="gameCanvas" width="960" height="540"></canvas>
@@ -112,7 +111,7 @@ GAME_HTML = """
 
 <script>
 // =============================================================================
-// A. INITIALISATION & PARAMÈTRES GLOBAUX
+// A. PARAMÈTRES GLOBAUX & NIVEAUX
 // =============================================================================
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -125,18 +124,15 @@ const WALL_H = 65;
 const FLOOR_Y = canvas.height - WALL_H;
 const CEIL_Y = WALL_H;
 
-// Niveaux de difficulté (vitesse, accélération, espacement, multiplicateur)
 const DIFFICULTIES = [
-  { name: 'FACILE',    icon: '🟢', color: '#00ff88', baseSpeed: 6.0,  accel: 0.0015, spawnGap: 390, shieldRate: 0.18, doubleChance: 0.00, mult: 1.0 },
-  { name: 'MOYEN',     icon: '🟡', color: '#ffd900', baseSpeed: 7.8,  accel: 0.0025, spawnGap: 325, shieldRate: 0.12, doubleChance: 0.15, mult: 1.5 },
-  { name: 'DIFFICILE', icon: '🔴', color: '#ff2666', baseSpeed: 9.8,  accel: 0.0038, spawnGap: 275, shieldRate: 0.08, doubleChance: 0.35, mult: 2.0 },
-  { name: 'EXTRÊME',   icon: '💀', color: '#ff00ff', baseSpeed: 12.0, accel: 0.0050, spawnGap: 245, shieldRate: 0.05, doubleChance: 0.55, mult: 3.0 }
+  { name: 'FACILE',    icon: '🟢', color: '#00ff88', baseSpeed: 6.2,  accel: 0.0014, spawnGap: 410, maxSpikes: 1, shieldRate: 0.18, mult: 1.0 },
+  { name: 'MOYEN',     icon: '🟡', color: '#ffd900', baseSpeed: 8.0,  accel: 0.0024, spawnGap: 350, maxSpikes: 2, shieldRate: 0.12, mult: 1.5 },
+  { name: 'DIFFICILE', icon: '🔴', color: '#ff2666', baseSpeed: 10.0, accel: 0.0036, spawnGap: 310, maxSpikes: 3, shieldRate: 0.08, mult: 2.0 },
+  { name: 'EXTRÊME',   icon: '💀', color: '#ff00ff', baseSpeed: 12.2, accel: 0.0048, spawnGap: 285, maxSpikes: 3, shieldRate: 0.05, mult: 3.0 }
 ];
 
-// Formes disponibles pour le joueur
-const PLAYER_SHAPES = ['CERCLE', 'TRIANGLE', 'LOSANGE', 'CARRÉ'];
+const PLAYER_SHAPES = ['CARRÉ GD', 'CERCLE', 'TRIANGLE', 'LOSANGE'];
 
-// Palettes visuelles qui changent tous les 500 mètres
 const THEMES = [
   { bg: '#0d071f', wall: '#1f1447', neon: '#8c33ff', grid: 'rgba(140, 51, 255, 0.18)' },
   { bg: '#1a0612', wall: '#3b0d26', neon: '#ff2666', grid: 'rgba(255, 38, 102, 0.18)' },
@@ -144,16 +140,15 @@ const THEMES = [
   { bg: '#1a1204', wall: '#3b280a', neon: '#ffaa00', grid: 'rgba(255, 170, 0, 0.18)' }
 ];
 
-// État du jeu
 let diffIndex = 0;
 let shapeIndex = 0;
 let soundOn = true;
-let state = 'MENU'; // 'MENU' | 'JEU' | 'GAMEOVER'
-let records = JSON.parse(localStorage.getItem('cyber_dash_records_v2') || '{"FACILE":0,"MOYEN":0,"DIFFICILE":0,"EXTRÊME":0}');
+let state = 'MENU';
+let records = JSON.parse(localStorage.getItem('cyber_dash_gd_v1') || '{"FACILE":0,"MOYEN":0,"DIFFICILE":0,"EXTRÊME":0}');
 
 let scoreBonus = 0;
 let distance = 0;
-let speed = 6.0;
+let speed = 6.2;
 let gridX = 0;
 let shakeTime = 0;
 let isNewRecord = false;
@@ -161,38 +156,35 @@ let globalAngle = 0;
 let spawnTimer = 0;
 
 const player = {
-  x: 130,
+  x: 135,
   y: FLOOR_Y - 38,
   size: 38,
   inverted: false,
-  jumpSpeed: 28,
+  jumpSpeed: 29,
   hasShield: false,
   trail: []
 };
 
-let obstacles = [];
+let obstacles = []; // { type: 'SPIKE' | 'BLOCK', x, y, w, h, onTop }
 let crystals = [];
 let shields = [];
 let particles = [];
 
 // =============================================================================
-// B. SYSTÈME AUDIO SYNTHÉTIQUE (WEB AUDIO API)
+// B. AUDIO SYNTHÉTIQUE
 // =============================================================================
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
 function playTone(freqStart, freqEnd, duration, type = 'sine', vol = 0.15) {
   if (!soundOn) return;
   if (audioCtx.state === 'suspended') audioCtx.resume();
-
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freqStart, audioCtx.currentTime);
   osc.frequency.exponentialRampToValueAtTime(freqEnd, audioCtx.currentTime + duration);
-
   gain.gain.setValueAtTime(vol, audioCtx.currentTime);
   gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-
   osc.connect(gain);
   gain.connect(audioCtx.destination);
   osc.start();
@@ -200,7 +192,7 @@ function playTone(freqStart, freqEnd, duration, type = 'sine', vol = 0.15) {
 }
 
 // =============================================================================
-// C. CONTRÔLES INTERFACE & CLAVIER / TACTILE
+// C. CONTRÔLES BOUTONS & CLAVIER / TACTILE
 // =============================================================================
 diffBtn.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -239,7 +231,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 // =============================================================================
-// D. LOGIQUE DE JEU & GÉNÉRATION D'OBJETS
+// D. LOGIQUE DE JEU & GÉNÉRATION DES PICS GEOMETRY DASH
 // =============================================================================
 function getCurrentScore() {
   const diff = DIFFICULTIES[diffIndex];
@@ -249,8 +241,7 @@ function getCurrentScore() {
 function spawnParticles(x, y, color, count = 14) {
   for (let i = 0; i < count; i++) {
     particles.push({
-      x,
-      y,
+      x, y,
       vx: (Math.random() - 0.65) * 9,
       vy: (Math.random() - 0.5) * 9,
       life: 1.0,
@@ -294,44 +285,58 @@ function flipGravity() {
   }
 }
 
-function createObstacle(xPos, onTop) {
-  const shapes = ['TRIANGLE', 'SCIE_CERCLE', 'LOSANGE', 'RECTANGLE'];
-  const obsType = shapes[Math.floor(Math.random() * shapes.length)];
-
-  let w, h;
-  if (obsType === 'SCIE_CERCLE' || obsType === 'LOSANGE') {
-    w = Math.floor(Math.random() * 20) + 46;
-    h = w;
-  } else if (obsType === 'TRIANGLE') {
-    w = Math.floor(Math.random() * 24) + 44;
-    h = Math.floor(Math.random() * 32) + 52;
-  } else {
-    w = Math.floor(Math.random() * 28) + 36;
-    h = Math.floor(Math.random() * 48) + 48;
-  }
-
-  const y = onTop ? CEIL_Y : (FLOOR_Y - h);
-  obstacles.push({ x: xPos, y, w, h, type: obsType, onTop });
-  return w;
-}
-
 function spawnWave() {
   const diff = DIFFICULTIES[diffIndex];
   const onTop = Math.random() < 0.5;
   const startX = canvas.width + 50;
-  const w = createObstacle(startX, onTop);
+  const spikeW = 42;
+  const spikeH = 48;
 
-  if (Math.random() < diff.doubleChance) {
-    createObstacle(startX + 145, !onTop);
-  } else {
-    const itemX = startX + w / 2;
-    const itemY = onTop ? (FLOOR_Y - 45) : (CEIL_Y + 25);
+  // Motif aléatoire style Geometry Dash :
+  // 0 = Série de pics (1, 2 ou 3 pics côte à côte)
+  // 1 = Bloc néon + Pic pointu posé dessus
+  // 2 = Double pic décalé (un en bas, puis un en haut juste après)
+  const pattern = Math.floor(Math.random() * 3);
+  let totalWidth = spikeW;
 
-    if (!player.hasShield && Math.random() < diff.shieldRate) {
-      shields.push({ x: itemX, y: itemY, r: 15 });
-    } else if (Math.random() < 0.82) {
-      crystals.push({ x: itemX, y: itemY, r: 13 });
+  if (pattern === 0) {
+    const count = Math.floor(Math.random() * diff.maxSpikes) + 1;
+    for (let i = 0; i < count; i++) {
+      const sx = startX + i * spikeW;
+      const sy = onTop ? CEIL_Y : (FLOOR_Y - spikeH);
+      obstacles.push({ type: 'SPIKE', x: sx, y: sy, w: spikeW, h: spikeH, onTop });
     }
+    totalWidth = count * spikeW;
+  } else if (pattern === 1) {
+    // Bloc plateforme + pic au bout
+    const blockW = 46;
+    const blockH = 46;
+    const by = onTop ? CEIL_Y : (FLOOR_Y - blockH);
+    obstacles.push({ type: 'BLOCK', x: startX, y: by, w: blockW, h: blockH, onTop });
+
+    const sy = onTop ? (CEIL_Y + blockH) : (FLOOR_Y - blockH - spikeH);
+    obstacles.push({ type: 'SPIKE', x: startX + 2, y: sy, w: spikeW, h: spikeH, onTop });
+    totalWidth = blockW;
+  } else {
+    // Pic sur un côté puis pic opposé légèrement plus loin
+    const sy1 = onTop ? CEIL_Y : (FLOOR_Y - spikeH);
+    obstacles.push({ type: 'SPIKE', x: startX, y: sy1, w: spikeW, h: spikeH, onTop });
+
+    if (diffIndex >= 1) {
+      const sy2 = !onTop ? CEIL_Y : (FLOOR_Y - spikeH);
+      obstacles.push({ type: 'SPIKE', x: startX + 145, y: sy2, w: spikeW, h: spikeH, onTop: !onTop });
+      totalWidth = 145 + spikeW;
+    }
+  }
+
+  // Placement des récompenses à l'opposé du premier pic
+  const itemX = startX + Math.min(totalWidth, 80) / 2;
+  const itemY = onTop ? (FLOOR_Y - 42) : (CEIL_Y + 24);
+
+  if (!player.hasShield && Math.random() < diff.shieldRate) {
+    shields.push({ x: itemX, y: itemY, r: 15 });
+  } else if (Math.random() < 0.8) {
+    crystals.push({ x: itemX, y: itemY, r: 13 });
   }
 }
 
@@ -339,16 +344,26 @@ function rectsCollide(ax, ay, aw, ah, bx, by, bw, bh) {
   return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
 }
 
+// Collision précise adaptée à la forme pointue d'un pic Geometry Dash
+function hitSpike(px, py, pw, ph, obs) {
+  // Zone centrale du pic (beaucoup plus juste qu'un grand rectangle)
+  const hitX = obs.x + obs.w * 0.24;
+  const hitW = obs.w * 0.52;
+  const hitY = obs.onTop ? obs.y : (obs.y + obs.h * 0.22);
+  const hitH = obs.h * 0.78;
+  return rectsCollide(px + 4, py + 4, pw - 8, ph - 8, hitX, hitY, hitW, hitH);
+}
+
 function triggerGameOver(finalScore) {
   const diffName = DIFFICULTIES[diffIndex].name;
   state = 'GAMEOVER';
-  shakeTime = 15;
-  spawnParticles(player.x + player.size / 2, player.y + player.size / 2, '#ff2666', 40);
+  shakeTime = 16;
+  spawnParticles(player.x + player.size / 2, player.y + player.size / 2, '#ff2666', 45);
   playTone(220, 55, 0.45, 'sawtooth', 0.22);
 
   if (finalScore > (records[diffName] || 0)) {
     records[diffName] = finalScore;
-    localStorage.setItem('cyber_dash_records_v2', JSON.stringify(records));
+    localStorage.setItem('cyber_dash_gd_v1', JSON.stringify(records));
     isNewRecord = true;
   }
 }
@@ -361,7 +376,6 @@ function update() {
   globalAngle += 0.08;
   if (shakeTime > 0) shakeTime--;
 
-  // Particules
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
     p.x += p.vx;
@@ -372,38 +386,33 @@ function update() {
 
   if (state !== 'JEU') return;
 
-  // Progression vitesse & score
   speed += diff.accel;
   distance += speed * 0.05;
   const totalScore = getCurrentScore();
 
-  // Mouvement vertical du joueur
   const targetY = player.inverted ? CEIL_Y : (FLOOR_Y - player.size);
   if (player.y < targetY) player.y = Math.min(targetY, player.y + player.jumpSpeed);
   else if (player.y > targetY) player.y = Math.max(targetY, player.y - player.jumpSpeed);
 
-  // Traînée lumineuse
   player.trail.push({ x: player.x, y: player.y });
   if (player.trail.length > 10) player.trail.shift();
   player.trail.forEach(t => t.x -= speed * 0.8);
 
-  // Apparition des vagues
   spawnTimer += speed;
   if (spawnTimer > diff.spawnGap) {
     spawnWave();
     spawnTimer = 0;
   }
 
-  // Collisions obstacles
   for (let i = obstacles.length - 1; i >= 0; i--) {
     const obs = obstacles[i];
     obs.x -= speed;
-    const pad = (obs.type === 'TRIANGLE' || obs.type === 'SCIE_CERCLE') ? 9 : 5;
 
-    if (rectsCollide(
-      player.x + 5, player.y + 5, player.size - 10, player.size - 10,
-      obs.x + pad, obs.y + pad, obs.w - pad * 2, obs.h - pad * 2
-    )) {
+    const collided = (obs.type === 'SPIKE')
+      ? hitSpike(player.x, player.y, player.size, player.size, obs)
+      : rectsCollide(player.x + 4, player.y + 4, player.size - 8, player.size - 8, obs.x + 3, obs.y + 3, obs.w - 6, obs.h - 6);
+
+    if (collided) {
       if (player.hasShield) {
         player.hasShield = false;
         shakeTime = 8;
@@ -419,7 +428,6 @@ function update() {
     if (obs.x + obs.w < 0) obstacles.splice(i, 1);
   }
 
-  // Collisions cristaux
   for (let i = crystals.length - 1; i >= 0; i--) {
     const c = crystals[i];
     c.x -= speed;
@@ -433,7 +441,6 @@ function update() {
     }
   }
 
-  // Collisions boucliers
   for (let i = shields.length - 1; i >= 0; i--) {
     const s = shields[i];
     s.x -= speed;
@@ -449,296 +456,32 @@ function update() {
 }
 
 // =============================================================================
-// E. FONCTIONS DE DESSIN & RENDU GRAPHIQUE
+// E. DESSIN DES PICS GEOMETRY DASH & DU JOUEUR
 // =============================================================================
-function drawShape(type, x, y, size, color, strokeColor, angle = 0, inverted = false) {
-  const cx = x + size / 2;
-  const cy = y + size / 2;
-  const r = size / 2;
+function drawGeometrySpike(obs) {
+  const cx = obs.x + obs.w / 2;
+  const topY = obs.onTop ? (obs.y + obs.h) : obs.y;
+  const baseY = obs.onTop ? obs.y : (obs.y + obs.h);
 
   ctx.save();
-  ctx.translate(cx, cy);
-  if (angle !== 0) ctx.rotate(angle);
 
-  ctx.fillStyle = color;
-  ctx.strokeStyle = strokeColor;
-  ctx.lineWidth = 2;
+  // 1. Corps principal du pic (dégradé noir/rouge néon style GD)
+  const grad = ctx.createLinearGradient(obs.x, baseY, obs.x, topY);
+  grad.addColorStop(0, '#14051a');
+  grad.addColorStop(0.65, '#8a0e37');
+  grad.addColorStop(1, '#ff2666');
 
+  ctx.fillStyle = grad;
   ctx.beginPath();
-  if (type === 'CERCLE') {
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-  } else if (type === 'TRIANGLE') {
-    const dir = inverted ? 1 : -1;
-    ctx.moveTo(0, dir * r);
-    ctx.lineTo(r, -dir * r);
-    ctx.lineTo(-r, -dir * r);
-    ctx.closePath();
-  } else if (type === 'LOSANGE') {
-    ctx.moveTo(0, -r);
-    ctx.lineTo(r, 0);
-    ctx.lineTo(0, r);
-    ctx.lineTo(-r, 0);
-    ctx.closePath();
-  } else {
-    ctx.rect(-r, -r, size, size);
-  }
-  ctx.fill();
-  if (strokeColor) ctx.stroke();
-
-  // Coeur lumineux
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.restore();
-}
-
-function drawPolygon(sides, cx, cy, radius, rotation, fill, stroke) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(rotation);
-  ctx.beginPath();
-  for (let i = 0; i < sides; i++) {
-    const a = (i * 2 * Math.PI) / sides;
-    const px = Math.cos(a) * radius;
-    const py = Math.sin(a) * radius;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
+  ctx.moveTo(cx, topY);
+  ctx.lineTo(obs.x + obs.w, baseY);
+  ctx.lineTo(obs.x, baseY);
   ctx.closePath();
-  ctx.fillStyle = fill;
   ctx.fill();
-  if (stroke) {
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
-  ctx.restore();
-}
 
-function draw() {
-  const diff = DIFFICULTIES[diffIndex];
-  const theme = THEMES[Math.floor(distance / 500) % THEMES.length];
-  const currentShape = PLAYER_SHAPES[shapeIndex];
-
-  ctx.save();
-  if (shakeTime > 0) {
-    ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
-  }
-
-  // Arrière-plan & grille
-  ctx.fillStyle = theme.bg;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.strokeStyle = theme.grid;
-  ctx.lineWidth = 1;
-  for (let gx = gridX; gx < canvas.width; gx += 60) {
-    ctx.beginPath();
-    ctx.moveTo(gx, CEIL_Y);
-    ctx.lineTo(gx, FLOOR_Y);
-    ctx.stroke();
-  }
-
-  // Plafond & sol néon
-  ctx.fillStyle = theme.wall;
-  ctx.fillRect(0, 0, canvas.width, CEIL_Y);
-  ctx.fillRect(0, FLOOR_Y, canvas.width, WALL_H);
-
-  ctx.strokeStyle = theme.neon;
-  ctx.lineWidth = 3;
+  // 2. Facette gauche lumineuse (effet 3D biseauté Geometry Dash)
+  ctx.fillStyle = 'rgba(255, 130, 170, 0.25)';
   ctx.beginPath();
-  ctx.moveTo(0, CEIL_Y); ctx.lineTo(canvas.width, CEIL_Y);
-  ctx.moveTo(0, FLOOR_Y); ctx.lineTo(canvas.width, FLOOR_Y);
-  ctx.stroke();
-
-  // Joueur
-  if (state === 'JEU') {
-    player.trail.forEach((t, idx) => {
-      const alpha = (idx / player.trail.length) * 0.35;
-      drawShape(currentShape, t.x, t.y, player.size, `rgba(0, 242, 255, ${alpha})`, null, 0, player.inverted);
-    });
-
-    const rot = (currentShape === 'CERCLE' || currentShape === 'CARRÉ')
-      ? globalAngle * (player.inverted ? -1 : 1)
-      : 0;
-    drawShape(currentShape, player.x, player.y, player.size, '#00f2ff', '#ffffff', rot, player.inverted);
-
-    if (player.hasShield) {
-      ctx.strokeStyle = '#00f2ff';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(player.x + player.size / 2, player.y + player.size / 2, player.size * 0.78, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-  }
-
-  // Obstacles
-  obstacles.forEach(obs => {
-    const cx = obs.x + obs.w / 2;
-    const cy = obs.y + obs.h / 2;
-
-    if (obs.type === 'SCIE_CERCLE') {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(-globalAngle * 1.6);
-      ctx.fillStyle = '#ff2666';
-      ctx.beginPath();
-      ctx.arc(0, 0, obs.w / 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#ffb3c6';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-obs.w / 3, 0); ctx.lineTo(obs.w / 3, 0);
-      ctx.moveTo(0, -obs.h / 3); ctx.lineTo(0, obs.h / 3);
-      ctx.stroke();
-      ctx.restore();
-    } else if (obs.type === 'TRIANGLE') {
-      ctx.fillStyle = '#ff2666';
-      ctx.strokeStyle = '#ffb3c6';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      if (obs.onTop) {
-        ctx.moveTo(obs.x, obs.y);
-        ctx.lineTo(obs.x + obs.w, obs.y);
-        ctx.lineTo(cx, obs.y + obs.h);
-      } else {
-        ctx.moveTo(cx, obs.y);
-        ctx.lineTo(obs.x + obs.w, obs.y + obs.h);
-        ctx.lineTo(obs.x, obs.y + obs.h);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    } else if (obs.type === 'LOSANGE') {
-      drawPolygon(4, cx, cy, obs.w / 2, 0, '#ff2666', '#ffb3c6');
-    } else {
-      ctx.fillStyle = '#ff2666';
-      ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
-      ctx.strokeStyle = '#ffb3c6';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
-    }
-  });
-
-  // Cristaux (hexagones) & Boucliers
-  crystals.forEach(c => drawPolygon(6, c.x, c.y, c.r, globalAngle, '#ffd900', '#ffffff'));
-
-  shields.forEach(s => {
-    ctx.strokeStyle = '#00f2ff';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(0, 242, 255, 0.35)';
-    ctx.fill();
-  });
-
-  // Particules
-  particles.forEach(p => {
-    ctx.globalAlpha = Math.max(0, p.life);
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  ctx.globalAlpha = 1.0;
-
-  // HUD & Écrans d'état
-  ctx.textAlign = 'center';
-  if (state === 'JEU') {
-    const totalScore = getCurrentScore();
-    ctx.textAlign = 'left';
-    ctx.font = 'bold 21px Segoe UI, sans-serif';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(`SCORE : ${totalScore}`, 24, 40);
-
-    ctx.fillStyle = diff.color;
-    ctx.font = 'bold 16px Segoe UI, sans-serif';
-    ctx.fillText(`[${diff.name} ×${diff.mult}]`, 185, 39);
-
-    if (player.hasShield) {
-      ctx.fillStyle = '#00f2ff';
-      ctx.font = 'bold 18px Segoe UI, sans-serif';
-      ctx.fillText('🛡️ BOUCLIER', 325, 40);
-    }
-  } else if (state === 'MENU') {
-    ctx.fillStyle = 'rgba(13, 7, 31, 0.70)';
-    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
-
-    drawShape(currentShape, canvas.width / 2 - 26, 95, 52, '#00f2ff', '#ffffff', globalAngle, false);
-
-    ctx.font = 'bold 50px Segoe UI, sans-serif';
-    ctx.fillStyle = '#00f2ff';
-    ctx.fillText('CYBER DASH', canvas.width / 2, 200);
-
-    ctx.font = 'bold 20px Segoe UI, sans-serif';
-    ctx.fillStyle = diff.color;
-    ctx.fillText(`MODE : ${diff.icon} ${diff.name} (Points ×${diff.mult})`, canvas.width / 2, 236);
-
-    ctx.font = '18px Segoe UI, sans-serif';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText('Choisissez votre NIVEAU et votre FORME en haut à droite', canvas.width / 2, 286);
-    ctx.fillText('Cliquez ou appuyez sur ESPACE pour inverser la gravité', canvas.width / 2, 316);
-
-    const bestInMode = records[diff.name] || 0;
-    ctx.font = 'bold 20px Segoe UI, sans-serif';
-    ctx.fillStyle = '#ffd900';
-    ctx.fillText(`RECORD (${diff.name}) : ${bestInMode}`, canvas.width / 2, 368);
-
-    ctx.font = 'bold 22px Segoe UI, sans-serif';
-    ctx.fillStyle = '#00ff88';
-    ctx.fillText('▶ CLIQUEZ POUR JOUER', canvas.width / 2, 422);
-  } else if (state === 'GAMEOVER') {
-    const finalScore = getCurrentScore();
-    const bestInMode = records[diff.name] || 0;
-
-    ctx.fillStyle = 'rgba(13, 7, 31, 0.74)';
-    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
-
-    ctx.font = 'bold 46px Segoe UI, sans-serif';
-    ctx.fillStyle = '#ff2666';
-    ctx.fillText('CRASH SYSTÈME', canvas.width / 2, 190);
-
-    ctx.font = 'bold 20px Segoe UI, sans-serif';
-    ctx.fillStyle = diff.color;
-    ctx.fillText(`Niveau : ${diff.name} (×${diff.mult})`, canvas.width / 2, 226);
-
-    ctx.font = 'bold 26px Segoe UI, sans-serif';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(`Score : ${finalScore}`, canvas.width / 2, 272);
-    ctx.fillText(`Record (${diff.name}) : ${bestInMode}`, canvas.width / 2, 310);
-
-    if (isNewRecord) {
-      ctx.font = 'bold 22px Segoe UI, sans-serif';
-      ctx.fillStyle = '#00ff88';
-      ctx.fillText('★ NOUVEAU RECORD ! ★', canvas.width / 2, 352);
-    }
-
-    ctx.font = 'bold 22px Segoe UI, sans-serif';
-    ctx.fillStyle = '#00f2ff';
-    ctx.fillText('↻ CLIQUEZ POUR RECOMMENCER', canvas.width / 2, 412);
-  }
-
-  ctx.restore();
-}
-
-// =============================================================================
-// F. BOUCLE PRINCIPALE (60 FPS)
-// =============================================================================
-function loop() {
-  update();
-  draw();
-  requestAnimationFrame(loop);
-}
-loop();
-</script>
-</body>
-</html>
-"""
-
-# ==============================================================================
-# 3. AFFICHAGE DU COMPOSANT DANS STREAMLIT
-# ==============================================================================
-components.html(GAME_HTML, height=620, scrolling=False)
+  ctx.moveTo(cx, topY);
+  ctx.lineTo(cx, baseY);
+  ctx.lineTo(obs.
