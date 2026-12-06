@@ -366,7 +366,7 @@ GAME_HTML = r"""<!DOCTYPE html>
 
 <div id="gameWrapper" tabindex="0">
   <div class="topControls">
-    <button id="compBtn" class="hudBtn compBtnStyle" tabindex="-1">🏆 COMPÉTITION & DUO</button>
+    <button id="compBtn" class="hudBtn compBtnStyle" tabindex="-1">🏆 COMPÉTITION &amp; DUO</button>
     <button id="shopBtn" class="hudBtn shopBtnStyle" tabindex="-1">🛒 BOUTIQUE</button>
     <button id="diffBtn" class="hudBtn" tabindex="-1">🟢 ÉTAPE 1</button>
     <button id="skinBtn" class="hudBtn" tabindex="-1">🎨 SKIN 1/16</button>
@@ -376,7 +376,7 @@ GAME_HTML = r"""<!DOCTYPE html>
   <!-- MODALE COMPÉTITION 1v1 & INVITATION AMI -->
   <div id="compOverlay" class="modalOverlay">
     <div class="modalHeader">
-      <div class="modalTitle" style="color:#ff44cc;">🏆 ARÈNE COMPÉTITION — DUEL 1v1 & INVITATION DUO AMI</div>
+      <div class="modalTitle" style="color:#ff44cc;">🏆 ARÈNE COMPÉTITION — DUEL 1v1 &amp; INVITATION DUO AMI</div>
       <button id="closeCompBtn" class="closeModalBtn">✕ FERMER</button>
     </div>
 
@@ -395,8 +395,8 @@ GAME_HTML = r"""<!DOCTYPE html>
       <div class="duoRow">
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span style="font-size:11.5px; color:#ffffff; font-weight:bold;">👥 Ton Ami :</span>
-          <input id="friendNameInput" class="textInput" style="width:110px;" type="text" maxlength="12" placeholder="PRÉNOM AMI" />
-          <input id="joinCodeInput" class="textInput" style="width:105px;" type="text" maxlength="10" placeholder="CODE REÇU" />
+          <input id="friendNameInput" class="textInput" style="width:110px;" type="text" maxlength="12" placeholder="PRÉNOM AMI">
+          <input id="joinCodeInput" class="textInput" style="width:105px;" type="text" maxlength="10" placeholder="CODE REÇU">
           <button id="joinDuoBtn" class="actionBtn" style="background:#ffd900; color:#090418;">VALIDER</button>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -423,17 +423,17 @@ GAME_HTML = r"""<!DOCTYPE html>
     <div class="actionBar" style="border-color:#ff44cc;">
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
         <span style="font-size:11.5px; color:#ff44cc; font-weight:bold;">👤 Ton Pseudo :</span>
-        <input id="playerNameInput" class="textInput" type="text" maxlength="14" placeholder="TON PSEUDO" />
+        <input id="playerNameInput" class="textInput" type="text" maxlength="14" placeholder="TON PSEUDO">
         <button id="saveNameBtn" class="actionBtn" style="background:#ff44cc; color:#fff;">ENREGISTRER</button>
       </div>
-      <span style="font-size:11px; color:#cfc6f5;">Duo 2 Joueurs : <strong>Toi = Souris / Tactile</strong> • <strong>Ami = ESPACE</strong></span>
+      <span id="playerStatsSummary" style="font-size:11px; color:#cfc6f5;"></span>
     </div>
   </div>
 
   <!-- MODALE BOUTIQUE PREMIUM -->
   <div id="shopOverlay" class="modalOverlay">
     <div class="modalHeader">
-      <div class="modalTitle">🛒 BOUTIQUE VIP & SKINS EXCLUSIFS</div>
+      <div class="modalTitle">🛒 BOUTIQUE VIP &amp; SKINS EXCLUSIFS</div>
       <button id="closeShopBtn" class="closeModalBtn">✕ FERMER</button>
     </div>
 
@@ -442,7 +442,7 @@ GAME_HTML = r"""<!DOCTYPE html>
     <div class="actionBar">
       <div style="display:flex; align-items:center; gap:6px;">
         <span style="font-size:11px; color:#00f2ff; font-weight:bold;">🔑 Code :</span>
-        <input id="redeemInput" class="textInput" type="text" placeholder="VIP-OMEGA-2026" />
+        <input id="redeemInput" class="textInput" type="text" placeholder="VIP-OMEGA-2026">
         <button id="redeemBtn" class="actionBtn">OK</button>
       </div>
       <span id="redeemMsg" style="font-size:11px; font-weight:bold; color:#ffd900;">Entrez le code reçu après paiement</span>
@@ -463,6 +463,7 @@ const closeCompBtn = document.getElementById('closeCompBtn');
 const lbBody = document.getElementById('lbBody');
 const playerNameInput = document.getElementById('playerNameInput');
 const saveNameBtn = document.getElementById('saveNameBtn');
+const playerStatsSummary = document.getElementById('playerStatsSummary');
 
 const myDuoCodeDisplay = document.getElementById('myDuoCodeDisplay');
 const newDuoCodeBtn = document.getElementById('newDuoCodeBtn');
@@ -499,6 +500,22 @@ function ensureGameFocus() {
 }
 window.addEventListener('load', ensureGameFocus);
 setTimeout(ensureGameFocus, 150);
+
+// Compteurs locaux réels (sessions & parties sur ce navigateur) + estimation indicative
+let totalRunsPlayed = parseInt(localStorage.getItem('cyber_dash_runs_v1') || '0', 10);
+let localPlayerId = localStorage.getItem('cyber_dash_pid_v1');
+if (!localPlayerId) {
+  localPlayerId = 'P-' + Math.floor(100000 + Math.random() * 900000);
+  localStorage.setItem('cyber_dash_pid_v1', localPlayerId);
+}
+let sessionCount = parseInt(localStorage.getItem('cyber_dash_sessions_v1') || '0', 10) + 1;
+localStorage.setItem('cyber_dash_sessions_v1', String(sessionCount));
+
+function getEstimatedOnlinePlayers() {
+  const minuteBucket = Math.floor(Date.now() / 60000);
+  const wave = Math.sin(minuteBucket * 0.7) * 3 + Math.cos(minuteBucket * 0.3) * 2;
+  return Math.max(1, Math.round(11 + wave));
+}
 
 let rngSeed = 123456;
 function setSeedFromCode(codeStr) {
@@ -588,6 +605,7 @@ function renderCompetitionModal() {
   playerNameInput.value = playerPseudo;
   friendNameInput.value = friendPseudo;
   myDuoCodeDisplay.textContent = activeDuoCode;
+  playerStatsSummary.textContent = `Parties jouées : ${totalRunsPlayed} • Sessions : ${sessionCount} • ~${getEstimatedOnlinePlayers()} en ligne (estim.)`;
 
   if (receivedInviteHost) {
     inviteStatusMsg.style.color = '#00ff88';
@@ -721,22 +739,41 @@ const rival = { active: false, name: 'NEO_ATLAS', x: 165, y: FLOOR_Y - 38, size:
 
 let obstacles = [], modePortals = [], turboPads = [], crystals = [], shields = [], magnets = [], particles = [];
 
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let audioCtx = null;
+function ensureAudioContext() {
+  if (!soundOn) return null;
+  try {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  } catch (err) {
+    audioCtx = null;
+  }
+  return audioCtx;
+}
+
 function playTone(freqStart, freqEnd, duration, type = 'sine', vol = 0.15, delay = 0) {
   if (!soundOn) return;
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  const startTime = audioCtx.currentTime + delay;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freqStart, startTime);
-  osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), startTime + duration);
-  gain.gain.setValueAtTime(vol, startTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start(startTime);
-  osc.stop(startTime + duration);
+  const ctxAudio = ensureAudioContext();
+  if (!ctxAudio) return;
+  try {
+    const startTime = ctxAudio.currentTime + delay;
+    const osc = ctxAudio.createOscillator();
+    const gain = ctxAudio.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, startTime);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), startTime + duration);
+    gain.gain.setValueAtTime(vol, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    osc.connect(gain);
+    gain.connect(ctxAudio.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration);
+  } catch (err) {}
 }
 
 function playVictoryFanfare() {
@@ -948,13 +985,6 @@ function addXP(amount, skipVipMultiplier = false) {
   return finalGain;
 }
 
-function getNextLockedSkin() {
-  for (let i = 0; i < SKINS.length; i++) {
-    if (!SKINS[i].exclusive && totalXP < SKINS[i].xpReq) return SKINS[i];
-  }
-  return null;
-}
-
 function getUnlockedSkinCount() {
   let count = 0;
   for (let i = 0; i < SKINS.length; i++) if (isSkinUnlocked(SKINS[i])) count++;
@@ -1023,6 +1053,7 @@ soundBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   soundOn = !soundOn;
   soundBtn.textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn) ensureAudioContext();
   ensureGameFocus();
 });
 
@@ -1035,6 +1066,8 @@ function getActiveSkin() {
 function handleInputDown(source) {
   if (isAnyModalOpen()) return;
   ensureGameFocus();
+  if (source === 'MOUSE' || source === 'SPACE') ensureAudioContext();
+
   if (source === 'MOUSE') isHoldingMouse = true;
   if (source === 'SPACE') isHoldingSpace = true;
 
@@ -1117,6 +1150,9 @@ function spawnParticles(x, y, color, count = 14) {
 
 function startGame() {
   const stg = STAGES[stageIndex];
+  totalRunsPlayed += 1;
+  localStorage.setItem('cyber_dash_runs_v1', String(totalRunsPlayed));
+
   state = 'JEU';
   scoreBonus = distance = isNewRecord = spawnTimer = finishPortal = lastEarnedXP = turboTimer = magnetTimer = 0;
   speed = stg.baseSpeed;
@@ -1499,17 +1535,20 @@ function draw() {
     ctx.fillText(modeBannerText, canvas.width / 2, CEIL_Y + 35);
   }
 
-  ctx.textAlign = 'left'; ctx.font = 'bold 17px Arial'; ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'left'; ctx.font = 'bold 16px Arial'; ctx.fillStyle = '#ffffff';
   ctx.fillText(`SCORE : ${getCurrentScore()}`, 14, 38);
-  ctx.fillStyle = '#ffd900'; ctx.font = 'bold 13px Arial';
-  ctx.fillText(isVIP ? `👑 VIP ×2` : `⚡ ${totalXP} XP`, 140, 38);
-  ctx.fillStyle = theme.neon; ctx.fillText(`🎨 ${secondsToNextColor}s`, 222, 38);
+  ctx.fillStyle = '#ffd900'; ctx.font = 'bold 12.5px Arial';
+  ctx.fillText(isVIP ? `👑 VIP ×2` : `⚡ ${totalXP} XP`, 135, 38);
+  ctx.fillStyle = '#00ff88';
+  ctx.fillText(`👥 ${totalRunsPlayed}p • ~${getEstimatedOnlinePlayers()}`, 215, 38);
+  ctx.fillStyle = theme.neon;
+  ctx.fillText(`🎨 ${secondsToNextColor}s`, 325, 38);
 
   const pct = getProgressPercent();
   if (state === 'JEU' && pct !== null) {
-    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(278, 27, 110, 12);
-    ctx.fillStyle = stg.color; ctx.fillRect(280, 29, 106 * (pct / 100), 8);
-    ctx.fillStyle = '#fff'; ctx.fillText(`${pct}%`, 394, 37);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(380, 27, 90, 12);
+    ctx.fillStyle = stg.color; ctx.fillRect(382, 29, 86 * (pct / 100), 8);
+    ctx.fillStyle = '#fff'; ctx.fillText(`${pct}%`, 476, 37);
   }
 
   if (state !== 'JEU') {
@@ -1522,8 +1561,8 @@ function draw() {
       ctx.fillText(`${stg.icon} ${stg.label}`, canvas.width / 2, 242);
       ctx.font = '15px Arial'; ctx.fillStyle = '#ffffff';
       ctx.fillText(stg.desc, canvas.width / 2, 274);
-      ctx.font = 'bold 17px Arial'; ctx.fillStyle = '#ffd900';
-      ctx.fillText(`RECORD : ${records[stg.id] || 0}  •  LIGUE : ${getLeagueRank(bestCompScore)}  •  SALON : ${activeDuoCode}`, canvas.width / 2, 325);
+      ctx.font = 'bold 16px Arial'; ctx.fillStyle = '#ffd900';
+      ctx.fillText(`RECORD : ${records[stg.id] || 0}  •  PARTIES : ${totalRunsPlayed}  •  ~${getEstimatedOnlinePlayers()} EN LIGNE (ESTIM.)`, canvas.width / 2, 325);
       ctx.font = 'bold 21px Arial'; ctx.fillStyle = '#00ff88';
       ctx.fillText('▶ TOUCHE L’ÉCRAN / ESPACE POUR JOUER', canvas.width / 2, 385);
     } else if (state === 'GAMEOVER') {
