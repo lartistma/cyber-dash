@@ -373,7 +373,6 @@ GAME_HTML = r"""<!DOCTYPE html>
     <button id="soundBtn" class="hudBtn" tabindex="-1">🔊</button>
   </div>
 
-  <!-- MODALE COMPÉTITION 1v1 & INVITATION AMI -->
   <div id="compOverlay" class="modalOverlay">
     <div class="modalHeader">
       <div class="modalTitle" style="color:#ff44cc;">🏆 ARÈNE COMPÉTITION — DUEL 1v1 &amp; INVITATION DUO AMI</div>
@@ -430,7 +429,6 @@ GAME_HTML = r"""<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- MODALE BOUTIQUE PREMIUM -->
   <div id="shopOverlay" class="modalOverlay">
     <div class="modalHeader">
       <div class="modalTitle">🛒 BOUTIQUE VIP &amp; SKINS EXCLUSIFS</div>
@@ -501,13 +499,7 @@ function ensureGameFocus() {
 window.addEventListener('load', ensureGameFocus);
 setTimeout(ensureGameFocus, 150);
 
-// Compteurs locaux réels (sessions & parties sur ce navigateur) + estimation indicative
 let totalRunsPlayed = parseInt(localStorage.getItem('cyber_dash_runs_v1') || '0', 10);
-let localPlayerId = localStorage.getItem('cyber_dash_pid_v1');
-if (!localPlayerId) {
-  localPlayerId = 'P-' + Math.floor(100000 + Math.random() * 900000);
-  localStorage.setItem('cyber_dash_pid_v1', localPlayerId);
-}
 let sessionCount = parseInt(localStorage.getItem('cyber_dash_sessions_v1') || '0', 10) + 1;
 localStorage.setItem('cyber_dash_sessions_v1', String(sessionCount));
 
@@ -983,18 +975,6 @@ function addXP(amount, skipVipMultiplier = false) {
     }
   }
   return finalGain;
-}
-
-function getUnlockedSkinCount() {
-  let count = 0;
-  for (let i = 0; i < SKINS.length; i++) if (isSkinUnlocked(SKINS[i])) count++;
-  return count;
-}
-
-function getCompletedCount() {
-  let count = 0;
-  for (let i = 0; i < 10; i++) if (completedLevels[STAGES[i].id]) count++;
-  return count;
 }
 
 function isMobileScreen() { return window.innerWidth <= 900; }
@@ -1505,11 +1485,19 @@ function draw() {
 
   obstacles.forEach(obs => {
     if (obs.type === 'SPIKE') {
-      const cx = obs.x + obs.w / 2, topY = obs.onTop ? (obs.y + obs.h) : obs.y, baseY = obs.onTop ? obs.y : (obs.y + obs.h);
-      const grad = ctx.createLinearGradient(obs.x, baseY, obs.x, topY);
+      const x = Number(obs.x) || 0;
+      const w = Number(obs.w) || 42;
+      const y = Number(obs.y) || 0;
+      const h = Number(obs.h) || 48;
+      const cx = x + w / 2;
+      const topY = obs.onTop ? (y + h) : y;
+      const baseY = obs.onTop ? y : (y + h);
+      if (!Number.isFinite(x) || !Number.isFinite(baseY) || !Number.isFinite(topY)) return;
+
+      const grad = ctx.createLinearGradient(x, baseY, x, topY);
       grad.addColorStop(0, '#14051a'); grad.addColorStop(0.65, '#8a0e37'); grad.addColorStop(1, '#ff2666');
       ctx.fillStyle = grad; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(obs.x + obs.w, baseY); ctx.lineTo(obs.x, baseY); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(x + w, baseY); ctx.lineTo(x, baseY); ctx.closePath(); ctx.fill(); ctx.stroke();
     } else if (obs.type === 'LASER') {
       ctx.fillStyle = '#ff0055'; ctx.fillRect(obs.x + 4, obs.y, obs.w - 8, obs.h); ctx.fillStyle = '#ffffff'; ctx.fillRect(obs.x + 9, obs.y, obs.w - 18, obs.h);
     } else if (obs.type === 'PILLAR') {
