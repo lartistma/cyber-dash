@@ -655,19 +655,19 @@ const SHOP_ITEMS = [
 ];
 
 const STAGES = [
-  { id: 'ETAPE_1',     label: 'ÉTAPE 1 : INITIATION',         shortLabel: 'ÉTAPE 1',     icon: '🟢', color: '#00ff88', baseSpeed: 6.8,  accel: 0.0008, spawnGap: 390, maxSpikes: 1, shieldRate: 0.20, turboRate: 0.00, laserRate: 0.00, magnetRate: 0.00, mult: 1.0, goalDist: 350,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Pics simples — Touche l’écran ou ESPACE pour inverser la gravité !' },
-  { id: 'ETAPE_2',     label: 'ÉTAPE 2 : DOUBLE PICS',        shortLabel: 'ÉTAPE 2',     icon: '🟡', color: '#ffd900', baseSpeed: 7.4,  accel: 0.0010, spawnGap: 370, maxSpikes: 2, shieldRate: 0.18, turboRate: 0.00, laserRate: 0.00, magnetRate: 0.00, mult: 1.2, goalDist: 500,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Paires de pics collés et blocs néon.' },
-  { id: 'ETAPE_3',     label: 'ÉTAPE 3 : TURBO BOOST',        shortLabel: 'ÉTAPE 3',     icon: '🟠', color: '#ff9900', baseSpeed: 7.8,  accel: 0.0011, spawnGap: 355, maxSpikes: 2, shieldRate: 0.16, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.00, mult: 1.5, goalDist: 650,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Passe sur les PADS TURBO ⚡ pour accélérer !' },
-  { id: 'ETAPE_4',     label: 'ÉTAPE 4 : TRIPLE PICS',        shortLabel: 'ÉTAPE 4',     icon: '🔴', color: '#ff2666', baseSpeed: 8.3,  accel: 0.0012, spawnGap: 345, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.00, mult: 1.8, goalDist: 800,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Séries de 3 pics Geometry Dash — Réflexes requis !' },
-  { id: 'ETAPE_5',     label: 'ÉTAPE 5 : ENVOL LASER 🚀',     shortLabel: 'ÉTAPE 5',     icon: '🟣', color: '#b366ff', baseSpeed: 8.7,  accel: 0.0013, spawnGap: 340, maxSpikes: 2, shieldRate: 0.14, turboRate: 0.22, laserRate: 0.34, magnetRate: 0.00, mult: 2.1, goalDist: 950,  flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Lasers + Portail FLYING 🚀 (Maintiens le doigt / ESPACE pour voler) !' },
-  { id: 'ETAPE_6',     label: 'ÉTAPE 6 : ESCADRILLE 🚀',      shortLabel: 'ÉTAPE 6',     icon: '🔵', color: '#00f2ff', baseSpeed: 9.0,  accel: 0.0014, spawnGap: 335, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.20, laserRate: 0.00, magnetRate: 0.24, mult: 2.5, goalDist: 1150, flightMode: 'FULL',  isComp: false, isDuo: false, desc: '100% MODE FLYING 🚀 + AIMANT 🧲 — Slalome entre les piliers !' },
-  { id: 'ETAPE_7',     label: 'ÉTAPE 7 : PLUIE DE PICS 🚀',   shortLabel: 'ÉTAPE 7',     icon: '🌪️', color: '#ff5588', baseSpeed: 9.4,  accel: 0.0015, spawnGap: 325, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.35, laserRate: 0.20, magnetRate: 0.22, mult: 2.9, goalDist: 1350, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Alternance rapide Gravité & Flying 🚀 avec turbos !' },
-  { id: 'ETAPE_8',     label: 'ÉTAPE 8 : TEMPÊTE VOLANTE 🚀', shortLabel: 'ÉTAPE 8',     icon: '⚡', color: '#ff00ff', baseSpeed: 9.8,  accel: 0.0016, spawnGap: 315, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.30, laserRate: 0.36, magnetRate: 0.24, mult: 3.3, goalDist: 1550, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Lasers fréquents, triples pics et mines spatiales 🚀 !' },
-  { id: 'ETAPE_9',     label: 'ÉTAPE 9 : CITADELLE CYBER 🚀', shortLabel: 'ÉTAPE 9',     icon: '💎', color: '#00ffcc', baseSpeed: 10.3, accel: 0.0018, spawnGap: 310, maxSpikes: 3, shieldRate: 0.11, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.26, mult: 3.8, goalDist: 1800, flightMode: 'FULL',  isComp: false, isDuo: false, desc: '100% FLYING 🚀 (×3.8 pts) — Jackpot XP à l’arrivée !' },
-  { id: 'ETAPE_10',    label: 'ÉTAPE 10 : LÉGENDE OMEGA 🚀',  shortLabel: 'ÉTAPE 10',    icon: '👑', color: '#ffd900', baseSpeed: 10.8, accel: 0.0020, spawnGap: 300, maxSpikes: 3, shieldRate: 0.10, turboRate: 0.40, laserRate: 0.36, magnetRate: 0.28, mult: 4.5, goalDist: 2100, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'L’ÉPREUVE FINALE (×4.5 pts) — Gravité + Envol final 🚀 !' },
-  { id: 'INFINI',      label: 'MODE INFINI 🚀',               shortLabel: 'INFINI',      icon: '♾️', color: '#00ff88', baseSpeed: 8.5,  accel: 0.0015, spawnGap: 325, maxSpikes: 3, shieldRate: 0.13, turboRate: 0.28, laserRate: 0.25, magnetRate: 0.24, mult: 2.0, goalDist: null, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Survie infinie — Alterne entre Gravité et Flying 🚀 !' },
-  { id: 'COMPETITION', label: 'DUEL 1v1 COMPÉTITION ⚔️',      shortLabel: 'DUEL 1v1',    icon: '⚔️', color: '#ff44cc', baseSpeed: 8.8,  accel: 0.0018, spawnGap: 320, maxSpikes: 3, shieldRate: 0.00, turboRate: 0.25, laserRate: 0.30, magnetRate: 0.00, mult: 3.5, goalDist: null, flightMode: 'MIXED', isComp: true,  isDuo: false, desc: 'Affronte un rival en direct sur l’écran (Sans bouclier ni aimant) !' },
-  { id: 'DUO_AMI',     label: 'DUO COMPÉTITIF AMI 🤝',        shortLabel: 'DUO AMI',     icon: '🤝', color: '#00ff88', baseSpeed: 8.4,  accel: 0.0015, spawnGap: 335, maxSpikes: 2, shieldRate: 0.10, turboRate: 0.25, laserRate: 0.25, magnetRate: 0.00, mult: 3.0, goalDist: null, flightMode: 'MIXED', isComp: true,  isDuo: true,  desc: 'Toi = Clic Souris/Écran • Ton Ami = ESPACE — Survivez ensemble !' }
+  { id: 'ETAPE_1',     label: 'ÉTAPE 1 : INITIATION',         shortLabel: 'ÉTAPE 1',     icon: '🟢', color: '#00ff88', baseSpeed: 6.8,  accel: 0.0008, spawnGap: 350, maxSpikes: 1, shieldRate: 0.20, turboRate: 0.00, laserRate: 0.00, magnetRate: 0.00, mult: 1.0, goalDist: 350,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Pics simples — Touche l’écran ou ESPACE pour inverser la gravité !' },
+  { id: 'ETAPE_2',     label: 'ÉTAPE 2 : DOUBLE PICS',        shortLabel: 'ÉTAPE 2',     icon: '🟡', color: '#ffd900', baseSpeed: 7.4,  accel: 0.0010, spawnGap: 340, maxSpikes: 2, shieldRate: 0.18, turboRate: 0.00, laserRate: 0.00, magnetRate: 0.00, mult: 1.2, goalDist: 500,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Paires de pics collés et blocs néon.' },
+  { id: 'ETAPE_3',     label: 'ÉTAPE 3 : TURBO BOOST',        shortLabel: 'ÉTAPE 3',     icon: '🟠', color: '#ff9900', baseSpeed: 7.8,  accel: 0.0011, spawnGap: 330, maxSpikes: 2, shieldRate: 0.16, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.00, mult: 1.5, goalDist: 650,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Passe sur les PADS TURBO ⚡ pour accélérer !' },
+  { id: 'ETAPE_4',     label: 'ÉTAPE 4 : TRIPLE PICS',        shortLabel: 'ÉTAPE 4',     icon: '🔴', color: '#ff2666', baseSpeed: 8.3,  accel: 0.0012, spawnGap: 320, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.00, mult: 1.8, goalDist: 800,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Séries de 3 pics Geometry Dash — Réflexes requis !' },
+  { id: 'ETAPE_5',     label: 'ÉTAPE 5 : ENVOL LASER 🚀',     shortLabel: 'ÉTAPE 5',     icon: '🟣', color: '#b366ff', baseSpeed: 8.7,  accel: 0.0013, spawnGap: 315, maxSpikes: 2, shieldRate: 0.14, turboRate: 0.22, laserRate: 0.34, magnetRate: 0.00, mult: 2.1, goalDist: 950,  flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Lasers + Portail FLYING 🚀 (Maintiens le doigt / ESPACE pour voler) !' },
+  { id: 'ETAPE_6',     label: 'ÉTAPE 6 : ESCADRILLE 🚀',      shortLabel: 'ÉTAPE 6',     icon: '🔵', color: '#00f2ff', baseSpeed: 9.0,  accel: 0.0014, spawnGap: 310, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.20, laserRate: 0.00, magnetRate: 0.24, mult: 2.5, goalDist: 1150, flightMode: 'FULL',  isComp: false, isDuo: false, desc: '100% MODE FLYING 🚀 + AIMANT 🧲 — Slalome entre les piliers !' },
+  { id: 'ETAPE_7',     label: 'ÉTAPE 7 : PLUIE DE PICS 🚀',   shortLabel: 'ÉTAPE 7',     icon: '🌪️', color: '#ff5588', baseSpeed: 9.4,  accel: 0.0015, spawnGap: 305, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.35, laserRate: 0.20, magnetRate: 0.22, mult: 2.9, goalDist: 1350, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Alternance rapide Gravité & Flying 🚀 avec turbos !' },
+  { id: 'ETAPE_8',     label: 'ÉTAPE 8 : TEMPÊTE VOLANTE 🚀', shortLabel: 'ÉTAPE 8',     icon: '⚡', color: '#ff00ff', baseSpeed: 9.8,  accel: 0.0016, spawnGap: 300, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.30, laserRate: 0.36, magnetRate: 0.24, mult: 3.3, goalDist: 1550, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Lasers fréquents, triples pics et mines spatiales 🚀 !' },
+  { id: 'ETAPE_9',     label: 'ÉTAPE 9 : CITADELLE CYBER 🚀', shortLabel: 'ÉTAPE 9',     icon: '💎', color: '#00ffcc', baseSpeed: 10.3, accel: 0.0018, spawnGap: 295, maxSpikes: 3, shieldRate: 0.11, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.26, mult: 3.8, goalDist: 1800, flightMode: 'FULL',  isComp: false, isDuo: false, desc: '100% FLYING 🚀 (×3.8 pts) — Jackpot XP à l’arrivée !' },
+  { id: 'ETAPE_10',    label: 'ÉTAPE 10 : LÉGENDE OMEGA 🚀',  shortLabel: 'ÉTAPE 10',    icon: '👑', color: '#ffd900', baseSpeed: 10.8, accel: 0.0020, spawnGap: 290, maxSpikes: 3, shieldRate: 0.10, turboRate: 0.40, laserRate: 0.36, magnetRate: 0.28, mult: 4.5, goalDist: 2100, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'L’ÉPREUVE FINALE (×4.5 pts) — Gravité + Envol final 🚀 !' },
+  { id: 'INFINI',      label: 'MODE INFINI 🚀',               shortLabel: 'INFINI',      icon: '♾️', color: '#00ff88', baseSpeed: 8.5,  accel: 0.0015, spawnGap: 310, maxSpikes: 3, shieldRate: 0.13, turboRate: 0.28, laserRate: 0.25, magnetRate: 0.24, mult: 2.0, goalDist: null, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Survie infinie — Alterne entre Gravité et Flying 🚀 !' },
+  { id: 'COMPETITION', label: 'DUEL 1v1 COMPÉTITION ⚔️',      shortLabel: 'DUEL 1v1',    icon: '⚔️', color: '#ff44cc', baseSpeed: 8.8,  accel: 0.0018, spawnGap: 305, maxSpikes: 3, shieldRate: 0.00, turboRate: 0.25, laserRate: 0.30, magnetRate: 0.00, mult: 3.5, goalDist: null, flightMode: 'MIXED', isComp: true,  isDuo: false, desc: 'Affronte un rival en direct sur l’écran (Sans bouclier ni aimant) !' },
+  { id: 'DUO_AMI',     label: 'DUO COMPÉTITIF AMI 🤝',        shortLabel: 'DUO AMI',     icon: '🤝', color: '#00ff88', baseSpeed: 8.4,  accel: 0.0015, spawnGap: 315, maxSpikes: 2, shieldRate: 0.10, turboRate: 0.25, laserRate: 0.25, magnetRate: 0.00, mult: 3.0, goalDist: null, flightMode: 'MIXED', isComp: true,  isDuo: true,  desc: 'Toi = Clic Souris/Écran • Ton Ami = ESPACE — Survivez ensemble !' }
 ];
 
 const COMP_STAGE_INDEX = STAGES.findIndex(s => s.id === 'COMPETITION');
@@ -1164,6 +1164,21 @@ function startGame() {
   else { modeBannerText = ''; modeBannerTimer = 0; nextPortalDist = 999999; }
 
   obstacles = modePortals = turboPads = crystals = shields = magnets = particles = [];
+
+  if (isFlying) {
+    const gapH = 190;
+    const topH = 95;
+    obstacles.push(
+      { type: 'PILLAR', x: canvas.width - 140, y: CEIL_Y, w: 48, h: topH, onTop: true },
+      { type: 'PILLAR', x: canvas.width - 140, y: CEIL_Y + topH + gapH, w: 48, h: FLOOR_Y - (CEIL_Y + topH + gapH), onTop: false }
+    );
+  } else {
+    obstacles.push(
+      { type: 'SPIKE', x: canvas.width - 140, y: FLOOR_Y - 48, w: 42, h: 48, onTop: false },
+      { type: 'SPIKE', x: canvas.width + 130, y: CEIL_Y, w: 42, h: 48, onTop: true }
+    );
+  }
+
   playTone(300, 700, 0.18, 'triangle', 0.15);
 }
 
@@ -1484,28 +1499,27 @@ function draw() {
   }
 
   obstacles.forEach(obs => {
-    if (obs.type === 'SPIKE') {
-      const x = Number(obs.x) || 0;
-      const w = Number(obs.w) || 42;
-      const y = Number(obs.y) || 0;
-      const h = Number(obs.h) || 48;
-      const cx = x + w / 2;
-      const topY = obs.onTop ? (y + h) : y;
-      const baseY = obs.onTop ? y : (y + h);
-      if (!Number.isFinite(x) || !Number.isFinite(baseY) || !Number.isFinite(topY)) return;
+    const x = Number(obs.x) || 0;
+    const w = Number(obs.w) || 42;
+    const y = Number(obs.y) || 0;
+    const h = Number(obs.h) || 48;
+    if (y < CEIL_Y - 2) return;
 
+    if (obs.type === 'SPIKE') {
+      const cx = x + w / 2, topY = obs.onTop ? (y + h) : y, baseY = obs.onTop ? y : (y + h);
+      if (!Number.isFinite(x) || !Number.isFinite(baseY) || !Number.isFinite(topY)) return;
       const grad = ctx.createLinearGradient(x, baseY, x, topY);
       grad.addColorStop(0, '#14051a'); grad.addColorStop(0.65, '#8a0e37'); grad.addColorStop(1, '#ff2666');
       ctx.fillStyle = grad; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(x + w, baseY); ctx.lineTo(x, baseY); ctx.closePath(); ctx.fill(); ctx.stroke();
     } else if (obs.type === 'LASER') {
-      ctx.fillStyle = '#ff0055'; ctx.fillRect(obs.x + 4, obs.y, obs.w - 8, obs.h); ctx.fillStyle = '#ffffff'; ctx.fillRect(obs.x + 9, obs.y, obs.w - 18, obs.h);
+      ctx.fillStyle = '#ff0055'; ctx.fillRect(x + 4, y, w - 8, h); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 9, y, w - 18, h);
     } else if (obs.type === 'PILLAR') {
-      ctx.fillStyle = '#1b0a33'; ctx.strokeStyle = '#ff44cc'; ctx.lineWidth = 2.5; ctx.fillRect(obs.x, obs.y, obs.w, obs.h); ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
+      ctx.fillStyle = '#1b0a33'; ctx.strokeStyle = '#ff44cc'; ctx.lineWidth = 2.5; ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
     } else if (obs.type === 'MINE') {
-      ctx.fillStyle = '#ff2666'; ctx.beginPath(); ctx.arc(obs.x + 22, obs.y + 22, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff2666'; ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.42, 0, Math.PI * 2); ctx.fill();
     } else {
-      ctx.fillStyle = '#140826'; ctx.strokeStyle = '#ff2666'; ctx.lineWidth = 2.5; ctx.fillRect(obs.x, obs.y, obs.w, obs.h); ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
+      ctx.fillStyle = '#140826'; ctx.strokeStyle = '#ff2666'; ctx.lineWidth = 2.5; ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
     }
   });
 
@@ -1534,9 +1548,12 @@ function draw() {
 
   const pct = getProgressPercent();
   if (state === 'JEU' && pct !== null) {
-    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(380, 27, 90, 12);
-    ctx.fillStyle = stg.color; ctx.fillRect(382, 29, 86 * (pct / 100), 8);
-    ctx.fillStyle = '#fff'; ctx.fillText(`${pct}%`, 476, 37);
+    const barX = 380, barY = 27, barW = 90, barH = 12;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(barX, barY, barW, barH);
+    ctx.strokeStyle = stg.color; ctx.lineWidth = 1.5; ctx.strokeRect(barX, barY, barW, barH);
+    ctx.fillStyle = stg.color; ctx.fillRect(barX + 2, barY + 2, (barW - 4) * (pct / 100), barH - 4);
+    ctx.textAlign = 'left'; ctx.font = 'bold 12.5px Arial'; ctx.fillStyle = '#ffffff';
+    ctx.fillText(`${pct}%`, barX + barW + 12, 37);
   }
 
   if (state !== 'JEU') {
