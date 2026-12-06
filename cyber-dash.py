@@ -2,8 +2,8 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="Cyber Dash - 100% Flying, Compétition 1v1, Duo Ami & Boutique VIP",
-    page_icon="🚀",
+    page_title="Cyber Dash - Geometry Dash Edition",
+    page_icon="📐",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -368,7 +368,7 @@ GAME_HTML = r"""<!DOCTYPE html>
   <div class="topControls">
     <button id="compBtn" class="hudBtn compBtnStyle" tabindex="-1">🏆 COMPÉTITION &amp; DUO</button>
     <button id="shopBtn" class="hudBtn shopBtnStyle" tabindex="-1">🛒 BOUTIQUE</button>
-    <button id="diffBtn" class="hudBtn" tabindex="-1">🟢 ÉTAPE 1 🚀</button>
+    <button id="diffBtn" class="hudBtn" tabindex="-1">🟢 ÉTAPE 1</button>
     <button id="skinBtn" class="hudBtn" tabindex="-1">🎨 SKIN 1/16</button>
     <button id="soundBtn" class="hudBtn" tabindex="-1">🔊</button>
   </div>
@@ -490,6 +490,11 @@ const WALL_H = 65;
 const FLOOR_Y = canvas.height - WALL_H;
 const CEIL_Y = WALL_H;
 
+// Physique Geometry Dash (saut par impulsion + gravité continue)
+const JUMP_VELOCITY = -13.2;
+const GRAVITY = 0.68;
+const MAX_FALL_SPEED = 14.5;
+
 function ensureGameFocus() {
   try {
     window.focus();
@@ -565,7 +570,7 @@ try {
 
 function buildInviteShareText() {
   const inviteLink = `https://cyber-dash.streamlit.app/?duo=${encodeURIComponent(activeDuoCode)}&host=${encodeURIComponent(playerPseudo)}`;
-  return `🚀 Salut ! ${playerPseudo} t'invite à jouer en DUO (100% FLYING) sur CYBER DASH !\n🔑 Code Salon : ${activeDuoCode}\n👉 Lien : ${inviteLink}`;
+  return `🚀 Salut ! ${playerPseudo} t'invite à jouer en DUO sur CYBER DASH !\n🔑 Code Salon : ${activeDuoCode}\n👉 Lien : ${inviteLink}`;
 }
 
 function getLeagueRank(score) {
@@ -655,19 +660,19 @@ const SHOP_ITEMS = [
 ];
 
 const STAGES = [
-  { id: 'ETAPE_1',     label: 'ÉTAPE 1 : VOL INITIAL 🚀',     shortLabel: 'ÉTAPE 1 🚀',  icon: '🟢', color: '#00ff88', baseSpeed: 6.8,  accel: 0.0008, spawnGap: 340, maxSpikes: 1, shieldRate: 0.20, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.15, mult: 1.0, goalDist: 350,  flightMode: 'FULL', isComp: false, isDuo: false, desc: '100% FLYING 🚀 — Maintiens le clic/toucher/ESPACE pour monter, relâche pour descendre !' },
-  { id: 'ETAPE_2',     label: 'ÉTAPE 2 : COULOIR NÉON 🚀',    shortLabel: 'ÉTAPE 2 🚀',  icon: '🟡', color: '#ffd900', baseSpeed: 7.4,  accel: 0.0010, spawnGap: 330, maxSpikes: 2, shieldRate: 0.18, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.18, mult: 1.2, goalDist: 500,  flightMode: 'FULL', isComp: false, isDuo: false, desc: '100% FLYING 🚀 — Piliers et mines à éviter en vol.' },
-  { id: 'ETAPE_3',     label: 'ÉTAPE 3 : TURBO VOLANT 🚀',    shortLabel: 'ÉTAPE 3 🚀',  icon: '🟠', color: '#ff9900', baseSpeed: 7.8,  accel: 0.0011, spawnGap: 320, maxSpikes: 2, shieldRate: 0.16, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.20, mult: 1.5, goalDist: 650,  flightMode: 'FULL', isComp: false, isDuo: false, desc: '100% FLYING 🚀 — Passe sur les PADS TURBO ⚡ pour accélérer !' },
-  { id: 'ETAPE_4',     label: 'ÉTAPE 4 : RAFALE AÉRIENNE 🚀', shortLabel: 'ÉTAPE 4 🚀',  icon: '🔴', color: '#ff2666', baseSpeed: 8.3,  accel: 0.0012, spawnGap: 315, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.22, mult: 1.8, goalDist: 800,  flightMode: 'FULL', isComp: false, isDuo: false, desc: '100% FLYING 🚀 — Réflexes aériens requis.' },
-  { id: 'ETAPE_5',     label: 'ÉTAPE 5 : ENVOL LASER 🚀',     shortLabel: 'ÉTAPE 5 🚀',  icon: '🟣', color: '#b366ff', baseSpeed: 8.7,  accel: 0.0013, spawnGap: 310, maxSpikes: 2, shieldRate: 0.14, turboRate: 0.25, laserRate: 0.25, magnetRate: 0.22, mult: 2.1, goalDist: 950,  flightMode: 'FULL', isComp: false, isDuo: false, desc: '100% FLYING 🚀 — Lasers, piliers et mines spatiales.' },
-  { id: 'ETAPE_6',     label: 'ÉTAPE 6 : ESCADRILLE 🚀',      shortLabel: 'ÉTAPE 6 🚀',  icon: '🔵', color: '#00f2ff', baseSpeed: 9.0,  accel: 0.0014, spawnGap: 305, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.24, mult: 2.5, goalDist: 1150, flightMode: 'FULL', isComp: false, isDuo: false, desc: '100% FLYING 🚀 + AIMANT 🧲 — Slalome entre les piliers !' },
-  { id: 'ETAPE_7',     label: 'ÉTAPE 7 : VORTEX CÉLESTE 🚀',  shortLabel: 'ÉTAPE 7 🚀',  icon: '🌪️', color: '#ff5588', baseSpeed: 9.4,  accel: 0.0015, spawnGap: 300, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.35, laserRate: 0.20, magnetRate: 0.24, mult: 2.9, goalDist: 1350, flightMode: 'FULL', isComp: false, isDuo: false, desc: '100% FLYING 🚀 — Vitesse soutenue et turbos.' },
-  { id: 'ETAPE_8',     label: 'ÉTAPE 8 : TEMPÊTE VOLANTE 🚀', shortLabel: 'ÉTAPE 8 🚀',  icon: '⚡', color: '#ff00ff', baseSpeed: 9.8,  accel: 0.0016, spawnGap: 295, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.30, laserRate: 0.30, magnetRate: 0.25, mult: 3.3, goalDist: 1550, flightMode: 'FULL', isComp: false, isDuo: false, desc: '100% FLYING 🚀 — Lasers et mines spatiales.' },
-  { id: 'ETAPE_9',     label: 'ÉTAPE 9 : CITADELLE CYBER 🚀', shortLabel: 'ÉTAPE 9 🚀',  icon: '💎', color: '#00ffcc', baseSpeed: 10.3, accel: 0.0018, spawnGap: 290, maxSpikes: 3, shieldRate: 0.11, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.26, mult: 3.8, goalDist: 1800, flightMode: 'FULL', isComp: false, isDuo: false, desc: '100% FLYING 🚀 (×3.8 pts) — Jackpot XP à l’arrivée !' },
-  { id: 'ETAPE_10',    label: 'ÉTAPE 10 : LÉGENDE OMEGA 🚀',  shortLabel: 'ÉTAPE 10 🚀', icon: '👑', color: '#ffd900', baseSpeed: 10.8, accel: 0.0020, spawnGap: 285, maxSpikes: 3, shieldRate: 0.10, turboRate: 0.40, laserRate: 0.30, magnetRate: 0.28, mult: 4.5, goalDist: 2100, flightMode: 'FULL', isComp: false, isDuo: false, desc: '100% FLYING 🚀 (×4.5 pts) — L’épreuve finale en vol !' },
-  { id: 'INFINI',      label: 'MODE INFINI 🚀',               shortLabel: 'INFINI 🚀',   icon: '♾️', color: '#00ff88', baseSpeed: 8.5,  accel: 0.0015, spawnGap: 305, maxSpikes: 3, shieldRate: 0.13, turboRate: 0.28, laserRate: 0.25, magnetRate: 0.24, mult: 2.0, goalDist: null, flightMode: 'FULL', isComp: false, isDuo: false, desc: '100% FLYING 🚀 — Survie infinie dans les airs !' },
-  { id: 'COMPETITION', label: 'DUEL 1v1 COMPÉTITION 🚀',      shortLabel: 'DUEL 1v1 🚀', icon: '⚔️', color: '#ff44cc', baseSpeed: 8.8,  accel: 0.0018, spawnGap: 300, maxSpikes: 3, shieldRate: 0.00, turboRate: 0.25, laserRate: 0.25, magnetRate: 0.00, mult: 3.5, goalDist: null, flightMode: 'FULL', isComp: true,  isDuo: false, desc: '100% FLYING 🚀 — Affronte un rival en direct (Sans bouclier ni aimant) !' },
-  { id: 'DUO_AMI',     label: 'DUO COMPÉTITIF AMI 🚀',      shortLabel: 'DUO AMI 🚀',  icon: '🤝', color: '#00ff88', baseSpeed: 8.4,  accel: 0.0015, spawnGap: 315, maxSpikes: 2, shieldRate: 0.10, turboRate: 0.25, laserRate: 0.20, magnetRate: 0.00, mult: 3.0, goalDist: null, flightMode: 'FULL', isComp: true,  isDuo: true,  desc: '100% FLYING 🚀 — Toi = Clic Souris/Écran • Ton Ami = ESPACE !' }
+  { id: 'ETAPE_1',     label: 'ÉTAPE 1 : GEOMETRY DASH',      shortLabel: 'ÉTAPE 1',     icon: '🟢', color: '#00ff88', baseSpeed: 6.8,  accel: 0.0008, spawnGap: 320, maxSpikes: 1, shieldRate: 0.20, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.15, mult: 1.0, goalDist: 350,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Saute au-dessus des pics et blocs ! Maintiens Clic / ESPACE pour sauter en continu.' },
+  { id: 'ETAPE_2',     label: 'ÉTAPE 2 : DOUBLE PICS',        shortLabel: 'ÉTAPE 2',     icon: '🟡', color: '#ffd900', baseSpeed: 7.3,  accel: 0.0010, spawnGap: 310, maxSpikes: 2, shieldRate: 0.18, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.18, mult: 1.2, goalDist: 500,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Paires de pics, blocs et pads de saut.' },
+  { id: 'ETAPE_3',     label: 'ÉTAPE 3 : TURBO & BLOCS',      shortLabel: 'ÉTAPE 3',     icon: '🟠', color: '#ff9900', baseSpeed: 7.7,  accel: 0.0011, spawnGap: 300, maxSpikes: 2, shieldRate: 0.16, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.20, mult: 1.5, goalDist: 650,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Enchaîne les sauts sur les blocs et pads turbo.' },
+  { id: 'ETAPE_4',     label: 'ÉTAPE 4 : TRIPLE PICS',        shortLabel: 'ÉTAPE 4',     icon: '🔴', color: '#ff2666', baseSpeed: 8.2,  accel: 0.0012, spawnGap: 295, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.22, mult: 1.8, goalDist: 800,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Séries de 3 pics — Timing Geometry Dash !' },
+  { id: 'ETAPE_5',     label: 'ÉTAPE 5 : PORTAIL SHIP 🚀',    shortLabel: 'ÉTAPE 5',     icon: '🟣', color: '#b366ff', baseSpeed: 8.6,  accel: 0.0013, spawnGap: 290, maxSpikes: 2, shieldRate: 0.14, turboRate: 0.22, laserRate: 0.25, magnetRate: 0.20, mult: 2.1, goalDist: 950,  flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Cube + Portail SHIP 🚀 (Maintiens pour monter, relâche pour descendre).' },
+  { id: 'ETAPE_6',     label: 'ÉTAPE 6 : ESCADRILLE SHIP 🚀', shortLabel: 'ÉTAPE 6',     icon: '🔵', color: '#00f2ff', baseSpeed: 8.9,  accel: 0.0014, spawnGap: 285, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.20, laserRate: 0.00, magnetRate: 0.24, mult: 2.5, goalDist: 1150, flightMode: 'FULL',  isComp: false, isDuo: false, desc: 'Mode SHIP 🚀 + Aimant — Slalome entre les obstacles.' },
+  { id: 'ETAPE_7',     label: 'ÉTAPE 7 : VAGUE SYNTH 🚀',     shortLabel: 'ÉTAPE 7',     icon: '🌪️', color: '#ff5588', baseSpeed: 9.3,  accel: 0.0015, spawnGap: 280, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.35, laserRate: 0.20, magnetRate: 0.22, mult: 2.9, goalDist: 1350, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Alternance Cube & SHIP 🚀 avec pads turbo.' },
+  { id: 'ETAPE_8',     label: 'ÉTAPE 8 : TEMPÊTE NÉON 🚀',    shortLabel: 'ÉTAPE 8',     icon: '⚡', color: '#ff00ff', baseSpeed: 9.7,  accel: 0.0016, spawnGap: 275, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.30, laserRate: 0.30, magnetRate: 0.24, mult: 3.3, goalDist: 1550, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Obstacles rapides, triples pics et passages aériens.' },
+  { id: 'ETAPE_9',     label: 'ÉTAPE 9 : CITADELLE CYBER 🚀', shortLabel: 'ÉTAPE 9',     icon: '💎', color: '#00ffcc', baseSpeed: 10.2, accel: 0.0018, spawnGap: 270, maxSpikes: 3, shieldRate: 0.11, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.26, mult: 3.8, goalDist: 1800, flightMode: 'FULL',  isComp: false, isDuo: false, desc: 'Mode SHIP 🚀 (×3.8 pts) — Jackpot XP à l’arrivée.' },
+  { id: 'ETAPE_10',    label: 'ÉTAPE 10 : LÉGENDE OMEGA 🚀',  shortLabel: 'ÉTAPE 10',    icon: '👑', color: '#ffd900', baseSpeed: 10.6, accel: 0.0020, spawnGap: 265, maxSpikes: 3, shieldRate: 0.10, turboRate: 0.40, laserRate: 0.30, magnetRate: 0.28, mult: 4.5, goalDist: 2100, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Épreuve finale (×4.5 pts) — Sauts & Ship final.' },
+  { id: 'INFINI',      label: 'MODE INFINI 🚀',               shortLabel: 'INFINI',      icon: '♾️', color: '#00ff88', baseSpeed: 8.5,  accel: 0.0015, spawnGap: 285, maxSpikes: 3, shieldRate: 0.13, turboRate: 0.28, laserRate: 0.25, magnetRate: 0.24, mult: 2.0, goalDist: null, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Survie infinie — Sauts et portails SHIP.' },
+  { id: 'COMPETITION', label: 'DUEL 1v1 COMPÉTITION ⚔️',      shortLabel: 'DUEL 1v1',    icon: '⚔️', color: '#ff44cc', baseSpeed: 8.8,  accel: 0.0018, spawnGap: 280, maxSpikes: 3, shieldRate: 0.00, turboRate: 0.25, laserRate: 0.25, magnetRate: 0.00, mult: 3.5, goalDist: null, flightMode: 'MIXED', isComp: true,  isDuo: false, desc: 'Affronte un rival en direct sur la piste.' },
+  { id: 'DUO_AMI',     label: 'DUO COMPÉTITIF AMI 🤝',        shortLabel: 'DUO AMI',     icon: '🤝', color: '#00ff88', baseSpeed: 8.4,  accel: 0.0015, spawnGap: 295, maxSpikes: 2, shieldRate: 0.10, turboRate: 0.25, laserRate: 0.20, magnetRate: 0.00, mult: 3.0, goalDist: null, flightMode: 'MIXED', isComp: true,  isDuo: true,  desc: 'Toi = Clic Souris/Écran • Ton Ami = ESPACE.' }
 ];
 
 const COMP_STAGE_INDEX = STAGES.findIndex(s => s.id === 'COMPETITION');
@@ -722,15 +727,20 @@ let globalAngle = 0, spawnTimer = 0, lastEarnedXP = 0, lastCompRank = 10;
 let unlockBannerTimer = 0, lastUnlockedSkinName = '', finishPortal = null;
 let currentThemeIndex = 0, colorFlashAlpha = 0, secondsToNextColor = 30;
 
-const isFlying = true;
-let isHoldingMouse = false, isHoldingSpace = false;
-let modeBannerTimer = 0, modeBannerText = '', turboTimer = 0, magnetTimer = 0;
+let isFlying = false, isHoldingMouse = false, isHoldingSpace = false;
+let modeBannerTimer = 0, modeBannerText = '', nextPortalDist = 0, turboTimer = 0, magnetTimer = 0;
 
-const player = { x: 135, y: (CEIL_Y + FLOOR_Y) / 2 - 20, vy: 0, size: 40, inverted: false, hasShield: false, alive: true, trail: [] };
-const player2 = { x: 190, y: (CEIL_Y + FLOOR_Y) / 2 + 12, vy: 0, size: 38, inverted: false, alive: true, trail: [] };
-const rival = { active: false, name: 'NEO_ATLAS', x: 165, y: (CEIL_Y + FLOOR_Y) / 2 - 19, size: 38, score: 0, alive: true, skill: 0.85 };
+const player = {
+  x: 135, y: FLOOR_Y - 40, vy: 0, size: 40,
+  grounded: true, rotation: 0, hasShield: false, alive: true, trail: []
+};
+const player2 = {
+  x: 190, y: FLOOR_Y - 38, vy: 0, size: 38,
+  grounded: true, rotation: 0, alive: true, trail: []
+};
+const rival = { active: false, name: 'NEO_ATLAS', x: 165, y: FLOOR_Y - 38, size: 38, score: 0, alive: true, skill: 0.85 };
 
-let obstacles = [], turboPads = [], crystals = [], shields = [], magnets = [], particles = [];
+let obstacles = [], modePortals = [], turboPads = [], crystals = [], shields = [], magnets = [], particles = [];
 
 let audioCtx = null;
 function ensureAudioContext() {
@@ -1044,6 +1054,16 @@ function getActiveSkin() {
   return SKINS[0];
 }
 
+function tryJump(ent, color) {
+  if (!ent.alive || isFlying) return;
+  if (ent.grounded) {
+    ent.vy = JUMP_VELOCITY;
+    ent.grounded = false;
+    spawnParticles(ent.x + ent.size / 2, ent.y + ent.size, color, 8);
+    playTone(340, 680, 0.11, 'sine', 0.12);
+  }
+}
+
 function handleInputDown(source) {
   if (isAnyModalOpen()) return;
   ensureGameFocus();
@@ -1068,8 +1088,14 @@ function handleInputDown(source) {
     return;
   }
 
-  if (state === 'JEU') {
-    playTone(460, 740, 0.08, 'sine', 0.09);
+  const stg = STAGES[stageIndex];
+  if (state === 'JEU' && !isFlying) {
+    if (stg.isDuo) {
+      if (source === 'MOUSE') tryJump(player, getActiveSkin().color);
+      else if (source === 'SPACE') tryJump(player2, '#00ff88');
+    } else {
+      tryJump(player, getActiveSkin().color);
+    }
   }
 }
 
@@ -1130,41 +1156,41 @@ function startGame() {
   if (stg.isDuo) setSeedFromCode(activeDuoCode);
   else rngSeed = Math.floor(Math.random() * 999999) + 1;
 
-  const midY = (CEIL_Y + FLOOR_Y) / 2;
-  player.inverted = false; player.vy = 0; player.alive = true; player.trail = [];
-  player.y = midY - player.size / 2;
+  isFlying = (stg.flightMode === 'FULL');
+  player.vy = 0; player.rotation = 0; player.grounded = !isFlying; player.alive = true; player.trail = [];
+  player.y = isFlying ? ((CEIL_Y + FLOOR_Y) / 2 - player.size / 2) : (FLOOR_Y - player.size);
   player.hasShield = stg.isComp ? false : isVIP;
 
-  player2.inverted = false; player2.vy = 0; player2.alive = stg.isDuo; player2.trail = [];
-  player2.y = midY + 12;
+  player2.vy = 0; player2.rotation = 0; player2.grounded = !isFlying; player2.alive = stg.isDuo; player2.trail = [];
+  player2.y = isFlying ? ((CEIL_Y + FLOOR_Y) / 2 + 12) : (FLOOR_Y - player2.size);
 
   if (stg.isComp && !stg.isDuo) {
     const picked = COMP_RIVALS[Math.floor(Math.random() * COMP_RIVALS.length)];
     rival.active = rival.alive = true;
-    rival.name = picked.name; rival.skill = picked.skill; rival.score = 0; rival.y = midY - rival.size / 2;
+    rival.name = picked.name; rival.skill = picked.skill; rival.score = 0; rival.y = FLOOR_Y - rival.size;
   } else {
     rival.active = rival.alive = false;
   }
 
-  if (stg.isDuo) {
-    modeBannerText = `🤝 DUO 100% FLYING (${activeDuoCode}) : ${playerPseudo} [SOURIS] + ${friendPseudo} [ESPACE] !`;
-    modeBannerTimer = 180;
-  } else if (stg.isComp) {
-    modeBannerText = `⚔️ DUEL 1v1 100% FLYING CONTRE ${rival.name} !`;
-    modeBannerTimer = 165;
+  nextPortalDist = stg.goalDist ? Math.floor(stg.goalDist * 0.4) : 340;
+  obstacles = modePortals = turboPads = crystals = shields = magnets = particles = [];
+
+  if (isFlying) {
+    const gapH = 190;
+    const topH = 95;
+    obstacles.push(
+      { type: 'PILLAR', x: canvas.width - 140, y: CEIL_Y, w: 48, h: topH },
+      { type: 'PILLAR', x: canvas.width - 140, y: CEIL_Y + topH + gapH, w: 48, h: FLOOR_Y - (CEIL_Y + topH + gapH) }
+    );
+    modeBannerText = '🚀 MODE SHIP — MAINTIENS POUR MONTER, RELÂCHE POUR DESCENDRE';
+    modeBannerTimer = 150;
   } else {
-    modeBannerText = '🚀 100% FLYING — MAINTIENS POUR MONTER, RELÂCHE POUR DESCENDRE';
-    modeBannerTimer = 160;
+    obstacles.push(
+      { type: 'SPIKE', x: canvas.width - 130, y: FLOOR_Y - 46, w: 42, h: 46 }
+    );
+    modeBannerText = '📐 MODE GEOMETRY DASH — SAUTE AU-DESSUS DES PICS & BLOCS !';
+    modeBannerTimer = 140;
   }
-
-  obstacles = turboPads = crystals = shields = magnets = particles = [];
-
-  const gapH = 190;
-  const topH = 95;
-  obstacles.push(
-    { type: 'PILLAR', x: canvas.width - 140, y: CEIL_Y, w: 48, h: topH, onTop: true },
-    { type: 'PILLAR', x: canvas.width - 140, y: CEIL_Y + topH + gapH, w: 48, h: FLOOR_Y - (CEIL_Y + topH + gapH), onTop: false }
-  );
 
   playTone(300, 700, 0.18, 'triangle', 0.15);
 }
@@ -1172,40 +1198,129 @@ function startGame() {
 function spawnWave() {
   const stg = STAGES[stageIndex];
   if (stg.goalDist && distance >= stg.goalDist - 45) return;
+  if (modePortals.some(p => p.x > canvas.width - 140)) return;
   const startX = canvas.width + 50;
 
-  if (nextRand() < 0.68) {
-    const gapH = Math.max(162, 212 - stageIndex * 4);
-    const minTopH = 40;
-    const maxTopH = Math.max(minTopH + 20, (FLOOR_Y - CEIL_Y) - gapH - 40);
-    const topH = Math.floor(nextRand() * (maxTopH - minTopH)) + minTopH;
-    const botY = CEIL_Y + topH + gapH;
-    obstacles.push({ type: 'PILLAR', x: startX, y: CEIL_Y, w: 48, h: topH, onTop: true });
-    obstacles.push({ type: 'PILLAR', x: startX, y: botY, w: 48, h: Math.max(20, FLOOR_Y - botY), onTop: false });
-
-    const midY = CEIL_Y + topH + gapH / 2;
-    if (!player.hasShield && nextRand() < stg.shieldRate) shields.push({ x: startX + 24, y: midY, r: 15 });
-    else if (stg.magnetRate > 0 && magnetTimer <= 0 && nextRand() < stg.magnetRate) magnets.push({ x: startX + 24, y: midY, r: 15 });
-    else if (stg.turboRate > 0 && nextRand() < stg.turboRate * 0.5) turboPads.push({ x: startX - 10, y: FLOOR_Y - 14, w: 68, h: 14, used: false });
-    else crystals.push({ x: startX + 24, y: midY, r: 12 });
-  } else {
-    const y1 = CEIL_Y + 65 + nextRand() * 90;
-    const y2 = FLOOR_Y - 65 - nextRand() * 90;
-    obstacles.push({ type: 'MINE', x: startX, y: y1, w: 44, h: 44, onTop: true });
-    if (stageIndex >= 4) obstacles.push({ type: 'MINE', x: startX + 130, y: y2, w: 44, h: 44, onTop: false });
-    if (stg.laserRate > 0 && nextRand() < stg.laserRate) {
-      obstacles.push({ type: 'LASER', x: startX + 210, y: CEIL_Y, w: 22, h: 165, onTop: true });
+  if (isFlying) {
+    if (nextRand() < 0.68) {
+      const gapH = Math.max(162, 212 - stageIndex * 4);
+      const minTopH = 40;
+      const maxTopH = Math.max(minTopH + 20, (FLOOR_Y - CEIL_Y) - gapH - 40);
+      const topH = Math.floor(nextRand() * (maxTopH - minTopH)) + minTopH;
+      const botY = CEIL_Y + topH + gapH;
+      obstacles.push({ type: 'PILLAR', x: startX, y: CEIL_Y, w: 48, h: topH });
+      obstacles.push({ type: 'PILLAR', x: startX, y: botY, w: 48, h: Math.max(20, FLOOR_Y - botY) });
+      const midY = CEIL_Y + topH + gapH / 2;
+      if (!player.hasShield && nextRand() < stg.shieldRate) shields.push({ x: startX + 24, y: midY, r: 15 });
+      else if (stg.magnetRate > 0 && magnetTimer <= 0 && nextRand() < stg.magnetRate) magnets.push({ x: startX + 24, y: midY, r: 15 });
+      else crystals.push({ x: startX + 24, y: midY, r: 12 });
+    } else {
+      const y1 = CEIL_Y + 65 + nextRand() * 90;
+      const y2 = FLOOR_Y - 65 - nextRand() * 90;
+      obstacles.push({ type: 'MINE', x: startX, y: y1, w: 44, h: 44 });
+      if (stageIndex >= 5) obstacles.push({ type: 'MINE', x: startX + 130, y: y2, w: 44, h: 44 });
+      crystals.push({ x: startX + 22, y: (y1 + y2) / 2, r: 12 });
     }
-    crystals.push({ x: startX + 22, y: (y1 + y2) / 2, r: 12 });
+    return;
+  }
+
+  // Mode Geometry Dash au sol : pics simples/doubles/triples, blocs (solides sur le dessus), pads turbo
+  const spikeW = 42, spikeH = 46, roll = nextRand();
+  let totalWidth = spikeW;
+
+  if (roll < 0.62) {
+    const count = Math.floor(nextRand() * stg.maxSpikes) + 1;
+    for (let i = 0; i < count; i++) {
+      obstacles.push({ type: 'SPIKE', x: startX + i * spikeW, y: FLOOR_Y - spikeH, w: spikeW, h: spikeH });
+    }
+    totalWidth = count * spikeW;
+  } else {
+    // Bloc / plateforme Geometry Dash : atterrissable par le haut, mortel si heurté de face
+    const blockH = 46;
+    const blockW = 54;
+    obstacles.push({ type: 'BLOCK', x: startX, y: FLOOR_Y - blockH, w: blockW, h: blockH });
+    if (nextRand() < 0.45) {
+      obstacles.push({ type: 'SPIKE', x: startX + blockW + 46, y: FLOOR_Y - spikeH, w: spikeW, h: spikeH });
+      totalWidth = blockW + 46 + spikeW;
+    } else {
+      totalWidth = blockW;
+    }
+  }
+
+  const itemX = startX + Math.min(totalWidth, 90) / 2;
+  const itemY = FLOOR_Y - 105;
+
+  if (stg.turboRate > 0 && nextRand() < stg.turboRate) {
+    turboPads.push({ x: startX + totalWidth + 36, y: FLOOR_Y - 14, w: 60, h: 14, used: false });
+  } else if (!player.hasShield && nextRand() < stg.shieldRate) {
+    shields.push({ x: itemX, y: itemY, r: 15 });
+  } else if (stg.magnetRate > 0 && magnetTimer <= 0 && nextRand() < stg.magnetRate) {
+    magnets.push({ x: itemX, y: itemY, r: 15 });
+  } else if (nextRand() < 0.85) {
+    crystals.push({ x: itemX, y: itemY, r: 12 });
   }
 }
 
 function rectsCollide(ax, ay, aw, ah, bx, by, bw, bh) { return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by; }
-function checkEntityObstacleHit(ent, obs) {
-  if (obs.type === 'MINE') {
-    return rectsCollide(ent.x + 6, ent.y + 6, ent.size - 12, ent.size - 12, obs.x + 8, obs.y + 8, obs.w - 16, obs.h - 16);
+
+function hitSpike(px, py, pw, ph, obs) {
+  return rectsCollide(
+    px + 5, py + 5, pw - 10, ph - 8,
+    obs.x + obs.w * 0.24, obs.y + obs.h * 0.24,
+    obs.w * 0.52, obs.h * 0.76
+  );
+}
+
+function stepEntityPhysics(ent, holdActive, prevY) {
+  if (!ent.alive) return;
+  if (isFlying) {
+    ent.vy += holdActive ? -0.66 : 0.56;
+    ent.vy = Math.max(-7.8, Math.min(7.8, ent.vy));
+    ent.y = Math.max(CEIL_Y, Math.min(FLOOR_Y - ent.size, ent.y + ent.vy));
+    ent.rotation = ent.vy * 0.055;
+  } else {
+    if (holdActive && ent.grounded) {
+      ent.vy = JUMP_VELOCITY;
+      ent.grounded = false;
+    }
+    ent.vy = Math.min(MAX_FALL_SPEED, ent.vy + GRAVITY);
+    ent.y += ent.vy;
+
+    if (!ent.grounded) {
+      ent.rotation += 0.14;
+    } else {
+      ent.rotation = Math.round(ent.rotation / (Math.PI / 2)) * (Math.PI / 2);
+    }
+
+    if (ent.y >= FLOOR_Y - ent.size) {
+      ent.y = FLOOR_Y - ent.size;
+      ent.vy = 0;
+      ent.grounded = true;
+      ent.rotation = Math.round(ent.rotation / (Math.PI / 2)) * (Math.PI / 2);
+    } else if (ent.y < CEIL_Y) {
+      ent.y = CEIL_Y;
+      ent.vy = 0;
+    }
   }
-  return rectsCollide(ent.x + 4, ent.y + 4, ent.size - 8, ent.size - 8, obs.x + 3, obs.y + 3, obs.w - 6, obs.h - 6);
+}
+
+function resolveBlockLanding(ent, obs, prevY) {
+  const prevBottom = prevY + ent.size;
+  const currBottom = ent.y + ent.size;
+  const overlapX = (ent.x + ent.size - 5 > obs.x) && (ent.x + 5 < obs.x + obs.w);
+  // Atterrissage propre par le dessus du bloc (style Geometry Dash)
+  if (overlapX && ent.vy >= 0 && prevBottom <= obs.y + 12 && currBottom >= obs.y) {
+    ent.y = obs.y - ent.size;
+    ent.vy = 0;
+    ent.grounded = true;
+    ent.rotation = Math.round(ent.rotation / (Math.PI / 2)) * (Math.PI / 2);
+    return 'LANDED';
+  }
+  // Collision frontale ou latérale avec le bloc
+  if (rectsCollide(ent.x + 4, ent.y + 4, ent.size - 8, ent.size - 8, obs.x + 2, obs.y + 4, obs.w - 4, obs.h - 4)) {
+    return 'CRASH';
+  }
+  return 'NONE';
 }
 
 function saveRecordIfBest(finalScore) {
@@ -1253,7 +1368,7 @@ function update() {
   if (colorFlashAlpha > 0) colorFlashAlpha = Math.max(0, colorFlashAlpha - 0.018);
 
   const stg = STAGES[stageIndex];
-  const activeSpeed = (state === 'JEU') ? (turboTimer > 0 ? speed * 1.30 : speed) : 2.5;
+  const activeSpeed = (state === 'JEU') ? (turboTimer > 0 ? speed * 1.25 : speed) : 2.5;
   gridX = (gridX - activeSpeed) % 60;
   globalAngle += 0.09;
   if (shakeTime > 0) shakeTime--;
@@ -1274,46 +1389,59 @@ function update() {
   if (stg.goalDist && !finishPortal && distance >= stg.goalDist - 35) finishPortal = { x: canvas.width + 60, w: 64 };
   if (finishPortal) { finishPortal.x -= activeSpeed; if (player.x + player.size >= finishPortal.x + 15) { triggerVictory(totalScore); return; } }
 
+  if (stg.flightMode === 'MIXED' && distance >= nextPortalDist && (!stg.goalDist || distance < stg.goalDist - 95)) {
+    modePortals.push({ x: canvas.width + 60, w: 54, targetFlying: !isFlying, passed: false });
+    nextPortalDist += stg.goalDist ? Math.floor(stg.goalDist * 0.42) : 340;
+  }
+
+  for (let i = modePortals.length - 1; i >= 0; i--) {
+    const mp = modePortals[i]; mp.x -= activeSpeed;
+    if (!mp.passed && player.x + player.size >= mp.x + 12) {
+      mp.passed = true; isFlying = mp.targetFlying;
+      player.vy = player2.vy = 0; player.rotation = player2.rotation = 0; obstacles = [];
+      if (!isFlying) {
+        player.y = FLOOR_Y - player.size; player.grounded = true;
+        player2.y = FLOOR_Y - player2.size; player2.grounded = true;
+      } else {
+        player.grounded = player2.grounded = false;
+      }
+      modeBannerText = isFlying ? '🚀 PORTAIL SHIP ! MAINTIENS POUR VOLER' : '📐 RETOUR CUBES — SAUTE PAR-DESSUS LES PICS !';
+      modeBannerTimer = 145;
+      playTone(isFlying ? 320 : 680, isFlying ? 880 : 340, 0.25, 'triangle', 0.2);
+    }
+    if (mp.x + mp.w < 0) modePortals.splice(i, 1);
+  }
+
   if (rival.active && rival.alive) {
     rival.score = Math.floor((distance + scoreBonus * 0.85) * stg.mult * (0.92 + rival.skill * 0.15));
-    const aheadObs = obstacles.find(o => o.x > rival.x - 10 && o.x < rival.x + 170);
-    const targetRivalY = aheadObs
-      ? (aheadObs.onTop ? FLOOR_Y - 75 : CEIL_Y + 35)
-      : ((CEIL_Y + FLOOR_Y) / 2 + Math.sin(globalAngle * 1.3) * 75);
-    rival.y += (targetRivalY - rival.y) * 0.14;
+    const aheadObs = obstacles.find(o => o.x > rival.x - 10 && o.x < rival.x + 150);
+    if (aheadObs) rival.y += ((FLOOR_Y - rival.size - 56) - rival.y) * 0.25;
+    else rival.y += ((FLOOR_Y - rival.size) - rival.y) * 0.22;
     if (rival.score > rival.skill * 4600 && Math.random() < 0.015) rival.alive = false;
   }
 
-  if (player.alive) {
-    const p1Hold = stg.isDuo ? isHoldingMouse : (isHoldingMouse || isHoldingSpace);
-    player.vy += p1Hold ? -0.66 : 0.56;
-    player.vy = Math.max(-7.8, Math.min(7.8, player.vy));
-    player.y = Math.max(CEIL_Y, Math.min(FLOOR_Y - player.size, player.y + player.vy));
+  const prevY1 = player.y;
+  const prevY2 = player2.y;
+  const p1Hold = stg.isDuo ? isHoldingMouse : (isHoldingMouse || isHoldingSpace);
+  stepEntityPhysics(player, p1Hold, prevY1);
+  if (stg.isDuo) stepEntityPhysics(player2, isHoldingSpace, prevY2);
 
-    if (p1Hold && Math.random() < 0.55) {
-      particles.push({
-        x: player.x - 4,
-        y: player.y + player.size / 2 + (Math.random() - 0.5) * 10,
-        vx: -4 - Math.random() * 3,
-        vy: (Math.random() - 0.5) * 2.5,
-        life: 0.7,
-        color: '#ff9900',
-        size: 5
-      });
+  if (!isFlying && player.alive) {
+    // Si le joueur était posé sur un bloc qui vient de passer sous ses pieds, il redevient aérien
+    const stillOnBlock = obstacles.some(o => o.type === 'BLOCK' && (player.x + player.size - 5 > o.x) && (player.x + 5 < o.x + o.w) && Math.abs((player.y + player.size) - o.y) <= 3);
+    if (player.y < FLOOR_Y - player.size && !stillOnBlock) {
+      player.grounded = false;
     }
-
-    player.trail.push({ x: player.x, y: player.y });
-    if (player.trail.length > 10) player.trail.shift();
-    player.trail.forEach(t => t.x -= activeSpeed * 0.8);
   }
 
+  if (player.alive) {
+    player.trail.push({ x: player.x, y: player.y });
+    if (player.trail.length > 9) player.trail.shift();
+    player.trail.forEach(t => t.x -= activeSpeed * 0.8);
+  }
   if (stg.isDuo && player2.alive) {
-    player2.vy += isHoldingSpace ? -0.66 : 0.56;
-    player2.vy = Math.max(-7.8, Math.min(7.8, player2.vy));
-    player2.y = Math.max(CEIL_Y, Math.min(FLOOR_Y - player2.size, player2.y + player2.vy));
-
     player2.trail.push({ x: player2.x, y: player2.y });
-    if (player2.trail.length > 10) player2.trail.shift();
+    if (player2.trail.length > 9) player2.trail.shift();
     player2.trail.forEach(t => t.x -= activeSpeed * 0.8);
   }
 
@@ -1322,31 +1450,58 @@ function update() {
 
   for (let i = turboPads.length - 1; i >= 0; i--) {
     const pad = turboPads[i]; pad.x -= activeSpeed;
-    if (!pad.used && ((player.alive && rectsCollide(player.x, player.y, player.size, player.size, pad.x, pad.y - 6, pad.w, pad.h + 12)) || (stg.isDuo && player2.alive && rectsCollide(player2.x, player2.y, player2.size, player2.size, pad.x, pad.y - 6, pad.w, pad.h + 12)))) {
-      pad.used = true; turboTimer = 95; scoreBonus += 50; playTone(420, 1150, 0.25, 'sawtooth', 0.16);
+    if (!pad.used && player.alive && rectsCollide(player.x, player.y, player.size, player.size, pad.x, pad.y - 8, pad.w, pad.h + 14)) {
+      pad.used = true;
+      if (!isFlying) {
+        player.vy = JUMP_VELOCITY * 1.25;
+        player.grounded = false;
+      }
+      turboTimer = 85;
+      scoreBonus += 50;
+      playTone(420, 1150, 0.22, 'sawtooth', 0.16);
     }
     if (pad.x + pad.w < 0) turboPads.splice(i, 1);
   }
 
   for (let i = obstacles.length - 1; i >= 0; i--) {
     const obs = obstacles[i]; obs.x -= activeSpeed;
-    if (player.alive && checkEntityObstacleHit(player, obs)) {
-      if (player.hasShield || turboTimer > 0) { if (turboTimer <= 0) player.hasShield = false; obstacles.splice(i, 1); continue; }
-      player.alive = false; spawnParticles(player.x + 20, player.y + 20, '#ff2666', 35);
-      if (!stg.isDuo || !player2.alive) { triggerGameOver(totalScore); break; }
+
+    if (obs.type === 'BLOCK' && !isFlying && player.alive) {
+      const res = resolveBlockLanding(player, obs, prevY1);
+      if (res === 'CRASH') {
+        if (player.hasShield || turboTimer > 0) { if (turboTimer <= 0) player.hasShield = false; obstacles.splice(i, 1); continue; }
+        player.alive = false; spawnParticles(player.x + 20, player.y + 20, '#ff2666', 35);
+        if (!stg.isDuo || !player2.alive) { triggerGameOver(totalScore); break; }
+      }
+    } else if (player.alive) {
+      const hit = (obs.type === 'SPIKE')
+        ? hitSpike(player.x, player.y, player.size, player.size, obs)
+        : rectsCollide(player.x + 5, player.y + 5, player.size - 10, player.size - 10, obs.x + 4, obs.y + 4, obs.w - 8, obs.h - 8);
+      if (hit) {
+        if (player.hasShield || turboTimer > 0) { if (turboTimer <= 0) player.hasShield = false; obstacles.splice(i, 1); continue; }
+        player.alive = false; spawnParticles(player.x + 20, player.y + 20, '#ff2666', 35);
+        if (!stg.isDuo || !player2.alive) { triggerGameOver(totalScore); break; }
+      }
     }
-    if (stg.isDuo && player2.alive && checkEntityObstacleHit(player2, obs)) {
-      if (turboTimer > 0) { obstacles.splice(i, 1); continue; }
-      player2.alive = false; spawnParticles(player2.x + 19, player2.y + 19, '#00ff88', 35);
-      if (!player.alive) { triggerGameOver(totalScore); break; }
+
+    if (stg.isDuo && player2.alive) {
+      const hit2 = (obs.type === 'SPIKE')
+        ? hitSpike(player2.x, player2.y, player2.size, player2.size, obs)
+        : rectsCollide(player2.x + 4, player2.y + 4, player2.size - 8, player2.size - 8, obs.x + 3, obs.y + 3, obs.w - 6, obs.h - 6);
+      if (hit2) {
+        if (turboTimer > 0) { obstacles.splice(i, 1); continue; }
+        player2.alive = false; spawnParticles(player2.x + 19, player2.y + 19, '#00ff88', 35);
+        if (!player.alive) { triggerGameOver(totalScore); break; }
+      }
     }
+
     if (obs.x + obs.w < 0) obstacles.splice(i, 1);
   }
 
   for (let i = crystals.length - 1; i >= 0; i--) {
     const c = crystals[i]; c.x -= activeSpeed;
     if (magnetTimer > 0 && player.alive && c.x < player.x + 340) { c.x += ((player.x + 20) - c.x) * 0.16; c.y += ((player.y + 20) - c.y) * 0.16; }
-    if ((player.alive && rectsCollide(player.x, player.y, player.size, player.size, c.x - c.r, c.y - c.r, c.r * 2, c.r * 2)) || (stg.isDuo && player2.alive && rectsCollide(player2.x, player2.y, player2.size, player2.size, c.x - c.r, c.y - c.r, c.r * 2, c.r * 2))) {
+    if (player.alive && rectsCollide(player.x, player.y, player.size, player.size, c.x - c.r, c.y - c.r, c.r * 2, c.r * 2)) {
       scoreBonus += 25; playTone(650, 1200, 0.12, 'sine', 0.14); crystals.splice(i, 1);
     } else if (c.x + c.r < 0) crystals.splice(i, 1);
   }
@@ -1366,20 +1521,20 @@ function update() {
   }
 }
 
-function drawStyledSkin(skin, x, y, size, isLockedPreview = false) {
+function drawStyledSkin(skin, x, y, size, rot = 0, isLockedPreview = false) {
   const cx = x + size / 2, cy = y + size / 2, r = size / 2;
   ctx.save(); ctx.translate(cx, cy);
   if (isLockedPreview) ctx.globalAlpha = 0.45;
-  if (state === 'JEU' && !isLockedPreview) ctx.rotate(player.vy * 0.055);
+  if (!isLockedPreview) ctx.rotate(rot);
   ctx.shadowBlur = 14; ctx.shadowColor = (turboTimer > 0 && state === 'JEU') ? '#ff9900' : skin.color;
 
-  if (!isLockedPreview) {
+  if (isFlying && !isLockedPreview) {
     ctx.fillStyle = '#ff44cc'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(-r * 1.15, r * 0.25); ctx.lineTo(r * 1.25, r * 0.45); ctx.lineTo(r * 0.65, r * 0.95); ctx.lineTo(-r * 0.95, r * 0.95); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
 
-  const drawSize = !isLockedPreview ? size * 0.76 : size, dr = drawSize / 2;
-  if (!isLockedPreview) ctx.translate(0, -r * 0.15);
+  const drawSize = isFlying && !isLockedPreview ? size * 0.76 : size, dr = drawSize / 2;
+  if (isFlying && !isLockedPreview) ctx.translate(0, -r * 0.15);
 
   ctx.fillStyle = skin.color; ctx.strokeStyle = skin.accent; ctx.lineWidth = 2.2;
   if (skin.id === 'ORBE_PLASMA' || skin.id === 'TROU_NOIR') {
@@ -1387,7 +1542,6 @@ function drawStyledSkin(skin, x, y, size, isLockedPreview = false) {
   } else if (skin.id === 'FLECHE_SUP' || skin.id === 'ZEUS_FOUDRE') {
     ctx.beginPath(); ctx.moveTo(dr * 1.05, 0); ctx.lineTo(-dr * 0.9, -dr * 0.85); ctx.lineTo(-dr * 0.45, 0); ctx.lineTo(-dr * 0.9, dr * 0.85); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (skin.id === 'CRISTAL_PRISM' || skin.id === 'EMPEREUR_VIP') {
-    ctx.rotate(globalAngle * 0.9);
     ctx.beginPath(); ctx.moveTo(0, -dr * 1.05); ctx.lineTo(dr * 0.85, 0); ctx.lineTo(0, dr * 1.05); ctx.lineTo(-dr * 0.85, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else {
     ctx.fillRect(-dr, -dr, drawSize, drawSize); ctx.strokeRect(-dr, -dr, drawSize, drawSize);
@@ -1410,8 +1564,15 @@ function draw() {
   if (colorFlashAlpha > 0) { ctx.fillStyle = theme.neon; ctx.globalAlpha = colorFlashAlpha; ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y); ctx.globalAlpha = 1.0; }
 
   ctx.fillStyle = theme.wall; ctx.fillRect(0, 0, canvas.width, CEIL_Y); ctx.fillRect(0, FLOOR_Y, canvas.width, WALL_H);
-  ctx.strokeStyle = '#ff44cc'; ctx.lineWidth = 3;
+  ctx.strokeStyle = isFlying && state === 'JEU' ? '#ff44cc' : theme.neon; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(0, CEIL_Y); ctx.lineTo(canvas.width, CEIL_Y); ctx.moveTo(0, FLOOR_Y); ctx.lineTo(canvas.width, FLOOR_Y); ctx.stroke();
+
+  modePortals.forEach(mp => {
+    ctx.save();
+    ctx.strokeStyle = mp.targetFlying ? '#ff44cc' : '#00f2ff'; ctx.lineWidth = 3.5;
+    ctx.strokeRect(mp.x + 10, CEIL_Y + 6, mp.w - 20, FLOOR_Y - CEIL_Y - 12);
+    ctx.restore();
+  });
 
   if (finishPortal) {
     ctx.save(); ctx.fillStyle = 'rgba(0, 255, 136, 0.55)'; ctx.fillRect(finishPortal.x, CEIL_Y, finishPortal.w, FLOOR_Y - CEIL_Y); ctx.restore();
@@ -1426,34 +1587,45 @@ function draw() {
       ctx.font = 'bold 11px Arial'; ctx.fillStyle = '#ff44cc'; ctx.textAlign = 'center'; ctx.fillText(`⚔️ ${rival.name}`, rival.x + 19, rival.y - 6); ctx.restore();
     }
     if (player.alive) {
-      player.trail.forEach((t, idx) => { ctx.fillStyle = activeSkin.trail; ctx.globalAlpha = (idx / player.trail.length) * 0.35; ctx.beginPath(); ctx.arc(t.x + 20, t.y + 20, 16, 0, Math.PI * 2); ctx.fill(); });
+      player.trail.forEach((t, idx) => { ctx.fillStyle = activeSkin.trail; ctx.globalAlpha = (idx / player.trail.length) * 0.35; ctx.beginPath(); ctx.arc(t.x + 20, t.y + 20, 15, 0, Math.PI * 2); ctx.fill(); });
       ctx.globalAlpha = 1.0;
-      drawStyledSkin(activeSkin, player.x, player.y, player.size, false);
+      drawStyledSkin(activeSkin, player.x, player.y, player.size, player.rotation, false);
       if (stg.isDuo) { ctx.font = 'bold 11px Arial'; ctx.fillStyle = '#00f2ff'; ctx.textAlign = 'center'; ctx.fillText(playerPseudo, player.x + 20, player.y - 6); }
       if (player.hasShield || turboTimer > 0) { ctx.strokeStyle = turboTimer > 0 ? '#ff9900' : '#00f2ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(player.x + 20, player.y + 20, 30, 0, Math.PI * 2); ctx.stroke(); }
     }
     if (stg.isDuo && player2.alive) {
+      ctx.save(); ctx.translate(player2.x + player2.size / 2, player2.y + player2.size / 2); ctx.rotate(player2.rotation);
       ctx.fillStyle = '#00ff88'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-      ctx.fillRect(player2.x, player2.y, player2.size, player2.size); ctx.strokeRect(player2.x, player2.y, player2.size, player2.size);
+      ctx.fillRect(-player2.size / 2, -player2.size / 2, player2.size, player2.size); ctx.strokeRect(-player2.size / 2, -player2.size / 2, player2.size, player2.size);
+      ctx.restore();
       ctx.font = 'bold 11px Arial'; ctx.fillStyle = '#00ff88'; ctx.textAlign = 'center'; ctx.fillText(friendPseudo, player2.x + 19, player2.y - 6);
     }
   }
 
   obstacles.forEach(obs => {
     const x = Number(obs.x) || 0;
-    const w = Number(obs.w) || 48;
-    const y = Number(obs.y) || CEIL_Y;
-    const h = Number(obs.h) || 60;
+    const w = Number(obs.w) || 42;
+    const y = Number(obs.y) || (FLOOR_Y - 46);
+    const h = Number(obs.h) || 46;
     if (y < CEIL_Y - 2) return;
 
-    if (obs.type === 'LASER') {
-      ctx.fillStyle = '#ff0055'; ctx.fillRect(x + 4, y, w - 8, h); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 9, y, w - 18, h);
+    if (obs.type === 'SPIKE') {
+      const cx = x + w / 2, topY = y, baseY = y + h;
+      if (!Number.isFinite(x) || !Number.isFinite(baseY) || !Number.isFinite(topY)) return;
+      const grad = ctx.createLinearGradient(x, baseY, x, topY);
+      grad.addColorStop(0, '#14051a'); grad.addColorStop(0.65, '#8a0e37'); grad.addColorStop(1, '#ff2666');
+      ctx.fillStyle = grad; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(x + w, baseY); ctx.lineTo(x, baseY); ctx.closePath(); ctx.fill(); ctx.stroke();
     } else if (obs.type === 'PILLAR') {
       ctx.fillStyle = '#1b0a33'; ctx.strokeStyle = '#ff44cc'; ctx.lineWidth = 2.5; ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
     } else if (obs.type === 'MINE') {
       ctx.fillStyle = '#ff2666'; ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.42, 0, Math.PI * 2); ctx.fill();
     } else {
-      ctx.fillStyle = '#140826'; ctx.strokeStyle = '#ff2666'; ctx.lineWidth = 2.5; ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+      // Bloc plateforme Geometry Dash
+      ctx.fillStyle = '#1b0e36'; ctx.strokeStyle = '#00f2ff'; ctx.lineWidth = 2.5;
+      ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+      ctx.strokeStyle = 'rgba(0, 242, 255, 0.35)'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
     }
   });
 
@@ -1465,9 +1637,9 @@ function draw() {
   ctx.globalAlpha = 1.0;
 
   if (modeBannerTimer > 0 && state === 'JEU') {
-    ctx.fillStyle = 'rgba(13, 7, 31, 0.88)'; ctx.strokeStyle = '#ff44cc'; ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(13, 7, 31, 0.88)'; ctx.strokeStyle = isFlying ? '#ff44cc' : theme.neon; ctx.lineWidth = 2;
     ctx.fillRect(canvas.width / 2 - 280, CEIL_Y + 12, 560, 36); ctx.strokeRect(canvas.width / 2 - 280, CEIL_Y + 12, 560, 36);
-    ctx.textAlign = 'center'; ctx.font = 'bold 14.5px Arial'; ctx.fillStyle = '#ff44cc';
+    ctx.textAlign = 'center'; ctx.font = 'bold 14.5px Arial'; ctx.fillStyle = isFlying ? '#ff44cc' : theme.neon;
     ctx.fillText(modeBannerText, canvas.width / 2, CEIL_Y + 35);
   }
 
@@ -1493,9 +1665,9 @@ function draw() {
   if (state !== 'JEU') {
     ctx.fillStyle = 'rgba(13, 7, 31, 0.78)'; ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
     if (state === 'MENU') {
-      drawStyledSkin(previewSkin, canvas.width / 2 - 28, 84, 56, !isSkinUnlocked(previewSkin));
+      drawStyledSkin(previewSkin, canvas.width / 2 - 28, 84, 56, 0, !isSkinUnlocked(previewSkin));
       ctx.textAlign = 'center'; ctx.font = 'bold 44px Arial'; ctx.fillStyle = '#00f2ff';
-      ctx.fillText('CYBER DASH 🚀', canvas.width / 2, 208);
+      ctx.fillText('CYBER DASH', canvas.width / 2, 208);
       ctx.font = 'bold 18px Arial'; ctx.fillStyle = stg.color;
       ctx.fillText(`${stg.icon} ${stg.label}`, canvas.width / 2, 242);
       ctx.font = '15px Arial'; ctx.fillStyle = '#ffffff';
@@ -1503,14 +1675,14 @@ function draw() {
       ctx.font = 'bold 16px Arial'; ctx.fillStyle = '#ffd900';
       ctx.fillText(`RECORD : ${records[stg.id] || 0}  •  PARTIES : ${totalRunsPlayed}  •  ~${getEstimatedOnlinePlayers()} EN LIGNE (ESTIM.)`, canvas.width / 2, 325);
       ctx.font = 'bold 21px Arial'; ctx.fillStyle = '#00ff88';
-      ctx.fillText('▶ MAINTIENS L’ÉCRAN / ESPACE POUR VOLER', canvas.width / 2, 385);
+      ctx.fillText('▶ TOUCHE L’ÉCRAN / ESPACE POUR SAUTER', canvas.width / 2, 385);
     } else if (state === 'GAMEOVER') {
       ctx.textAlign = 'center'; ctx.font = 'bold 42px Arial'; ctx.fillStyle = '#ff2666';
       ctx.fillText('CRASH !', canvas.width / 2, 185);
       ctx.font = 'bold 22px Arial'; ctx.fillStyle = '#ffffff';
       ctx.fillText(`Score : ${getCurrentScore()}  •  +${lastEarnedXP} XP`, canvas.width / 2, 240);
       ctx.font = 'bold 20px Arial'; ctx.fillStyle = '#00f2ff';
-      ctx.fillText('↻ TOUCHE / ESPACE POUR REVOLER', canvas.width / 2, 330);
+      ctx.fillText('↻ TOUCHE / ESPACE POUR REJOUER', canvas.width / 2, 330);
     } else if (state === 'VICTORY') {
       ctx.textAlign = 'center'; ctx.font = 'bold 42px Arial'; ctx.fillStyle = '#00ff88';
       ctx.fillText('🏆 ÉTAPE TERMINÉE ! 100%', canvas.width / 2, 185);
