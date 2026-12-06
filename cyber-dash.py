@@ -2,7 +2,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="Cyber Dash - Geometry Dash Edition",
+    page_title="Cyber Dash - Geometry Dash & Flying",
     page_icon="📐",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -490,7 +490,6 @@ const WALL_H = 65;
 const FLOOR_Y = canvas.height - WALL_H;
 const CEIL_Y = WALL_H;
 
-// Physique Geometry Dash (saut par impulsion + gravité continue)
 const JUMP_VELOCITY = -13.2;
 const GRAVITY = 0.68;
 const MAX_FALL_SPEED = 14.5;
@@ -660,19 +659,19 @@ const SHOP_ITEMS = [
 ];
 
 const STAGES = [
-  { id: 'ETAPE_1',     label: 'ÉTAPE 1 : GEOMETRY DASH',      shortLabel: 'ÉTAPE 1',     icon: '🟢', color: '#00ff88', baseSpeed: 6.8,  accel: 0.0008, spawnGap: 320, maxSpikes: 1, shieldRate: 0.20, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.15, mult: 1.0, goalDist: 350,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Saute au-dessus des pics et blocs ! Maintiens Clic / ESPACE pour sauter en continu.' },
-  { id: 'ETAPE_2',     label: 'ÉTAPE 2 : DOUBLE PICS',        shortLabel: 'ÉTAPE 2',     icon: '🟡', color: '#ffd900', baseSpeed: 7.3,  accel: 0.0010, spawnGap: 310, maxSpikes: 2, shieldRate: 0.18, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.18, mult: 1.2, goalDist: 500,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Paires de pics, blocs et pads de saut.' },
-  { id: 'ETAPE_3',     label: 'ÉTAPE 3 : TURBO & BLOCS',      shortLabel: 'ÉTAPE 3',     icon: '🟠', color: '#ff9900', baseSpeed: 7.7,  accel: 0.0011, spawnGap: 300, maxSpikes: 2, shieldRate: 0.16, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.20, mult: 1.5, goalDist: 650,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Enchaîne les sauts sur les blocs et pads turbo.' },
-  { id: 'ETAPE_4',     label: 'ÉTAPE 4 : TRIPLE PICS',        shortLabel: 'ÉTAPE 4',     icon: '🔴', color: '#ff2666', baseSpeed: 8.2,  accel: 0.0012, spawnGap: 295, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.22, mult: 1.8, goalDist: 800,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Séries de 3 pics — Timing Geometry Dash !' },
-  { id: 'ETAPE_5',     label: 'ÉTAPE 5 : PORTAIL SHIP 🚀',    shortLabel: 'ÉTAPE 5',     icon: '🟣', color: '#b366ff', baseSpeed: 8.6,  accel: 0.0013, spawnGap: 290, maxSpikes: 2, shieldRate: 0.14, turboRate: 0.22, laserRate: 0.25, magnetRate: 0.20, mult: 2.1, goalDist: 950,  flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Cube + Portail SHIP 🚀 (Maintiens pour monter, relâche pour descendre).' },
-  { id: 'ETAPE_6',     label: 'ÉTAPE 6 : ESCADRILLE SHIP 🚀', shortLabel: 'ÉTAPE 6',     icon: '🔵', color: '#00f2ff', baseSpeed: 8.9,  accel: 0.0014, spawnGap: 285, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.20, laserRate: 0.00, magnetRate: 0.24, mult: 2.5, goalDist: 1150, flightMode: 'FULL',  isComp: false, isDuo: false, desc: 'Mode SHIP 🚀 + Aimant — Slalome entre les obstacles.' },
-  { id: 'ETAPE_7',     label: 'ÉTAPE 7 : VAGUE SYNTH 🚀',     shortLabel: 'ÉTAPE 7',     icon: '🌪️', color: '#ff5588', baseSpeed: 9.3,  accel: 0.0015, spawnGap: 280, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.35, laserRate: 0.20, magnetRate: 0.22, mult: 2.9, goalDist: 1350, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Alternance Cube & SHIP 🚀 avec pads turbo.' },
-  { id: 'ETAPE_8',     label: 'ÉTAPE 8 : TEMPÊTE NÉON 🚀',    shortLabel: 'ÉTAPE 8',     icon: '⚡', color: '#ff00ff', baseSpeed: 9.7,  accel: 0.0016, spawnGap: 275, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.30, laserRate: 0.30, magnetRate: 0.24, mult: 3.3, goalDist: 1550, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Obstacles rapides, triples pics et passages aériens.' },
-  { id: 'ETAPE_9',     label: 'ÉTAPE 9 : CITADELLE CYBER 🚀', shortLabel: 'ÉTAPE 9',     icon: '💎', color: '#00ffcc', baseSpeed: 10.2, accel: 0.0018, spawnGap: 270, maxSpikes: 3, shieldRate: 0.11, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.26, mult: 3.8, goalDist: 1800, flightMode: 'FULL',  isComp: false, isDuo: false, desc: 'Mode SHIP 🚀 (×3.8 pts) — Jackpot XP à l’arrivée.' },
-  { id: 'ETAPE_10',    label: 'ÉTAPE 10 : LÉGENDE OMEGA 🚀',  shortLabel: 'ÉTAPE 10',    icon: '👑', color: '#ffd900', baseSpeed: 10.6, accel: 0.0020, spawnGap: 265, maxSpikes: 3, shieldRate: 0.10, turboRate: 0.40, laserRate: 0.30, magnetRate: 0.28, mult: 4.5, goalDist: 2100, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Épreuve finale (×4.5 pts) — Sauts & Ship final.' },
-  { id: 'INFINI',      label: 'MODE INFINI 🚀',               shortLabel: 'INFINI',      icon: '♾️', color: '#00ff88', baseSpeed: 8.5,  accel: 0.0015, spawnGap: 285, maxSpikes: 3, shieldRate: 0.13, turboRate: 0.28, laserRate: 0.25, magnetRate: 0.24, mult: 2.0, goalDist: null, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Survie infinie — Sauts et portails SHIP.' },
-  { id: 'COMPETITION', label: 'DUEL 1v1 COMPÉTITION ⚔️',      shortLabel: 'DUEL 1v1',    icon: '⚔️', color: '#ff44cc', baseSpeed: 8.8,  accel: 0.0018, spawnGap: 280, maxSpikes: 3, shieldRate: 0.00, turboRate: 0.25, laserRate: 0.25, magnetRate: 0.00, mult: 3.5, goalDist: null, flightMode: 'MIXED', isComp: true,  isDuo: false, desc: 'Affronte un rival en direct sur la piste.' },
-  { id: 'DUO_AMI',     label: 'DUO COMPÉTITIF AMI 🤝',        shortLabel: 'DUO AMI',     icon: '🤝', color: '#00ff88', baseSpeed: 8.4,  accel: 0.0015, spawnGap: 295, maxSpikes: 2, shieldRate: 0.10, turboRate: 0.25, laserRate: 0.20, magnetRate: 0.00, mult: 3.0, goalDist: null, flightMode: 'MIXED', isComp: true,  isDuo: true,  desc: 'Toi = Clic Souris/Écran • Ton Ami = ESPACE.' }
+  { id: 'ETAPE_1',     label: 'ÉTAPE 1 : GEOMETRY DASH',      shortLabel: 'ÉTAPE 1',     icon: '🟢', color: '#00ff88', baseSpeed: 6.8,  accel: 0.0008, spawnGap: 250, maxSpikes: 1, shieldRate: 0.20, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.15, mult: 1.0, goalDist: 350,  flightMode: 'NONE', isComp: false, isDuo: false, desc: 'Touche ou clique sur l’écran pour sauter au-dessus des pics & blocs !' },
+  { id: 'ETAPE_2',     label: 'ÉTAPE 2 : DOUBLE PICS',        shortLabel: 'ÉTAPE 2',     icon: '🟡', color: '#ffd900', baseSpeed: 7.3,  accel: 0.0010, spawnGap: 245, maxSpikes: 2, shieldRate: 0.18, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.18, mult: 1.2, goalDist: 500,  flightMode: 'NONE', isComp: false, isDuo: false, desc: 'Paires de pics, blocs et pads de saut.' },
+  { id: 'ETAPE_3',     label: 'ÉTAPE 3 : TURBO & BLOCS',      shortLabel: 'ÉTAPE 3',     icon: '🟠', color: '#ff9900', baseSpeed: 7.7,  accel: 0.0011, spawnGap: 240, maxSpikes: 2, shieldRate: 0.16, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.20, mult: 1.5, goalDist: 650,  flightMode: 'NONE', isComp: false, isDuo: false, desc: 'Enchaîne les sauts sur les blocs et pads turbo.' },
+  { id: 'ETAPE_4',     label: 'ÉTAPE 4 : TRIPLE PICS',        shortLabel: 'ÉTAPE 4',     icon: '🔴', color: '#ff2666', baseSpeed: 8.2,  accel: 0.0012, spawnGap: 235, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.22, mult: 1.8, goalDist: 800,  flightMode: 'NONE', isComp: false, isDuo: false, desc: 'Séries de 3 pics — Timing Geometry Dash !' },
+  { id: 'ETAPE_5',     label: 'ÉTAPE 5 : MODE FLYING 🚀',     shortLabel: 'ÉTAPE 5 🚀',  icon: '🟣', color: '#b366ff', baseSpeed: 8.6,  accel: 0.0013, spawnGap: 250, maxSpikes: 2, shieldRate: 0.14, turboRate: 0.22, laserRate: 0.00, magnetRate: 0.20, mult: 2.1, goalDist: 950,  flightMode: 'FULL', isComp: false, isDuo: false, desc: 'Mode FLYING 🚀 — Maintiens le clic/doigt pour monter, relâche pour descendre.' },
+  { id: 'ETAPE_6',     label: 'ÉTAPE 6 : ESCADRILLE FLYING 🚀',shortLabel: 'ÉTAPE 6 🚀',  icon: '🔵', color: '#00f2ff', baseSpeed: 8.9,  accel: 0.0014, spawnGap: 245, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.20, laserRate: 0.00, magnetRate: 0.24, mult: 2.5, goalDist: 1150, flightMode: 'FULL', isComp: false, isDuo: false, desc: 'Mode FLYING 🚀 + Aimant — Slalome entre les piliers et mines.' },
+  { id: 'ETAPE_7',     label: 'ÉTAPE 7 : VAGUE FLYING 🚀',    shortLabel: 'ÉTAPE 7 🚀',  icon: '🌪️', color: '#ff5588', baseSpeed: 9.3,  accel: 0.0015, spawnGap: 240, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.22, mult: 2.9, goalDist: 1350, flightMode: 'FULL', isComp: false, isDuo: false, desc: 'Mode FLYING 🚀 — Vitesse soutenue et turbos.' },
+  { id: 'ETAPE_8',     label: 'ÉTAPE 8 : TEMPÊTE FLYING 🚀',  shortLabel: 'ÉTAPE 8 🚀',  icon: '⚡', color: '#ff00ff', baseSpeed: 9.7,  accel: 0.0016, spawnGap: 235, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.30, laserRate: 0.00, magnetRate: 0.24, mult: 3.3, goalDist: 1550, flightMode: 'FULL', isComp: false, isDuo: false, desc: 'Mode FLYING 🚀 — Piliers serrés et mines spatiales.' },
+  { id: 'ETAPE_9',     label: 'ÉTAPE 9 : CITADELLE FLYING 🚀',shortLabel: 'ÉTAPE 9 🚀',  icon: '💎', color: '#00ffcc', baseSpeed: 10.2, accel: 0.0018, spawnGap: 230, maxSpikes: 3, shieldRate: 0.11, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.26, mult: 3.8, goalDist: 1800, flightMode: 'FULL', isComp: false, isDuo: false, desc: 'Mode FLYING 🚀 (×3.8 pts) — Jackpot XP à l’arrivée.' },
+  { id: 'ETAPE_10',    label: 'ÉTAPE 10 : LÉGENDE FLYING 🚀', shortLabel: 'ÉTAPE 10 🚀', icon: '👑', color: '#ffd900', baseSpeed: 10.6, accel: 0.0020, spawnGap: 225, maxSpikes: 3, shieldRate: 0.10, turboRate: 0.40, laserRate: 0.00, magnetRate: 0.28, mult: 4.5, goalDist: 2100, flightMode: 'FULL', isComp: false, isDuo: false, desc: 'Mode FLYING 🚀 (×4.5 pts) — Épreuve finale en vol.' },
+  { id: 'INFINI',      label: 'MODE INFINI',                  shortLabel: 'INFINI',      icon: '♾️', color: '#00ff88', baseSpeed: 8.5,  accel: 0.0015, spawnGap: 235, maxSpikes: 3, shieldRate: 0.13, turboRate: 0.28, laserRate: 0.00, magnetRate: 0.24, mult: 2.0, goalDist: null, flightMode: 'NONE', isComp: false, isDuo: false, desc: 'Survie infinie en saut Geometry Dash.' },
+  { id: 'COMPETITION', label: 'DUEL 1v1 COMPÉTITION ⚔️',      shortLabel: 'DUEL 1v1',    icon: '⚔️', color: '#ff44cc', baseSpeed: 8.8,  accel: 0.0018, spawnGap: 235, maxSpikes: 3, shieldRate: 0.00, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.00, mult: 3.5, goalDist: null, flightMode: 'NONE', isComp: true,  isDuo: false, desc: 'Affronte un rival en direct sur la piste.' },
+  { id: 'DUO_AMI',     label: 'DUO COMPÉTITIF AMI 🤝',        shortLabel: 'DUO AMI',     icon: '🤝', color: '#00ff88', baseSpeed: 8.4,  accel: 0.0015, spawnGap: 245, maxSpikes: 2, shieldRate: 0.10, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.00, mult: 3.0, goalDist: null, flightMode: 'NONE', isComp: true,  isDuo: true,  desc: 'Clic / Toucher pour sauter en Duo.' }
 ];
 
 const COMP_STAGE_INDEX = STAGES.findIndex(s => s.id === 'COMPETITION');
@@ -727,8 +726,8 @@ let globalAngle = 0, spawnTimer = 0, lastEarnedXP = 0, lastCompRank = 10;
 let unlockBannerTimer = 0, lastUnlockedSkinName = '', finishPortal = null;
 let currentThemeIndex = 0, colorFlashAlpha = 0, secondsToNextColor = 30;
 
-let isFlying = false, isHoldingMouse = false, isHoldingSpace = false;
-let modeBannerTimer = 0, modeBannerText = '', nextPortalDist = 0, turboTimer = 0, magnetTimer = 0;
+let isFlying = false, isHoldingPointer = false;
+let modeBannerTimer = 0, modeBannerText = '', turboTimer = 0, magnetTimer = 0;
 
 const player = {
   x: 135, y: FLOOR_Y - 40, vy: 0, size: 40,
@@ -740,7 +739,7 @@ const player2 = {
 };
 const rival = { active: false, name: 'NEO_ATLAS', x: 165, y: FLOOR_Y - 38, size: 38, score: 0, alive: true, skill: 0.85 };
 
-let obstacles = [], modePortals = [], turboPads = [], crystals = [], shields = [], magnets = [], particles = [];
+let obstacles = [], turboPads = [], crystals = [], shields = [], magnets = [], particles = [];
 
 let audioCtx = null;
 function ensureAudioContext() {
@@ -797,7 +796,7 @@ function isAnyModalOpen() {
 
 compBtn.addEventListener('click', (e) => {
   e.stopPropagation();
-  isHoldingMouse = isHoldingSpace = false;
+  isHoldingPointer = false;
   shopOverlay.classList.remove('open');
   renderCompetitionModal();
   compOverlay.classList.add('open');
@@ -956,7 +955,7 @@ redeemBtn.addEventListener('click', (e) => {
 
 shopBtn.addEventListener('click', (e) => {
   e.stopPropagation();
-  isHoldingMouse = isHoldingSpace = false;
+  isHoldingPointer = false;
   compOverlay.classList.remove('open');
   renderShop();
   shopOverlay.classList.add('open');
@@ -1064,13 +1063,11 @@ function tryJump(ent, color) {
   }
 }
 
-function handleInputDown(source) {
+function handlePointerDown() {
   if (isAnyModalOpen()) return;
   ensureGameFocus();
-  if (source === 'MOUSE' || source === 'SPACE') ensureAudioContext();
-
-  if (source === 'MOUSE') isHoldingMouse = true;
-  if (source === 'SPACE') isHoldingSpace = true;
+  ensureAudioContext();
+  isHoldingPointer = true;
 
   if (!isSkinUnlocked(SKINS[skinIndex])) {
     for (let i = SKINS.length - 1; i >= 0; i--) {
@@ -1090,40 +1087,21 @@ function handleInputDown(source) {
 
   const stg = STAGES[stageIndex];
   if (state === 'JEU' && !isFlying) {
-    if (stg.isDuo) {
-      if (source === 'MOUSE') tryJump(player, getActiveSkin().color);
-      else if (source === 'SPACE') tryJump(player2, '#00ff88');
-    } else {
-      tryJump(player, getActiveSkin().color);
-    }
+    tryJump(player, getActiveSkin().color);
+    if (stg.isDuo) tryJump(player2, '#00ff88');
   }
 }
 
-function handleInputUp(source) {
-  if (source === 'MOUSE') isHoldingMouse = false;
-  if (source === 'SPACE') isHoldingSpace = false;
+function handlePointerUp() {
+  isHoldingPointer = false;
 }
 
-canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); handleInputDown('MOUSE'); });
-window.addEventListener('pointerup', () => handleInputUp('MOUSE'));
-window.addEventListener('pointercancel', () => handleInputUp('MOUSE'));
-
-function isActionKey(e) {
-  return e.code === 'Space' || e.key === ' ' || e.keyCode === 32 || e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'KeyW' || e.code === 'KeyZ';
-}
-
-document.addEventListener('keydown', (e) => {
-  if (isAnyModalOpen()) return;
-  if (isActionKey(e)) {
-    e.preventDefault(); e.stopPropagation();
-    if (!e.repeat) handleInputDown('SPACE');
-    isHoldingSpace = true;
-  }
-}, { capture: true });
-
-document.addEventListener('keyup', (e) => {
-  if (isActionKey(e)) { e.preventDefault(); handleInputUp('SPACE'); }
-}, { capture: true });
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  handlePointerDown();
+});
+window.addEventListener('pointerup', handlePointerUp);
+window.addEventListener('pointercancel', handlePointerUp);
 
 function getCurrentScore() {
   const stg = STAGES[stageIndex];
@@ -1143,67 +1121,13 @@ function spawnParticles(x, y, color, count = 14) {
   }
 }
 
-function startGame() {
-  const stg = STAGES[stageIndex];
-  totalRunsPlayed += 1;
-  localStorage.setItem('cyber_dash_runs_v1', String(totalRunsPlayed));
-
-  state = 'JEU';
-  scoreBonus = distance = isNewRecord = spawnTimer = finishPortal = lastEarnedXP = turboTimer = magnetTimer = 0;
-  speed = stg.baseSpeed;
-  isHoldingMouse = isHoldingSpace = false;
-
-  if (stg.isDuo) setSeedFromCode(activeDuoCode);
-  else rngSeed = Math.floor(Math.random() * 999999) + 1;
-
-  isFlying = (stg.flightMode === 'FULL');
-  player.vy = 0; player.rotation = 0; player.grounded = !isFlying; player.alive = true; player.trail = [];
-  player.y = isFlying ? ((CEIL_Y + FLOOR_Y) / 2 - player.size / 2) : (FLOOR_Y - player.size);
-  player.hasShield = stg.isComp ? false : isVIP;
-
-  player2.vy = 0; player2.rotation = 0; player2.grounded = !isFlying; player2.alive = stg.isDuo; player2.trail = [];
-  player2.y = isFlying ? ((CEIL_Y + FLOOR_Y) / 2 + 12) : (FLOOR_Y - player2.size);
-
-  if (stg.isComp && !stg.isDuo) {
-    const picked = COMP_RIVALS[Math.floor(Math.random() * COMP_RIVALS.length)];
-    rival.active = rival.alive = true;
-    rival.name = picked.name; rival.skill = picked.skill; rival.score = 0; rival.y = FLOOR_Y - rival.size;
-  } else {
-    rival.active = rival.alive = false;
-  }
-
-  nextPortalDist = stg.goalDist ? Math.floor(stg.goalDist * 0.4) : 340;
-  obstacles = modePortals = turboPads = crystals = shields = magnets = particles = [];
-
-  if (isFlying) {
-    const gapH = 190;
-    const topH = 95;
-    obstacles.push(
-      { type: 'PILLAR', x: canvas.width - 140, y: CEIL_Y, w: 48, h: topH },
-      { type: 'PILLAR', x: canvas.width - 140, y: CEIL_Y + topH + gapH, w: 48, h: FLOOR_Y - (CEIL_Y + topH + gapH) }
-    );
-    modeBannerText = '🚀 MODE SHIP — MAINTIENS POUR MONTER, RELÂCHE POUR DESCENDRE';
-    modeBannerTimer = 150;
-  } else {
-    obstacles.push(
-      { type: 'SPIKE', x: canvas.width - 130, y: FLOOR_Y - 46, w: 42, h: 46 }
-    );
-    modeBannerText = '📐 MODE GEOMETRY DASH — SAUTE AU-DESSUS DES PICS & BLOCS !';
-    modeBannerTimer = 140;
-  }
-
-  playTone(300, 700, 0.18, 'triangle', 0.15);
-}
-
-function spawnWave() {
+function spawnWaveAt(startX) {
   const stg = STAGES[stageIndex];
   if (stg.goalDist && distance >= stg.goalDist - 45) return;
-  if (modePortals.some(p => p.x > canvas.width - 140)) return;
-  const startX = canvas.width + 50;
 
   if (isFlying) {
     if (nextRand() < 0.68) {
-      const gapH = Math.max(162, 212 - stageIndex * 4);
+      const gapH = Math.max(162, 212 - (stageIndex - 4) * 5);
       const minTopH = 40;
       const maxTopH = Math.max(minTopH + 20, (FLOOR_Y - CEIL_Y) - gapH - 40);
       const topH = Math.floor(nextRand() * (maxTopH - minTopH)) + minTopH;
@@ -1218,24 +1142,22 @@ function spawnWave() {
       const y1 = CEIL_Y + 65 + nextRand() * 90;
       const y2 = FLOOR_Y - 65 - nextRand() * 90;
       obstacles.push({ type: 'MINE', x: startX, y: y1, w: 44, h: 44 });
-      if (stageIndex >= 5) obstacles.push({ type: 'MINE', x: startX + 130, y: y2, w: 44, h: 44 });
+      if (stageIndex >= 6) obstacles.push({ type: 'MINE', x: startX + 130, y: y2, w: 44, h: 44 });
       crystals.push({ x: startX + 22, y: (y1 + y2) / 2, r: 12 });
     }
     return;
   }
 
-  // Mode Geometry Dash au sol : pics simples/doubles/triples, blocs (solides sur le dessus), pads turbo
   const spikeW = 42, spikeH = 46, roll = nextRand();
   let totalWidth = spikeW;
 
-  if (roll < 0.62) {
+  if (roll < 0.65) {
     const count = Math.floor(nextRand() * stg.maxSpikes) + 1;
     for (let i = 0; i < count; i++) {
       obstacles.push({ type: 'SPIKE', x: startX + i * spikeW, y: FLOOR_Y - spikeH, w: spikeW, h: spikeH });
     }
     totalWidth = count * spikeW;
   } else {
-    // Bloc / plateforme Geometry Dash : atterrissable par le haut, mortel si heurté de face
     const blockH = 46;
     const blockW = 54;
     obstacles.push({ type: 'BLOCK', x: startX, y: FLOOR_Y - blockH, w: blockW, h: blockH });
@@ -1261,6 +1183,58 @@ function spawnWave() {
   }
 }
 
+function startGame() {
+  const stg = STAGES[stageIndex];
+  totalRunsPlayed += 1;
+  localStorage.setItem('cyber_dash_runs_v1', String(totalRunsPlayed));
+
+  state = 'JEU';
+  scoreBonus = distance = isNewRecord = spawnTimer = finishPortal = lastEarnedXP = turboTimer = magnetTimer = 0;
+  speed = stg.baseSpeed;
+  isHoldingPointer = false;
+
+  if (stg.isDuo) setSeedFromCode(activeDuoCode);
+  else rngSeed = Math.floor(Math.random() * 999999) + 1;
+
+  isFlying = (stg.flightMode === 'FULL');
+  player.vy = 0; player.rotation = 0; player.grounded = !isFlying; player.alive = true; player.trail = [];
+  player.y = isFlying ? ((CEIL_Y + FLOOR_Y) / 2 - player.size / 2) : (FLOOR_Y - player.size);
+  player.hasShield = stg.isComp ? false : isVIP;
+
+  player2.vy = 0; player2.rotation = 0; player2.grounded = !isFlying; player2.alive = stg.isDuo; player2.trail = [];
+  player2.y = isFlying ? ((CEIL_Y + FLOOR_Y) / 2 + 12) : (FLOOR_Y - player2.size);
+
+  if (stg.isComp && !stg.isDuo) {
+    const picked = COMP_RIVALS[Math.floor(Math.random() * COMP_RIVALS.length)];
+    rival.active = rival.alive = true;
+    rival.name = picked.name; rival.skill = picked.skill; rival.score = 0; rival.y = FLOOR_Y - rival.size;
+  } else {
+    rival.active = rival.alive = false;
+  }
+
+  obstacles = turboPads = crystals = shields = magnets = particles = [];
+
+  if (isFlying) {
+    const gapH = 190;
+    const topH = 95;
+    obstacles.push(
+      { type: 'PILLAR', x: canvas.width - 160, y: CEIL_Y, w: 48, h: topH },
+      { type: 'PILLAR', x: canvas.width - 160, y: CEIL_Y + topH + gapH, w: 48, h: FLOOR_Y - (CEIL_Y + topH + gapH) }
+    );
+    modeBannerText = '🚀 MODE FLYING — MAINTIENS POUR MONTER, RELÂCHE POUR DESCENDRE';
+    modeBannerTimer = 150;
+  } else {
+    obstacles.push(
+      { type: 'SPIKE', x: canvas.width - 160, y: FLOOR_Y - 46, w: 42, h: 46 }
+    );
+    spawnWaveAt(canvas.width + 90);
+    modeBannerText = '📐 MODE GEOMETRY DASH — CLIQUE / TOUCHE POUR SAUTER !';
+    modeBannerTimer = 140;
+  }
+
+  playTone(300, 700, 0.18, 'triangle', 0.15);
+}
+
 function rectsCollide(ax, ay, aw, ah, bx, by, bw, bh) { return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by; }
 
 function hitSpike(px, py, pw, ph, obs) {
@@ -1271,7 +1245,7 @@ function hitSpike(px, py, pw, ph, obs) {
   );
 }
 
-function stepEntityPhysics(ent, holdActive, prevY) {
+function stepEntityPhysics(ent, holdActive) {
   if (!ent.alive) return;
   if (isFlying) {
     ent.vy += holdActive ? -0.66 : 0.56;
@@ -1308,7 +1282,6 @@ function resolveBlockLanding(ent, obs, prevY) {
   const prevBottom = prevY + ent.size;
   const currBottom = ent.y + ent.size;
   const overlapX = (ent.x + ent.size - 5 > obs.x) && (ent.x + 5 < obs.x + obs.w);
-  // Atterrissage propre par le dessus du bloc (style Geometry Dash)
   if (overlapX && ent.vy >= 0 && prevBottom <= obs.y + 12 && currBottom >= obs.y) {
     ent.y = obs.y - ent.size;
     ent.vy = 0;
@@ -1316,7 +1289,6 @@ function resolveBlockLanding(ent, obs, prevY) {
     ent.rotation = Math.round(ent.rotation / (Math.PI / 2)) * (Math.PI / 2);
     return 'LANDED';
   }
-  // Collision frontale ou latérale avec le bloc
   if (rectsCollide(ent.x + 4, ent.y + 4, ent.size - 8, ent.size - 8, obs.x + 2, obs.y + 4, obs.w - 4, obs.h - 4)) {
     return 'CRASH';
   }
@@ -1389,29 +1361,6 @@ function update() {
   if (stg.goalDist && !finishPortal && distance >= stg.goalDist - 35) finishPortal = { x: canvas.width + 60, w: 64 };
   if (finishPortal) { finishPortal.x -= activeSpeed; if (player.x + player.size >= finishPortal.x + 15) { triggerVictory(totalScore); return; } }
 
-  if (stg.flightMode === 'MIXED' && distance >= nextPortalDist && (!stg.goalDist || distance < stg.goalDist - 95)) {
-    modePortals.push({ x: canvas.width + 60, w: 54, targetFlying: !isFlying, passed: false });
-    nextPortalDist += stg.goalDist ? Math.floor(stg.goalDist * 0.42) : 340;
-  }
-
-  for (let i = modePortals.length - 1; i >= 0; i--) {
-    const mp = modePortals[i]; mp.x -= activeSpeed;
-    if (!mp.passed && player.x + player.size >= mp.x + 12) {
-      mp.passed = true; isFlying = mp.targetFlying;
-      player.vy = player2.vy = 0; player.rotation = player2.rotation = 0; obstacles = [];
-      if (!isFlying) {
-        player.y = FLOOR_Y - player.size; player.grounded = true;
-        player2.y = FLOOR_Y - player2.size; player2.grounded = true;
-      } else {
-        player.grounded = player2.grounded = false;
-      }
-      modeBannerText = isFlying ? '🚀 PORTAIL SHIP ! MAINTIENS POUR VOLER' : '📐 RETOUR CUBES — SAUTE PAR-DESSUS LES PICS !';
-      modeBannerTimer = 145;
-      playTone(isFlying ? 320 : 680, isFlying ? 880 : 340, 0.25, 'triangle', 0.2);
-    }
-    if (mp.x + mp.w < 0) modePortals.splice(i, 1);
-  }
-
   if (rival.active && rival.alive) {
     rival.score = Math.floor((distance + scoreBonus * 0.85) * stg.mult * (0.92 + rival.skill * 0.15));
     const aheadObs = obstacles.find(o => o.x > rival.x - 10 && o.x < rival.x + 150);
@@ -1422,12 +1371,10 @@ function update() {
 
   const prevY1 = player.y;
   const prevY2 = player2.y;
-  const p1Hold = stg.isDuo ? isHoldingMouse : (isHoldingMouse || isHoldingSpace);
-  stepEntityPhysics(player, p1Hold, prevY1);
-  if (stg.isDuo) stepEntityPhysics(player2, isHoldingSpace, prevY2);
+  stepEntityPhysics(player, isHoldingPointer);
+  if (stg.isDuo) stepEntityPhysics(player2, isHoldingPointer);
 
   if (!isFlying && player.alive) {
-    // Si le joueur était posé sur un bloc qui vient de passer sous ses pieds, il redevient aérien
     const stillOnBlock = obstacles.some(o => o.type === 'BLOCK' && (player.x + player.size - 5 > o.x) && (player.x + 5 < o.x + o.w) && Math.abs((player.y + player.size) - o.y) <= 3);
     if (player.y < FLOOR_Y - player.size && !stillOnBlock) {
       player.grounded = false;
@@ -1446,7 +1393,10 @@ function update() {
   }
 
   spawnTimer += activeSpeed;
-  if (spawnTimer > stg.spawnGap) { spawnWave(); spawnTimer = 0; }
+  if (spawnTimer > stg.spawnGap) {
+    spawnWaveAt(canvas.width + 50);
+    spawnTimer = 0;
+  }
 
   for (let i = turboPads.length - 1; i >= 0; i--) {
     const pad = turboPads[i]; pad.x -= activeSpeed;
@@ -1567,13 +1517,6 @@ function draw() {
   ctx.strokeStyle = isFlying && state === 'JEU' ? '#ff44cc' : theme.neon; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(0, CEIL_Y); ctx.lineTo(canvas.width, CEIL_Y); ctx.moveTo(0, FLOOR_Y); ctx.lineTo(canvas.width, FLOOR_Y); ctx.stroke();
 
-  modePortals.forEach(mp => {
-    ctx.save();
-    ctx.strokeStyle = mp.targetFlying ? '#ff44cc' : '#00f2ff'; ctx.lineWidth = 3.5;
-    ctx.strokeRect(mp.x + 10, CEIL_Y + 6, mp.w - 20, FLOOR_Y - CEIL_Y - 12);
-    ctx.restore();
-  });
-
   if (finishPortal) {
     ctx.save(); ctx.fillStyle = 'rgba(0, 255, 136, 0.55)'; ctx.fillRect(finishPortal.x, CEIL_Y, finishPortal.w, FLOOR_Y - CEIL_Y); ctx.restore();
   }
@@ -1621,7 +1564,6 @@ function draw() {
     } else if (obs.type === 'MINE') {
       ctx.fillStyle = '#ff2666'; ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.42, 0, Math.PI * 2); ctx.fill();
     } else {
-      // Bloc plateforme Geometry Dash
       ctx.fillStyle = '#1b0e36'; ctx.strokeStyle = '#00f2ff'; ctx.lineWidth = 2.5;
       ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
       ctx.strokeStyle = 'rgba(0, 242, 255, 0.35)'; ctx.lineWidth = 1.5;
@@ -1654,12 +1596,12 @@ function draw() {
 
   const pct = getProgressPercent();
   if (state === 'JEU' && pct !== null) {
-    const barX = 380, barY = 27, barW = 90, barH = 12;
+    const barX = 380, barY = 27, barW = 86, barH = 12;
     ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(barX, barY, barW, barH);
     ctx.strokeStyle = stg.color; ctx.lineWidth = 1.5; ctx.strokeRect(barX, barY, barW, barH);
     ctx.fillStyle = stg.color; ctx.fillRect(barX + 2, barY + 2, (barW - 4) * (pct / 100), barH - 4);
     ctx.textAlign = 'left'; ctx.font = 'bold 12.5px Arial'; ctx.fillStyle = '#ffffff';
-    ctx.fillText(`${pct}%`, barX + barW + 12, 37);
+    ctx.fillText(`${pct}%`, barX + barW + 14, 37);
   }
 
   if (state !== 'JEU') {
@@ -1675,21 +1617,21 @@ function draw() {
       ctx.font = 'bold 16px Arial'; ctx.fillStyle = '#ffd900';
       ctx.fillText(`RECORD : ${records[stg.id] || 0}  •  PARTIES : ${totalRunsPlayed}  •  ~${getEstimatedOnlinePlayers()} EN LIGNE (ESTIM.)`, canvas.width / 2, 325);
       ctx.font = 'bold 21px Arial'; ctx.fillStyle = '#00ff88';
-      ctx.fillText('▶ TOUCHE L’ÉCRAN / ESPACE POUR SAUTER', canvas.width / 2, 385);
+      ctx.fillText('▶ CLIQUE OU TOUCHE L’ÉCRAN POUR JOUER', canvas.width / 2, 385);
     } else if (state === 'GAMEOVER') {
       ctx.textAlign = 'center'; ctx.font = 'bold 42px Arial'; ctx.fillStyle = '#ff2666';
       ctx.fillText('CRASH !', canvas.width / 2, 185);
       ctx.font = 'bold 22px Arial'; ctx.fillStyle = '#ffffff';
       ctx.fillText(`Score : ${getCurrentScore()}  •  +${lastEarnedXP} XP`, canvas.width / 2, 240);
       ctx.font = 'bold 20px Arial'; ctx.fillStyle = '#00f2ff';
-      ctx.fillText('↻ TOUCHE / ESPACE POUR REJOUER', canvas.width / 2, 330);
+      ctx.fillText('↻ CLIQUE OU TOUCHE POUR REJOUER', canvas.width / 2, 330);
     } else if (state === 'VICTORY') {
       ctx.textAlign = 'center'; ctx.font = 'bold 42px Arial'; ctx.fillStyle = '#00ff88';
       ctx.fillText('🏆 ÉTAPE TERMINÉE ! 100%', canvas.width / 2, 185);
       ctx.font = 'bold 22px Arial'; ctx.fillStyle = '#ffd900';
       ctx.fillText(`Score : ${getCurrentScore()}  •  +${lastEarnedXP} XP`, canvas.width / 2, 240);
       ctx.font = 'bold 20px Arial'; ctx.fillStyle = '#00f2ff';
-      ctx.fillText('▶ TOUCHE POUR PASSER À LA SUITE', canvas.width / 2, 330);
+      ctx.fillText('▶ CLIQUE OU TOUCHE POUR PASSER À LA SUITE', canvas.width / 2, 330);
     }
   }
   ctx.restore();
