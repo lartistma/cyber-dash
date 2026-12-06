@@ -5,7 +5,7 @@ import streamlit.components.v1 as components
 # 1. CONFIGURATION DE LA PAGE STREAMLIT (PLEIN ÉCRAN MOBILE & PC)
 # ==============================================================================
 st.set_page_config(
-    page_title="Cyber Dash - Compétition, Boutique VIP & Skins",
+    page_title="Cyber Dash - Compétition 1v1, Duo Ami & Boutique VIP",
     page_icon="🏆",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -42,7 +42,7 @@ st.markdown(
 )
 
 # ==============================================================================
-# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — COMPÉTITION + MOBILE & PC)
+# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — INVITATION AMI + 1v1 + BOUTIQUE)
 # ==============================================================================
 GAME_HTML = """
 <!DOCTYPE html>
@@ -137,17 +137,17 @@ GAME_HTML = """
     color: #0d071f;
   }
 
-  /* Fenêtres modales (Boutique & Classement Compétition) */
   .modalOverlay {
     display: none;
     position: absolute;
     inset: 0;
     background: rgba(9, 4, 24, 0.97);
     z-index: 25;
-    padding: 12px 16px;
+    padding: 10px 15px;
     flex-direction: column;
     justify-content: space-between;
     overflow-y: auto;
+    gap: 6px;
   }
   .modalOverlay.open {
     display: flex;
@@ -157,11 +157,11 @@ GAME_HTML = """
     justify-content: space-between;
     align-items: center;
     border-bottom: 1.5px solid rgba(255, 217, 0, 0.35);
-    padding-bottom: 6px;
+    padding-bottom: 5px;
     gap: 8px;
   }
   .modalTitle {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     color: #ffd900;
   }
@@ -170,26 +170,24 @@ GAME_HTML = """
     color: #ffffff;
     border: none;
     border-radius: 7px;
-    padding: 6px 12px;
+    padding: 5px 11px;
     font-weight: bold;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 11.5px;
     flex-shrink: 0;
   }
 
-  /* Boutique */
   .shopGrid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin: 8px 0;
+    gap: 7px;
     flex: 1;
   }
   .shopCard {
     background: rgba(28, 17, 64, 0.95);
     border: 1.5px solid #8c33ff;
     border-radius: 9px;
-    padding: 8px 10px;
+    padding: 7px 9px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -206,27 +204,26 @@ GAME_HTML = """
     border-radius: 5px;
     display: inline-block;
     width: fit-content;
-    margin-bottom: 3px;
-  }
-  .cardTitle {
-    font-size: 13px;
-    font-weight: bold;
-    color: #ffffff;
     margin-bottom: 2px;
   }
+  .cardTitle {
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #ffffff;
+  }
   .cardDesc {
-    font-size: 10.5px;
+    font-size: 10px;
     color: #cfc6f5;
-    line-height: 1.25;
+    line-height: 1.2;
   }
   .buyBtn {
-    margin-top: 6px;
+    margin-top: 5px;
     width: 100%;
-    padding: 6px 0;
-    border-radius: 7px;
+    padding: 5px 0;
+    border-radius: 6px;
     border: none;
     font-weight: 800;
-    font-size: 12px;
+    font-size: 11.5px;
     cursor: pointer;
     background: #00ff88;
     color: #090418;
@@ -259,9 +256,9 @@ GAME_HTML = """
     border-radius: 6px;
     color: #ffffff;
     padding: 5px 8px;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: bold;
-    width: 165px;
+    width: 135px;
     text-transform: uppercase;
     user-select: text;
     -webkit-user-select: text;
@@ -271,29 +268,54 @@ GAME_HTML = """
     color: #090418;
     border: none;
     border-radius: 6px;
-    padding: 6px 10px;
+    padding: 5px 9px;
     font-weight: 800;
-    font-size: 11.5px;
+    font-size: 11px;
     cursor: pointer;
   }
 
-  /* Tableau Classement Compétition */
+  .duoBox {
+    background: linear-gradient(135deg, rgba(16, 42, 56, 0.95), rgba(35, 14, 64, 0.95));
+    border: 1.5px solid #00ff88;
+    border-radius: 9px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .duoRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .duoCodeBadge {
+    background: #0d071f;
+    border: 1.5px dashed #ffd900;
+    color: #ffd900;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+  }
+
   .lbTable {
     width: 100%;
     border-collapse: collapse;
-    margin: 6px 0;
-    font-size: 12.5px;
+    font-size: 11.5px;
   }
   .lbTable th {
     text-align: left;
-    padding: 6px 10px;
+    padding: 4px 8px;
     color: #00f2ff;
     border-bottom: 1.5px solid #8c33ff;
-    font-size: 11.5px;
+    font-size: 10.5px;
   }
   .lbTable td {
-    padding: 5px 10px;
-    border-bottom: 1px solid rgba(140, 51, 255, 0.25);
+    padding: 4px 8px;
+    border-bottom: 1px solid rgba(140, 51, 255, 0.22);
   }
   .lbRowMe {
     background: rgba(0, 255, 136, 0.16);
@@ -305,13 +327,22 @@ GAME_HTML = """
     color: #ffffff;
     border: none;
     border-radius: 7px;
-    padding: 7px 14px;
+    padding: 6px 12px;
     font-weight: 800;
-    font-size: 12.5px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .playDuoBtn {
+    background: linear-gradient(90deg, #00ff88, #00ccff);
+    color: #090418;
+    border: none;
+    border-radius: 7px;
+    padding: 6px 12px;
+    font-weight: 800;
+    font-size: 11.5px;
     cursor: pointer;
   }
 
-  /* ADAPTATION SPÉCIALE TÉLÉPHONE & TABLETTE */
   @media (max-width: 900px) {
     #gameWrapper {
       width: 100vw;
@@ -335,11 +366,7 @@ GAME_HTML = """
     .shopGrid {
       grid-template-columns: repeat(2, 1fr);
     }
-    .modalTitle {
-      font-size: 13px;
-    }
   }
-
   @media (max-width: 520px) {
     .shopGrid {
       grid-template-columns: 1fr;
@@ -351,41 +378,70 @@ GAME_HTML = """
 
 <div id="gameWrapper" tabindex="0">
   <div class="topControls">
-    <button id="compBtn" class="hudBtn compBtnStyle" tabindex="-1">🏆 COMPÉTITION</button>
+    <button id="compBtn" class="hudBtn compBtnStyle" tabindex="-1">🏆 COMPÉTITION & DUO</button>
     <button id="shopBtn" class="hudBtn shopBtnStyle" tabindex="-1">🛒 BOUTIQUE</button>
     <button id="diffBtn" class="hudBtn" tabindex="-1">🟢 ÉTAPE 1</button>
     <button id="skinBtn" class="hudBtn" tabindex="-1">🎨 SKIN 1/16</button>
     <button id="soundBtn" class="hudBtn" tabindex="-1">🔊</button>
   </div>
 
-  <!-- MODALE CLASSEMENT COMPÉTITION -->
+  <!-- MODALE COMPÉTITION 1v1 & INVITATION D'UN AMI EN DUO -->
   <div id="compOverlay" class="modalOverlay">
     <div class="modalHeader">
-      <div class="modalTitle" style="color:#ff44cc;">🏆 ARÈNE COMPÉTITION — TOP 10 MONDIAL (RÈGLES STRICTES)</div>
+      <div class="modalTitle" style="color:#ff44cc;">🏆 ARÈNE COMPÉTITION — INVITER UN AMI EN DUO & DUEL 1v1</div>
       <button id="closeCompBtn" class="closeModalBtn">✕ FERMER</button>
     </div>
 
+    <!-- INVITATION D'UN AMI (WHATSAPP / SMS / LIEN DIRECT) -->
+    <div class="duoBox">
+      <div class="duoRow">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:800; color:#00ff88;">🤝 INVITER UN AMI :</span>
+          <span id="myDuoCodeDisplay" class="duoCodeBadge">DUO-4821</span>
+          <button id="newDuoCodeBtn" class="actionBtn" style="background:#2b224a; color:#ffd900; border:1px solid #ffd900;">↻ NOUVEAU</button>
+          <button id="shareWhatsAppBtn" class="actionBtn" style="background:#25D366; color:#090418;">📲 WHATSAPP / PARTAGER</button>
+          <button id="copyInviteBtn" class="actionBtn" style="background:#00f2ff; color:#090418;">📋 COPIER LIEN</button>
+        </div>
+        <span id="inviteStatusMsg" style="font-size:11px; color:#ffd900; font-weight:bold;">Envoie ce lien à ton ami pour jouer ensemble !</span>
+      </div>
+
+      <div class="duoRow">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="font-size:11.5px; color:#ffffff; font-weight:bold;">👥 Ton Ami :</span>
+          <input id="friendNameInput" class="textInput" style="width:115px;" type="text" maxlength="12" placeholder="PRÉNOM AMI" />
+          <input id="joinCodeInput" class="textInput" style="width:110px;" type="text" maxlength="10" placeholder="CODE REÇU" />
+          <button id="joinDuoBtn" class="actionBtn" style="background:#ffd900; color:#090418;">VALIDER AMI</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="launchDuoLocalBtn" class="playDuoBtn">🎮 LANCER DUO AVEC MON AMI</button>
+          <button id="launchComp1v1Btn" class="playCompBtn">⚔️ DUEL 1v1 COMPÉTITIF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLASSEMENT TOP 10 -->
     <div style="overflow-y:auto; flex:1;">
       <table class="lbTable">
         <thead>
           <tr>
             <th>RANG</th>
-            <th>JOUEUR</th>
-            <th>RANG LIGUE</th>
-            <th>SCORE</th>
+            <th>JOUEUR / ÉQUIPE DUO</th>
+            <th>LIGUE</th>
+            <th>RECORD</th>
           </tr>
         </thead>
         <tbody id="lbBody"></tbody>
       </table>
     </div>
 
+    <!-- PSEUDO JOUEUR -->
     <div class="actionBar" style="border-color:#ff44cc;">
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
         <span style="font-size:11.5px; color:#ff44cc; font-weight:bold;">👤 Ton Pseudo :</span>
         <input id="playerNameInput" class="textInput" type="text" maxlength="14" placeholder="TON PSEUDO" />
         <button id="saveNameBtn" class="actionBtn" style="background:#ff44cc; color:#fff;">ENREGISTRER</button>
       </div>
-      <button id="launchCompBtn" class="playCompBtn">⚔️ LANCER UN MATCH COMPÉTITIF</button>
+      <span style="font-size:11px; color:#cfc6f5;">Duo 2 Joueurs : <strong>Toi = Souris / Tactile</strong> • <strong>Ton Ami = ESPACE</strong></span>
     </div>
   </div>
 
@@ -413,7 +469,7 @@ GAME_HTML = """
 
 <script>
 // =============================================================================
-// A. PARAMÈTRES COMPÉTITION, BOUTIQUE, 10 ÉTAPES & 16 SKINS
+// A. PARAMÈTRES COMPÉTITION 1v1, INVITATION AMI DUO, BOUTIQUE & 16 SKINS
 // =============================================================================
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -425,7 +481,17 @@ const closeCompBtn = document.getElementById('closeCompBtn');
 const lbBody = document.getElementById('lbBody');
 const playerNameInput = document.getElementById('playerNameInput');
 const saveNameBtn = document.getElementById('saveNameBtn');
-const launchCompBtn = document.getElementById('launchCompBtn');
+
+const myDuoCodeDisplay = document.getElementById('myDuoCodeDisplay');
+const newDuoCodeBtn = document.getElementById('newDuoCodeBtn');
+const shareWhatsAppBtn = document.getElementById('shareWhatsAppBtn');
+const copyInviteBtn = document.getElementById('copyInviteBtn');
+const inviteStatusMsg = document.getElementById('inviteStatusMsg');
+const friendNameInput = document.getElementById('friendNameInput');
+const joinCodeInput = document.getElementById('joinCodeInput');
+const joinDuoBtn = document.getElementById('joinDuoBtn');
+const launchDuoLocalBtn = document.getElementById('launchDuoLocalBtn');
+const launchComp1v1Btn = document.getElementById('launchComp1v1Btn');
 
 const shopBtn = document.getElementById('shopBtn');
 const shopOverlay = document.getElementById('shopOverlay');
@@ -452,21 +518,69 @@ function ensureGameFocus() {
 window.addEventListener('load', ensureGameFocus);
 setTimeout(ensureGameFocus, 150);
 
-// Rivaux calibrés pour le Classement Compétition Top 10
+// Générateur déterministe (Seeded RNG) pour parcours synchronisé entre amis en Duo
+let rngSeed = 123456;
+function setSeedFromCode(codeStr) {
+  let h = 2166136261;
+  for (let i = 0; i < codeStr.length; i++) {
+    h ^= codeStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  rngSeed = (h >>> 0) || 987654;
+}
+function nextRand() {
+  rngSeed = (rngSeed * 1664525 + 1013904223) >>> 0;
+  return rngSeed / 4294967296;
+}
+
 const COMP_RIVALS = [
-  { name: 'NEO_ATLAS',    score: 4850, isBot: true },
-  { name: 'SHADOW_RABAT', score: 3920, isBot: true },
-  { name: 'VALKYRIE_X',   score: 3150, isBot: true },
-  { name: 'CYBER_WOLF',   score: 2480, isBot: true },
-  { name: 'NOVA_STRIKE',  score: 1920, isBot: true },
-  { name: 'KIRA_PULSE',   score: 1450, isBot: true },
-  { name: 'ZENITH_PRO',   score: 1050, isBot: true },
-  { name: 'APEX_RUNNER',  score: 720,  isBot: true },
-  { name: 'PIXEL_GHOST',  score: 450,  isBot: true }
+  { name: 'NEO_ATLAS',    score: 4850, skill: 0.96, isBot: true },
+  { name: 'SHADOW_RABAT', score: 3920, skill: 0.92, isBot: true },
+  { name: 'VALKYRIE_X',   score: 3150, skill: 0.88, isBot: true },
+  { name: 'CYBER_WOLF',   score: 2480, skill: 0.84, isBot: true },
+  { name: 'NOVA_STRIKE',  score: 1920, skill: 0.79, isBot: true },
+  { name: 'KIRA_PULSE',   score: 1450, skill: 0.74, isBot: true },
+  { name: 'ZENITH_PRO',   score: 1050, skill: 0.68, isBot: true },
+  { name: 'APEX_RUNNER',  score: 720,  skill: 0.62, isBot: true },
+  { name: 'PIXEL_GHOST',  score: 450,  skill: 0.55, isBot: true }
 ];
 
-let playerPseudo = localStorage.getItem('cyber_dash_pseudo_v1') || 'TOI (JOUEUR)';
+let playerPseudo = localStorage.getItem('cyber_dash_pseudo_v1') || 'YAHYA';
+let friendPseudo = localStorage.getItem('cyber_dash_friend_v1') || 'MON AMI';
 let bestCompScore = parseInt(localStorage.getItem('cyber_dash_comp_best_v1') || '0', 10);
+let bestDuoScore = parseInt(localStorage.getItem('cyber_dash_duo_best_v1') || '0', 10);
+
+function generateDuoCode() {
+  const num = Math.floor(1000 + Math.random() * 9000);
+  return `DUO-${num}`;
+}
+
+let activeDuoCode = localStorage.getItem('cyber_dash_duo_code_v1') || generateDuoCode();
+localStorage.setItem('cyber_dash_duo_code_v1', activeDuoCode);
+
+let receivedInviteHost = '';
+
+// Détection automatique si un ami clique sur le lien d'invitation (?duo=DUO-XXXX&host=PSEUDO)
+try {
+  const urlParams = new URLSearchParams(window.location.search);
+  const invitedCode = urlParams.get('duo');
+  const hostName = urlParams.get('host');
+  if (invitedCode) {
+    activeDuoCode = invitedCode.toUpperCase();
+    localStorage.setItem('cyber_dash_duo_code_v1', activeDuoCode);
+    if (hostName) {
+      receivedInviteHost = hostName.toUpperCase();
+      friendPseudo = receivedInviteHost;
+      localStorage.setItem('cyber_dash_friend_v1', friendPseudo);
+    }
+  }
+} catch (e) {}
+
+function buildInviteShareText() {
+  const publicUrl = 'https://cyber-dash.streamlit.app';
+  const inviteLink = `${publicUrl}/?duo=${encodeURIComponent(activeDuoCode)}&host=${encodeURIComponent(playerPseudo)}`;
+  return `🚀 Salut ! ${playerPseudo} t'invite à jouer en DUO sur CYBER DASH !\n🔑 Code Salon : ${activeDuoCode}\n👉 Clique ici pour rejoindre la partie : ${inviteLink}`;
+}
 
 function getLeagueRank(score) {
   if (score >= 4500) return '👑 GRAND MAÎTRE';
@@ -478,7 +592,10 @@ function getLeagueRank(score) {
 
 function getCompetitionLeaderboard() {
   const list = COMP_RIVALS.map(r => ({ ...r }));
-  list.push({ name: playerPseudo, score: bestCompScore, isBot: false });
+  list.push({ name: `${playerPseudo} (1v1)`, score: bestCompScore, isBot: false });
+  if (bestDuoScore > 0) {
+    list.push({ name: `🤝 ${playerPseudo} & ${friendPseudo}`, score: bestDuoScore, isBot: false });
+  }
   list.sort((a, b) => b.score - a.score);
   return list.slice(0, 10);
 }
@@ -492,6 +609,14 @@ function getPlayerCompPosition(scoreToTest = bestCompScore) {
 
 function renderCompetitionModal() {
   playerNameInput.value = playerPseudo;
+  friendNameInput.value = friendPseudo;
+  myDuoCodeDisplay.textContent = activeDuoCode;
+
+  if (receivedInviteHost) {
+    inviteStatusMsg.style.color = '#00ff88';
+    inviteStatusMsg.textContent = `🎉 Invitation de ${receivedInviteHost} activée (Salon ${activeDuoCode}) !`;
+  }
+
   const board = getCompetitionLeaderboard();
   lbBody.innerHTML = '';
 
@@ -591,21 +716,27 @@ const SHOP_ITEMS = [
 ];
 
 const STAGES = [
-  { id: 'ETAPE_1',     label: 'ÉTAPE 1 : INITIATION',         shortLabel: 'ÉTAPE 1',     icon: '🟢', color: '#00ff88', baseSpeed: 6.8,  accel: 0.0008, spawnGap: 390, maxSpikes: 1, shieldRate: 0.20, turboRate: 0.00, laserRate: 0.00, magnetRate: 0.00, mult: 1.0, goalDist: 350,  flightMode: 'NONE',  isComp: false, desc: 'Pics simples — Touche l’écran ou ESPACE pour inverser la gravité !' },
-  { id: 'ETAPE_2',     label: 'ÉTAPE 2 : DOUBLE PICS',        shortLabel: 'ÉTAPE 2',     icon: '🟡', color: '#ffd900', baseSpeed: 7.4,  accel: 0.0010, spawnGap: 370, maxSpikes: 2, shieldRate: 0.18, turboRate: 0.00, laserRate: 0.00, magnetRate: 0.00, mult: 1.2, goalDist: 500,  flightMode: 'NONE',  isComp: false, desc: 'Paires de pics collés et blocs néon.' },
-  { id: 'ETAPE_3',     label: 'ÉTAPE 3 : TURBO BOOST',        shortLabel: 'ÉTAPE 3',     icon: '🟠', color: '#ff9900', baseSpeed: 7.8,  accel: 0.0011, spawnGap: 355, maxSpikes: 2, shieldRate: 0.16, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.00, mult: 1.5, goalDist: 650,  flightMode: 'NONE',  isComp: false, desc: 'Passe sur les PADS TURBO ⚡ pour accélérer !' },
-  { id: 'ETAPE_4',     label: 'ÉTAPE 4 : TRIPLE PICS',        shortLabel: 'ÉTAPE 4',     icon: '🔴', color: '#ff2666', baseSpeed: 8.3,  accel: 0.0012, spawnGap: 345, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.00, mult: 1.8, goalDist: 800,  flightMode: 'NONE',  isComp: false, desc: 'Séries de 3 pics Geometry Dash — Réflexes requis !' },
-  { id: 'ETAPE_5',     label: 'ÉTAPE 5 : ENVOL LASER 🚀',     shortLabel: 'ÉTAPE 5',     icon: '🟣', color: '#b366ff', baseSpeed: 8.7,  accel: 0.0013, spawnGap: 340, maxSpikes: 2, shieldRate: 0.14, turboRate: 0.22, laserRate: 0.34, magnetRate: 0.00, mult: 2.1, goalDist: 950,  flightMode: 'MIXED', isComp: false, desc: 'Lasers + Portail FLYING 🚀 (Maintiens le doigt / ESPACE pour voler) !' },
-  { id: 'ETAPE_6',     label: 'ÉTAPE 6 : ESCADRILLE 🚀',      shortLabel: 'ÉTAPE 6',     icon: '🔵', color: '#00f2ff', baseSpeed: 9.0,  accel: 0.0014, spawnGap: 335, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.20, laserRate: 0.00, magnetRate: 0.24, mult: 2.5, goalDist: 1150, flightMode: 'FULL',  isComp: false, desc: '100% MODE FLYING 🚀 + AIMANT 🧲 — Slalome entre les piliers !' },
-  { id: 'ETAPE_7',     label: 'ÉTAPE 7 : PLUIE DE PICS 🚀',   shortLabel: 'ÉTAPE 7',     icon: '🌪️', color: '#ff5588', baseSpeed: 9.4,  accel: 0.0015, spawnGap: 325, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.35, laserRate: 0.20, magnetRate: 0.22, mult: 2.9, goalDist: 1350, flightMode: 'MIXED', isComp: false, desc: 'Alternance rapide Gravité & Flying 🚀 avec turbos !' },
-  { id: 'ETAPE_8',     label: 'ÉTAPE 8 : TEMPÊTE VOLANTE 🚀', shortLabel: 'ÉTAPE 8',     icon: '⚡', color: '#ff00ff', baseSpeed: 9.8,  accel: 0.0016, spawnGap: 315, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.30, laserRate: 0.36, magnetRate: 0.24, mult: 3.3, goalDist: 1550, flightMode: 'MIXED', isComp: false, desc: 'Lasers fréquents, triples pics et mines spatiales 🚀 !' },
-  { id: 'ETAPE_9',     label: 'ÉTAPE 9 : CITADELLE CYBER 🚀', shortLabel: 'ÉTAPE 9',     icon: '💎', color: '#00ffcc', baseSpeed: 10.3, accel: 0.0018, spawnGap: 310, maxSpikes: 3, shieldRate: 0.11, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.26, mult: 3.8, goalDist: 1800, flightMode: 'FULL',  isComp: false, desc: '100% FLYING 🚀 (×3.8 pts) — Jackpot XP à l’arrivée !' },
-  { id: 'ETAPE_10',    label: 'ÉTAPE 10 : LÉGENDE OMEGA 🚀',  shortLabel: 'ÉTAPE 10',    icon: '👑', color: '#ffd900', baseSpeed: 10.8, accel: 0.0020, spawnGap: 300, maxSpikes: 3, shieldRate: 0.10, turboRate: 0.40, laserRate: 0.36, magnetRate: 0.28, mult: 4.5, goalDist: 2100, flightMode: 'MIXED', isComp: false, desc: 'L’ÉPREUVE FINALE (×4.5 pts) — Gravité + Envol final 🚀 !' },
-  { id: 'INFINI',      label: 'MODE INFINI 🚀',               shortLabel: 'INFINI',      icon: '♾️', color: '#00ff88', baseSpeed: 8.5,  accel: 0.0015, spawnGap: 325, maxSpikes: 3, shieldRate: 0.13, turboRate: 0.28, laserRate: 0.25, magnetRate: 0.24, mult: 2.0, goalDist: null, flightMode: 'MIXED', isComp: false, desc: 'Survie infinie — Alterne entre Gravité et Flying 🚀 !' },
-  { id: 'COMPETITION', label: 'ARÈNE COMPÉTITION 🏆',         shortLabel: 'COMPÉTITION', icon: '🏆', color: '#ff44cc', baseSpeed: 9.0,  accel: 0.0019, spawnGap: 315, maxSpikes: 3, shieldRate: 0.00, turboRate: 0.25, laserRate: 0.30, magnetRate: 0.00, mult: 3.5, goalDist: null, flightMode: 'MIXED', isComp: true,  desc: 'RÈGLES STRICTES (Sans bouclier ni aimant) — Grimpe dans le Top 10 Mondial !' }
+  { id: 'ETAPE_1',     label: 'ÉTAPE 1 : INITIATION',         shortLabel: 'ÉTAPE 1',     icon: '🟢', color: '#00ff88', baseSpeed: 6.8,  accel: 0.0008, spawnGap: 390, maxSpikes: 1, shieldRate: 0.20, turboRate: 0.00, laserRate: 0.00, magnetRate: 0.00, mult: 1.0, goalDist: 350,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Pics simples — Touche l’écran ou ESPACE pour inverser la gravité !' },
+  { id: 'ETAPE_2',     label: 'ÉTAPE 2 : DOUBLE PICS',        shortLabel: 'ÉTAPE 2',     icon: '🟡', color: '#ffd900', baseSpeed: 7.4,  accel: 0.0010, spawnGap: 370, maxSpikes: 2, shieldRate: 0.18, turboRate: 0.00, laserRate: 0.00, magnetRate: 0.00, mult: 1.2, goalDist: 500,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Paires de pics collés et blocs néon.' },
+  { id: 'ETAPE_3',     label: 'ÉTAPE 3 : TURBO BOOST',        shortLabel: 'ÉTAPE 3',     icon: '🟠', color: '#ff9900', baseSpeed: 7.8,  accel: 0.0011, spawnGap: 355, maxSpikes: 2, shieldRate: 0.16, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.00, mult: 1.5, goalDist: 650,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Passe sur les PADS TURBO ⚡ pour accélérer !' },
+  { id: 'ETAPE_4',     label: 'ÉTAPE 4 : TRIPLE PICS',        shortLabel: 'ÉTAPE 4',     icon: '🔴', color: '#ff2666', baseSpeed: 8.3,  accel: 0.0012, spawnGap: 345, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.25, laserRate: 0.00, magnetRate: 0.00, mult: 1.8, goalDist: 800,  flightMode: 'NONE',  isComp: false, isDuo: false, desc: 'Séries de 3 pics Geometry Dash — Réflexes requis !' },
+  { id: 'ETAPE_5',     label: 'ÉTAPE 5 : ENVOL LASER 🚀',     shortLabel: 'ÉTAPE 5',     icon: '🟣', color: '#b366ff', baseSpeed: 8.7,  accel: 0.0013, spawnGap: 340, maxSpikes: 2, shieldRate: 0.14, turboRate: 0.22, laserRate: 0.34, magnetRate: 0.00, mult: 2.1, goalDist: 950,  flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Lasers + Portail FLYING 🚀 (Maintiens le doigt / ESPACE pour voler) !' },
+  { id: 'ETAPE_6',     label: 'ÉTAPE 6 : ESCADRILLE 🚀',      shortLabel: 'ÉTAPE 6',     icon: '🔵', color: '#00f2ff', baseSpeed: 9.0,  accel: 0.0014, spawnGap: 335, maxSpikes: 3, shieldRate: 0.14, turboRate: 0.20, laserRate: 0.00, magnetRate: 0.24, mult: 2.5, goalDist: 1150, flightMode: 'FULL',  isComp: false, isDuo: false, desc: '100% MODE FLYING 🚀 + AIMANT 🧲 — Slalome entre les piliers !' },
+  { id: 'ETAPE_7',     label: 'ÉTAPE 7 : PLUIE DE PICS 🚀',   shortLabel: 'ÉTAPE 7',     icon: '🌪️', color: '#ff5588', baseSpeed: 9.4,  accel: 0.0015, spawnGap: 325, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.35, laserRate: 0.20, magnetRate: 0.22, mult: 2.9, goalDist: 1350, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Alternance rapide Gravité & Flying 🚀 avec turbos !' },
+  { id: 'ETAPE_8',     label: 'ÉTAPE 8 : TEMPÊTE VOLANTE 🚀', shortLabel: 'ÉTAPE 8',     icon: '⚡', color: '#ff00ff', baseSpeed: 9.8,  accel: 0.0016, spawnGap: 315, maxSpikes: 3, shieldRate: 0.12, turboRate: 0.30, laserRate: 0.36, magnetRate: 0.24, mult: 3.3, goalDist: 1550, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Lasers fréquents, triples pics et mines spatiales 🚀 !' },
+  { id: 'ETAPE_9',     label: 'ÉTAPE 9 : CITADELLE CYBER 🚀', shortLabel: 'ÉTAPE 9',     icon: '💎', color: '#00ffcc', baseSpeed: 10.3, accel: 0.0018, spawnGap: 310, maxSpikes: 3, shieldRate: 0.11, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.26, mult: 3.8, goalDist: 1800, flightMode: 'FULL',  isComp: false, isDuo: false, desc: '100% FLYING 🚀 (×3.8 pts) — Jackpot XP à l’arrivée !' },
+  { id: 'ETAPE_10',    label: 'ÉTAPE 10 : LÉGENDE OMEGA 🚀',  shortLabel: 'ÉTAPE 10',    icon: '👑', color: '#ffd900', baseSpeed: 10.8, accel: 0.0020, spawnGap: 300, maxSpikes: 3, shieldRate: 0.10, turboRate: 0.40, laserRate: 0.36, magnetRate: 0.28, mult: 4.5, goalDist: 2100, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'L’ÉPREUVE FINALE (×4.5 pts) — Gravité + Envol final 🚀 !' },
+  { id: 'INFINI',      label: 'MODE INFINI 🚀',               shortLabel: 'INFINI',      icon: '♾️', color: '#00ff88', baseSpeed: 8.5,  accel: 0.0015, spawnGap: 325, maxSpikes: 3, shieldRate: 0.13, turboRate: 0.28, laserRate: 0.25, magnetRate: 0.24, mult: 2.0, goalDist: null, flightMode: 'MIXED', isComp: false, isDuo: false, desc: 'Survie infinie — Alterne entre Gravité et Flying 🚀 !' },
+  { id: 'COMPETITION', label: 'DUEL 1v1 COMPÉTITION ⚔️',      shortLabel: 'DUEL 1v1',    icon: '⚔️', color: '#ff44cc', baseSpeed: 8.8,  accel: 0.0018, spawnGap: 320, maxSpikes: 3, shieldRate: 0.00, turboRate: 0.25, laserRate: 0.30, magnetRate: 0.00, mult: 3.5, goalDist: null, flightMode: 'MIXED', isComp: true,  isDuo: false, desc: 'Affronte un rival en direct sur l’écran (Sans bouclier ni aimant) !' },
+  { id: 'DUO_AMI',     label: 'DUO COMPÉTITIF AMI 🤝',        shortLabel: 'DUO AMI',     icon: '🤝', color: '#00ff88', baseSpeed: 8.4,  accel: 0.0015, spawnGap: 335, maxSpikes: 2, shieldRate: 0.10, turboRate: 0.25, laserRate: 0.25, magnetRate: 0.00, mult: 3.0, goalDist: null, flightMode: 'MIXED', isComp: true,  isDuo: true,  desc: 'Toi = Clic Souris/Écran • Ton Ami = ESPACE — Survivez ensemble !' }
 ];
 
 const COMP_STAGE_INDEX = STAGES.findIndex(s => s.id === 'COMPETITION');
+const DUO_STAGE_INDEX = STAGES.findIndex(s => s.id === 'DUO_AMI');
+
+if (receivedInviteHost) {
+  stageIndex = DUO_STAGE_INDEX;
+}
 
 const SKINS = [
   { id: 'CARRE_CYBER',   name: 'CARRÉ CYBER',       xpReq: 0,     exclusive: false, color: '#00f2ff', accent: '#ffffff', trail: 'rgba(0, 242, 255, 0.32)' },
@@ -647,7 +778,6 @@ if (skinIndex >= SKINS.length) skinIndex = 0;
 let records = JSON.parse(localStorage.getItem('cyber_dash_10stages_rec') || '{}');
 let completedLevels = JSON.parse(localStorage.getItem('cyber_dash_10stages_win') || '{}');
 
-let stageIndex = 0;
 let soundOn = true;
 let state = 'MENU';
 
@@ -670,7 +800,8 @@ let colorFlashAlpha = 0;
 let secondsToNextColor = 30;
 
 let isFlying = false;
-let isHoldingInput = false;
+let isHoldingMouse = false;
+let isHoldingSpace = false;
 let modeBannerTimer = 0;
 let modeBannerText = '';
 let nextPortalDist = 0;
@@ -685,7 +816,30 @@ const player = {
   inverted: false,
   jumpSpeed: 30,
   hasShield: false,
+  alive: true,
   trail: []
+};
+
+const player2 = {
+  x: 190,
+  y: FLOOR_Y - 38,
+  vy: 0,
+  size: 38,
+  inverted: false,
+  jumpSpeed: 30,
+  alive: true,
+  trail: []
+};
+
+const rival = {
+  active: false,
+  name: 'NEO_ATLAS',
+  x: 165,
+  y: FLOOR_Y - 38,
+  size: 38,
+  score: 0,
+  alive: true,
+  skill: 0.85
 };
 
 let obstacles = [];
@@ -731,7 +885,7 @@ function playUnlockSound() {
 }
 
 // =============================================================================
-// C. ÉVÉNEMENTS COMPÉTITION & BOUTIQUE
+// C. ÉVÉNEMENTS COMPÉTITION, INVITATION AMI & BOUTIQUE
 // =============================================================================
 function isAnyModalOpen() {
   return shopOverlay.classList.contains('open') || compOverlay.classList.contains('open');
@@ -739,7 +893,8 @@ function isAnyModalOpen() {
 
 compBtn.addEventListener('click', (e) => {
   e.stopPropagation();
-  isHoldingInput = false;
+  isHoldingMouse = false;
+  isHoldingSpace = false;
   shopOverlay.classList.remove('open');
   renderCompetitionModal();
   compOverlay.classList.add('open');
@@ -763,7 +918,74 @@ saveNameBtn.addEventListener('click', (e) => {
   }
 });
 
-launchCompBtn.addEventListener('click', (e) => {
+newDuoCodeBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  activeDuoCode = generateDuoCode();
+  localStorage.setItem('cyber_dash_duo_code_v1', activeDuoCode);
+  myDuoCodeDisplay.textContent = activeDuoCode;
+  inviteStatusMsg.style.color = '#ffd900';
+  inviteStatusMsg.textContent = `Nouveau salon créé : ${activeDuoCode} !`;
+  playTone(550, 880, 0.1, 'triangle', 0.12);
+});
+
+shareWhatsAppBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const msgText = buildInviteShareText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msgText).catch(() => {});
+  }
+  const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(msgText)}`;
+  window.open(waUrl, '_blank');
+  inviteStatusMsg.style.color = '#00ff88';
+  inviteStatusMsg.textContent = `📲 WhatsApp ouvert ! Choisis ton ami pour envoyer le lien (${activeDuoCode}).`;
+  playTone(660, 990, 0.14, 'sine', 0.15);
+});
+
+copyInviteBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const msgText = buildInviteShareText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msgText).catch(() => {});
+  }
+  inviteStatusMsg.style.color = '#00ff88';
+  inviteStatusMsg.textContent = `✅ Lien copié (${activeDuoCode}) ! Colle-le à ton ami !`;
+  playTone(660, 990, 0.14, 'sine', 0.15);
+});
+
+joinDuoBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const fName = friendNameInput.value.trim().toUpperCase();
+  const codeIn = joinCodeInput.value.trim().toUpperCase();
+  if (fName.length >= 2) {
+    friendPseudo = fName;
+    localStorage.setItem('cyber_dash_friend_v1', friendPseudo);
+  }
+  if (codeIn.length >= 3) {
+    activeDuoCode = codeIn;
+    localStorage.setItem('cyber_dash_duo_code_v1', activeDuoCode);
+    myDuoCodeDisplay.textContent = activeDuoCode;
+  }
+  inviteStatusMsg.style.color = '#00ff88';
+  inviteStatusMsg.textContent = `✅ Duo configuré avec ${friendPseudo} (Salon ${activeDuoCode}) !`;
+  renderCompetitionModal();
+  playTone(580, 920, 0.12, 'triangle', 0.15);
+});
+
+launchDuoLocalBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const fName = friendNameInput.value.trim().toUpperCase();
+  if (fName.length >= 2) {
+    friendPseudo = fName;
+    localStorage.setItem('cyber_dash_friend_v1', friendPseudo);
+  }
+  compOverlay.classList.remove('open');
+  stageIndex = DUO_STAGE_INDEX;
+  updateDiffButtonUI();
+  startGame();
+  ensureGameFocus();
+});
+
+launchComp1v1Btn.addEventListener('click', (e) => {
   e.stopPropagation();
   compOverlay.classList.remove('open');
   stageIndex = COMP_STAGE_INDEX;
@@ -867,7 +1089,8 @@ redeemBtn.addEventListener('click', (e) => {
 
 shopBtn.addEventListener('click', (e) => {
   e.stopPropagation();
-  isHoldingInput = false;
+  isHoldingMouse = false;
+  isHoldingSpace = false;
   compOverlay.classList.remove('open');
   renderShop();
   shopOverlay.classList.add('open');
@@ -997,10 +1220,12 @@ function getActiveSkin() {
   return SKINS[0];
 }
 
-function pressInput() {
+function handleInputDown(source) {
   if (isAnyModalOpen()) return;
   ensureGameFocus();
-  isHoldingInput = true;
+
+  if (source === 'MOUSE') isHoldingMouse = true;
+  if (source === 'SPACE') isHoldingSpace = true;
 
   if (!isSkinUnlocked(SKINS[skinIndex])) {
     for (let i = SKINS.length - 1; i >= 0; i--) {
@@ -1024,25 +1249,41 @@ function pressInput() {
     startGame();
     return;
   }
+
+  const stg = STAGES[stageIndex];
   if (state === 'JEU' && !isFlying) {
-    const activeSkin = getActiveSkin();
-    player.inverted = !player.inverted;
-    spawnParticles(player.x + player.size / 2, player.y + player.size / 2, activeSkin.color, 10);
-    playTone(player.inverted ? 350 : 600, player.inverted ? 750 : 280, 0.12, 'sine', 0.12);
+    if (stg.isDuo) {
+      if (source === 'MOUSE' && player.alive) {
+        const activeSkin = getActiveSkin();
+        player.inverted = !player.inverted;
+        spawnParticles(player.x + player.size / 2, player.y + player.size / 2, activeSkin.color, 10);
+        playTone(player.inverted ? 350 : 600, player.inverted ? 750 : 280, 0.11, 'sine', 0.11);
+      } else if (source === 'SPACE' && player2.alive) {
+        player2.inverted = !player2.inverted;
+        spawnParticles(player2.x + player2.size / 2, player2.y + player2.size / 2, '#00ff88', 10);
+        playTone(player2.inverted ? 440 : 720, player2.inverted ? 880 : 340, 0.11, 'triangle', 0.11);
+      }
+    } else {
+      const activeSkin = getActiveSkin();
+      player.inverted = !player.inverted;
+      spawnParticles(player.x + player.size / 2, player.y + player.size / 2, activeSkin.color, 10);
+      playTone(player.inverted ? 350 : 600, player.inverted ? 750 : 280, 0.12, 'sine', 0.12);
+    }
   }
 }
 
-function releaseInput() {
-  isHoldingInput = false;
+function handleInputUp(source) {
+  if (source === 'MOUSE') isHoldingMouse = false;
+  if (source === 'SPACE') isHoldingSpace = false;
 }
 
 canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  pressInput();
+  handleInputDown('MOUSE');
 });
 
-window.addEventListener('pointerup', () => releaseInput());
-window.addEventListener('pointercancel', () => releaseInput());
+window.addEventListener('pointerup', () => handleInputUp('MOUSE'));
+window.addEventListener('pointercancel', () => handleInputUp('MOUSE'));
 
 function isActionKey(e) {
   return (
@@ -1062,24 +1303,25 @@ document.addEventListener('keydown', (e) => {
   if (isActionKey(e)) {
     e.preventDefault();
     e.stopPropagation();
-    if (!e.repeat) pressInput();
-    isHoldingInput = true;
+    if (!e.repeat) handleInputDown('SPACE');
+    isHoldingSpace = true;
   }
 }, { capture: true });
 
 document.addEventListener('keyup', (e) => {
   if (isActionKey(e)) {
     e.preventDefault();
-    releaseInput();
+    handleInputUp('SPACE');
   }
 }, { capture: true });
 
 // =============================================================================
-// D. LOGIQUE DE JEU, MODE COMPÉTITION & MODE FLYING
+// D. LOGIQUE DE JEU : DUEL 1v1, DUO AMI & MODE FLYING
 // =============================================================================
 function getCurrentScore() {
   const stg = STAGES[stageIndex];
-  return Math.floor((distance + scoreBonus) * stg.mult);
+  const aliveBonus = (stg.isDuo && player.alive && player2.alive) ? 1.25 : 1.0;
+  return Math.floor((distance + scoreBonus) * stg.mult * aliveBonus);
 }
 
 function getProgressPercent() {
@@ -1113,19 +1355,49 @@ function startGame() {
   lastEarnedXP = 0;
   turboTimer = 0;
   magnetTimer = 0;
-  isHoldingInput = false;
+  isHoldingMouse = false;
+  isHoldingSpace = false;
+
+  if (stg.isDuo) {
+    setSeedFromCode(activeDuoCode);
+  } else {
+    rngSeed = Math.floor(Math.random() * 999999) + 1;
+  }
 
   isFlying = (stg.flightMode === 'FULL');
   player.inverted = false;
   player.vy = 0;
   player.y = isFlying ? (canvas.height / 2 - player.size / 2) : (FLOOR_Y - player.size);
-  // En mode Compétition, règles strictes : aucun bouclier gratuit au départ
   player.hasShield = stg.isComp ? false : isVIP;
+  player.alive = true;
   player.trail = [];
 
-  if (stg.isComp) {
-    modeBannerText = '🏆 MATCH COMPÉTITIF — RÈGLES STRICTES (SANS BOUCLIER) !';
-    modeBannerTimer = 160;
+  player2.inverted = false;
+  player2.vy = 0;
+  player2.y = isFlying ? (canvas.height / 2 - player2.size / 2 + 24) : (FLOOR_Y - player2.size);
+  player2.alive = stg.isDuo;
+  player2.trail = [];
+
+  if (stg.isComp && !stg.isDuo) {
+    const picked = COMP_RIVALS[Math.floor(Math.random() * COMP_RIVALS.length)];
+    rival.active = true;
+    rival.name = picked.name;
+    rival.skill = picked.skill;
+    rival.score = 0;
+    rival.alive = true;
+    rival.y = FLOOR_Y - rival.size;
+  } else {
+    rival.active = false;
+    rival.alive = false;
+  }
+
+  if (stg.isDuo) {
+    modeBannerText = `🤝 DUO (${activeDuoCode}) : ${playerPseudo} [SOURIS] + ${friendPseudo} [ESPACE] !`;
+    modeBannerTimer = 180;
+    nextPortalDist = 290;
+  } else if (stg.isComp) {
+    modeBannerText = `⚔️ DUEL 1v1 EN DIRECT CONTRE ${rival.name} !`;
+    modeBannerTimer = 165;
     nextPortalDist = 290;
   } else if (stg.flightMode === 'FULL') {
     modeBannerText = '🚀 MODE FLYING ACTIVÉ ! MAINTIENS LE DOIGT / ESPACE';
@@ -1160,12 +1432,12 @@ function spawnWave() {
   const startX = canvas.width + 50;
 
   if (isFlying) {
-    const roll = Math.random();
+    const roll = nextRand();
     if (roll < 0.65) {
       const gapH = Math.max(162, 212 - stageIndex * 4);
       const minTopH = 40;
       const maxTopH = (FLOOR_Y - CEIL_Y) - gapH - 40;
-      const topH = Math.floor(Math.random() * (maxTopH - minTopH)) + minTopH;
+      const topH = Math.floor(nextRand() * (maxTopH - minTopH)) + minTopH;
       const botY = CEIL_Y + topH + gapH;
       const botH = FLOOR_Y - botY;
 
@@ -1173,16 +1445,16 @@ function spawnWave() {
       obstacles.push({ type: 'PILLAR', x: startX, y: botY, w: 48, h: botH, onTop: false });
 
       const midY = CEIL_Y + topH + gapH / 2;
-      if (!player.hasShield && Math.random() < stg.shieldRate) {
+      if (!player.hasShield && nextRand() < stg.shieldRate) {
         shields.push({ x: startX + 24, y: midY, r: 15 });
-      } else if (stg.magnetRate > 0 && magnetTimer <= 0 && Math.random() < stg.magnetRate) {
+      } else if (stg.magnetRate > 0 && magnetTimer <= 0 && nextRand() < stg.magnetRate) {
         magnets.push({ x: startX + 24, y: midY, r: 15 });
       } else {
         crystals.push({ x: startX + 24, y: midY, r: 12 });
       }
     } else {
-      const y1 = CEIL_Y + 65 + Math.random() * 90;
-      const y2 = FLOOR_Y - 65 - Math.random() * 90;
+      const y1 = CEIL_Y + 65 + nextRand() * 90;
+      const y2 = FLOOR_Y - 65 - nextRand() * 90;
       obstacles.push({ type: 'MINE', x: startX, y: y1, w: 44, h: 44, onTop: true });
       if (stageIndex >= 5) {
         obstacles.push({ type: 'MINE', x: startX + 130, y: y2, w: 44, h: 44, onTop: false });
@@ -1193,11 +1465,11 @@ function spawnWave() {
     return;
   }
 
-  const onTop = Math.random() < 0.5;
+  const onTop = nextRand() < 0.5;
   const spikeW = 42;
   const spikeH = 48;
 
-  const roll = Math.random();
+  const roll = nextRand();
   let totalWidth = spikeW;
 
   if (stg.laserRate > 0 && roll < stg.laserRate) {
@@ -1206,7 +1478,7 @@ function spawnWave() {
     obstacles.push({ type: 'LASER', x: startX, y: ly, w: 22, h: laserH, onTop });
     totalWidth = 22;
   } else if (roll < 0.68) {
-    const count = Math.floor(Math.random() * stg.maxSpikes) + 1;
+    const count = Math.floor(nextRand() * stg.maxSpikes) + 1;
     for (let i = 0; i < count; i++) {
       const sx = startX + i * spikeW;
       const sy = onTop ? CEIL_Y : (FLOOR_Y - spikeH);
@@ -1228,14 +1500,14 @@ function spawnWave() {
   const itemX = startX + Math.min(totalWidth, 80) / 2;
   const itemY = onTop ? (FLOOR_Y - 44) : (CEIL_Y + 26);
 
-  if (stg.turboRate > 0 && Math.random() < stg.turboRate) {
+  if (stg.turboRate > 0 && nextRand() < stg.turboRate) {
     turboPads.push({ x: startX, y: safePadY, w: 68, h: 14, onTop: !onTop, used: false });
-  } else if (!player.hasShield && Math.random() < stg.shieldRate) {
+  } else if (!player.hasShield && nextRand() < stg.shieldRate) {
     shields.push({ x: itemX, y: itemY, r: 15 });
-  } else if (stg.magnetRate > 0 && magnetTimer <= 0 && Math.random() < stg.magnetRate) {
+  } else if (stg.magnetRate > 0 && magnetTimer <= 0 && nextRand() < stg.magnetRate) {
     magnets.push({ x: itemX, y: itemY, r: 15 });
-  } else if (Math.random() < 0.85) {
-    const crystalCount = (magnetTimer > 0) ? 3 : (Math.random() < 0.45 ? 2 : 1);
+  } else if (nextRand() < 0.85) {
+    const crystalCount = (magnetTimer > 0) ? 3 : (nextRand() < 0.45 ? 2 : 1);
     for (let c = 0; c < crystalCount; c++) {
       crystals.push({ x: itemX + c * 32, y: itemY, r: 12 });
     }
@@ -1254,14 +1526,26 @@ function hitSpike(px, py, pw, ph, obs) {
   return rectsCollide(px + 4, py + 4, pw - 8, ph - 8, hitX, hitY, hitW, hitH);
 }
 
+function checkEntityObstacleHit(ent, obs) {
+  if (obs.type === 'SPIKE') {
+    return hitSpike(ent.x, ent.y, ent.size, ent.size, obs);
+  } else if (obs.type === 'MINE') {
+    return rectsCollide(ent.x + 6, ent.y + 6, ent.size - 12, ent.size - 12, obs.x + 8, obs.y + 8, obs.w - 16, obs.h - 16);
+  }
+  return rectsCollide(ent.x + 4, ent.y + 4, ent.size - 8, ent.size - 8, obs.x + 3, obs.y + 3, obs.w - 6, obs.h - 6);
+}
+
 function saveRecordIfBest(finalScore) {
-  const stgId = STAGES[stageIndex].id;
-  if (finalScore > (records[stgId] || 0)) {
-    records[stgId] = finalScore;
+  const stg = STAGES[stageIndex];
+  if (finalScore > (records[stg.id] || 0)) {
+    records[stg.id] = finalScore;
     localStorage.setItem('cyber_dash_10stages_rec', JSON.stringify(records));
     isNewRecord = true;
   }
-  if (STAGES[stageIndex].isComp && finalScore > bestCompScore) {
+  if (stg.isDuo && finalScore > bestDuoScore) {
+    bestDuoScore = finalScore;
+    localStorage.setItem('cyber_dash_duo_best_v1', bestDuoScore);
+  } else if (stg.isComp && !stg.isDuo && finalScore > bestCompScore) {
     bestCompScore = finalScore;
     localStorage.setItem('cyber_dash_comp_best_v1', bestCompScore);
   }
@@ -1271,13 +1555,13 @@ function triggerGameOver(finalScore) {
   const stg = STAGES[stageIndex];
   state = 'GAMEOVER';
   shakeTime = 16;
-  spawnParticles(player.x + player.size / 2, player.y + player.size / 2, '#ff2666', 45);
   playTone(220, 55, 0.45, 'sawtooth', 0.22);
   saveRecordIfBest(finalScore);
 
   let podiumBonusXP = 0;
   if (stg.isComp) {
-    lastCompRank = getPlayerCompPosition(Math.max(finalScore, bestCompScore));
+    const refBest = stg.isDuo ? Math.max(finalScore, bestDuoScore) : Math.max(finalScore, bestCompScore);
+    lastCompRank = getPlayerCompPosition(refBest);
     if (lastCompRank === 1) podiumBonusXP = 500;
     else if (lastCompRank === 2) podiumBonusXP = 300;
     else if (lastCompRank === 3) podiumBonusXP = 150;
@@ -1360,6 +1644,28 @@ function update() {
   distance += activeSpeed * 0.05;
   const totalScore = getCurrentScore();
 
+  if (rival.active && rival.alive) {
+    rival.score = Math.floor((distance + scoreBonus * 0.85) * stg.mult * (0.92 + rival.skill * 0.15));
+    const aheadObs = obstacles.find(o => o.x > rival.x - 10 && o.x < rival.x + 170);
+    if (isFlying) {
+      const targetRivalY = aheadObs
+        ? (aheadObs.onTop ? FLOOR_Y - 75 : CEIL_Y + 35)
+        : (canvas.height / 2 + Math.sin(globalAngle * 1.3) * 75);
+      rival.y += (targetRivalY - rival.y) * 0.14;
+    } else {
+      if (aheadObs) {
+        const targetRivalY = aheadObs.onTop ? (FLOOR_Y - rival.size) : CEIL_Y;
+        rival.y += (targetRivalY - rival.y) * 0.35;
+      }
+    }
+    if (rival.score > rival.skill * 4600 && Math.random() < 0.015) {
+      rival.alive = false;
+      spawnParticles(rival.x + 19, rival.y + 19, '#ff44cc', 30);
+      modeBannerText = `💥 ${rival.name} A CRASHÉ ! CONTINUE POUR L’ÉCRASER !`;
+      modeBannerTimer = 140;
+    }
+  }
+
   if (stg.flightMode === 'MIXED' && distance >= nextPortalDist) {
     if (!stg.goalDist || distance < stg.goalDist - 95) {
       const targetFly = !isFlying;
@@ -1376,12 +1682,14 @@ function update() {
       isFlying = mp.targetFlying;
       player.vy = 0;
       player.inverted = false;
+      player2.vy = 0;
+      player2.inverted = false;
       obstacles = [];
       spawnParticles(player.x + player.size / 2, player.y + player.size / 2, isFlying ? '#ff44cc' : '#00f2ff', 30);
       playTone(isFlying ? 320 : 680, isFlying ? 880 : 340, 0.25, 'triangle', 0.2);
 
       modeBannerText = isFlying
-        ? '🚀 MODE FLYING ! MAINTIENS L’ÉCRAN / ESPACE POUR VOLER'
+        ? '🚀 MODE FLYING ! MAINTIENS LE DOIGT / ESPACE POUR VOLER'
         : '⚡ MODE GRAVITÉ ! TOUCHE POUR INVERSER LE SOL/PLAFOND';
       modeBannerTimer = 150;
     }
@@ -1400,42 +1708,61 @@ function update() {
     }
   }
 
-  if (isFlying) {
-    if (isHoldingInput) {
-      player.vy -= 0.66;
-      if (Math.random() < 0.65) {
-        particles.push({
-          x: player.x - 4,
-          y: player.y + player.size / 2 + (Math.random() - 0.5) * 10,
-          vx: -4 - Math.random() * 3,
-          vy: (Math.random() - 0.5) * 2.5,
-          life: 0.75,
-          color: '#ff9900',
-          size: 5
-        });
+  if (player.alive) {
+    const p1Hold = stg.isDuo ? isHoldingMouse : (isHoldingMouse || isHoldingSpace);
+    if (isFlying) {
+      if (p1Hold) {
+        player.vy -= 0.66;
+        if (Math.random() < 0.65) {
+          particles.push({
+            x: player.x - 4,
+            y: player.y + player.size / 2 + (Math.random() - 0.5) * 10,
+            vx: -4 - Math.random() * 3,
+            vy: (Math.random() - 0.5) * 2.5,
+            life: 0.75,
+            color: '#ff9900',
+            size: 5
+          });
+        }
+      } else {
+        player.vy += 0.56;
       }
+      player.vy = Math.max(-7.8, Math.min(7.8, player.vy));
+      player.y += player.vy;
+      if (player.y < CEIL_Y) { player.y = CEIL_Y; player.vy = 0; }
+      else if (player.y > FLOOR_Y - player.size) { player.y = FLOOR_Y - player.size; player.vy = 0; }
     } else {
-      player.vy += 0.56;
+      const targetY = player.inverted ? CEIL_Y : (FLOOR_Y - player.size);
+      if (player.y < targetY) player.y = Math.min(targetY, player.y + player.jumpSpeed);
+      else if (player.y > targetY) player.y = Math.max(targetY, player.y - player.jumpSpeed);
     }
-    player.vy = Math.max(-7.8, Math.min(7.8, player.vy));
-    player.y += player.vy;
 
-    if (player.y < CEIL_Y) {
-      player.y = CEIL_Y;
-      player.vy = 0;
-    } else if (player.y > FLOOR_Y - player.size) {
-      player.y = FLOOR_Y - player.size;
-      player.vy = 0;
-    }
-  } else {
-    const targetY = player.inverted ? CEIL_Y : (FLOOR_Y - player.size);
-    if (player.y < targetY) player.y = Math.min(targetY, player.y + player.jumpSpeed);
-    else if (player.y > targetY) player.y = Math.max(targetY, player.y - player.jumpSpeed);
+    player.trail.push({ x: player.x, y: player.y });
+    if (player.trail.length > (turboTimer > 0 || isFlying ? 15 : 10)) player.trail.shift();
+    player.trail.forEach(t => t.x -= activeSpeed * 0.8);
   }
 
-  player.trail.push({ x: player.x, y: player.y });
-  if (player.trail.length > (turboTimer > 0 || isFlying ? 15 : 10)) player.trail.shift();
-  player.trail.forEach(t => t.x -= activeSpeed * 0.8);
+  if (stg.isDuo && player2.alive) {
+    if (isFlying) {
+      if (isHoldingSpace) {
+        player2.vy -= 0.66;
+      } else {
+        player2.vy += 0.56;
+      }
+      player2.vy = Math.max(-7.8, Math.min(7.8, player2.vy));
+      player2.y += player2.vy;
+      if (player2.y < CEIL_Y) { player2.y = CEIL_Y; player2.vy = 0; }
+      else if (player2.y > FLOOR_Y - player2.size) { player2.y = FLOOR_Y - player2.size; player2.vy = 0; }
+    } else {
+      const targetY2 = player2.inverted ? CEIL_Y : (FLOOR_Y - player2.size);
+      if (player2.y < targetY2) player2.y = Math.min(targetY2, player2.y + player2.jumpSpeed);
+      else if (player2.y > targetY2) player2.y = Math.max(targetY2, player2.y - player2.jumpSpeed);
+    }
+
+    player2.trail.push({ x: player2.x, y: player2.y });
+    if (player2.trail.length > 10) player2.trail.shift();
+    player2.trail.forEach(t => t.x -= activeSpeed * 0.8);
+  }
 
   spawnTimer += activeSpeed;
   if (spawnTimer > stg.spawnGap) {
@@ -1446,11 +1773,13 @@ function update() {
   for (let i = turboPads.length - 1; i >= 0; i--) {
     const pad = turboPads[i];
     pad.x -= activeSpeed;
-    if (!pad.used && rectsCollide(player.x, player.y, player.size, player.size, pad.x, pad.y - 6, pad.w, pad.h + 12)) {
+    const hitP1 = player.alive && rectsCollide(player.x, player.y, player.size, player.size, pad.x, pad.y - 6, pad.w, pad.h + 12);
+    const hitP2 = stg.isDuo && player2.alive && rectsCollide(player2.x, player2.y, player2.size, player2.size, pad.x, pad.y - 6, pad.w, pad.h + 12);
+    if (!pad.used && (hitP1 || hitP2)) {
       pad.used = true;
       turboTimer = 95;
       scoreBonus += 50;
-      spawnParticles(player.x + player.size / 2, player.y + player.size / 2, '#ff9900', 22);
+      spawnParticles(pad.x + 30, pad.y, '#ff9900', 22);
       playTone(420, 1150, 0.25, 'sawtooth', 0.16);
     }
     if (pad.x + pad.w < 0) turboPads.splice(i, 1);
@@ -1460,16 +1789,7 @@ function update() {
     const obs = obstacles[i];
     obs.x -= activeSpeed;
 
-    let collided = false;
-    if (obs.type === 'SPIKE') {
-      collided = hitSpike(player.x, player.y, player.size, player.size, obs);
-    } else if (obs.type === 'MINE') {
-      collided = rectsCollide(player.x + 6, player.y + 6, player.size - 12, player.size - 12, obs.x + 8, obs.y + 8, obs.w - 16, obs.h - 16);
-    } else {
-      collided = rectsCollide(player.x + 4, player.y + 4, player.size - 8, player.size - 8, obs.x + 3, obs.y + 3, obs.w - 6, obs.h - 6);
-    }
-
-    if (collided) {
+    if (player.alive && checkEntityObstacleHit(player, obs)) {
       if (player.hasShield || turboTimer > 0) {
         if (turboTimer <= 0) player.hasShield = false;
         shakeTime = 8;
@@ -1478,10 +1798,39 @@ function update() {
         obstacles.splice(i, 1);
         continue;
       } else {
-        triggerGameOver(totalScore);
-        break;
+        player.alive = false;
+        spawnParticles(player.x + player.size / 2, player.y + player.size / 2, '#ff2666', 35);
+        if (!stg.isDuo || !player2.alive) {
+          triggerGameOver(totalScore);
+          break;
+        } else {
+          shakeTime = 10;
+          playTone(250, 90, 0.25, 'sawtooth', 0.16);
+          modeBannerText = `💥 ${playerPseudo} ÉLIMINÉ ! ${friendPseudo} CONTINUE POUR LE DUO !`;
+          modeBannerTimer = 140;
+        }
       }
     }
+
+    if (stg.isDuo && player2.alive && checkEntityObstacleHit(player2, obs)) {
+      if (turboTimer > 0) {
+        obstacles.splice(i, 1);
+        continue;
+      } else {
+        player2.alive = false;
+        spawnParticles(player2.x + player2.size / 2, player2.y + player2.size / 2, '#00ff88', 35);
+        if (!player.alive) {
+          triggerGameOver(totalScore);
+          break;
+        } else {
+          shakeTime = 10;
+          playTone(250, 90, 0.25, 'sawtooth', 0.16);
+          modeBannerText = `💥 ${friendPseudo} ÉLIMINÉ ! ${playerPseudo} CONTINUE POUR LE DUO !`;
+          modeBannerTimer = 140;
+        }
+      }
+    }
+
     if (obs.x + obs.w < 0) obstacles.splice(i, 1);
   }
 
@@ -1489,14 +1838,16 @@ function update() {
     const c = crystals[i];
     c.x -= activeSpeed;
 
-    if (magnetTimer > 0 && c.x < player.x + 340) {
+    if (magnetTimer > 0 && player.alive && c.x < player.x + 340) {
       const dx = (player.x + player.size / 2) - c.x;
       const dy = (player.y + player.size / 2) - c.y;
       c.x += dx * 0.16;
       c.y += dy * 0.16;
     }
 
-    if (rectsCollide(player.x, player.y, player.size, player.size, c.x - c.r, c.y - c.r, c.r * 2, c.r * 2)) {
+    const grabP1 = player.alive && rectsCollide(player.x, player.y, player.size, player.size, c.x - c.r, c.y - c.r, c.r * 2, c.r * 2);
+    const grabP2 = stg.isDuo && player2.alive && rectsCollide(player2.x, player2.y, player2.size, player2.size, c.x - c.r, c.y - c.r, c.r * 2, c.r * 2);
+    if (grabP1 || grabP2) {
       scoreBonus += 25;
       spawnParticles(c.x, c.y, '#ffd900', 16);
       playTone(650, 1200, 0.12, 'sine', 0.14);
@@ -1509,7 +1860,9 @@ function update() {
   for (let i = shields.length - 1; i >= 0; i--) {
     const s = shields[i];
     s.x -= activeSpeed;
-    if (rectsCollide(player.x, player.y, player.size, player.size, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2)) {
+    const grabP1 = player.alive && rectsCollide(player.x, player.y, player.size, player.size, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2);
+    const grabP2 = stg.isDuo && player2.alive && rectsCollide(player2.x, player2.y, player2.size, player2.size, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2);
+    if (grabP1 || grabP2) {
       player.hasShield = true;
       spawnParticles(s.x, s.y, '#00f2ff', 20);
       playTone(400, 950, 0.22, 'triangle', 0.16);
@@ -1522,7 +1875,7 @@ function update() {
   for (let i = magnets.length - 1; i >= 0; i--) {
     const m = magnets[i];
     m.x -= activeSpeed;
-    if (rectsCollide(player.x, player.y, player.size, player.size, m.x - m.r, m.y - m.r, m.r * 2, m.r * 2)) {
+    if (player.alive && rectsCollide(player.x, player.y, player.size, player.size, m.x - m.r, m.y - m.r, m.r * 2, m.r * 2)) {
       magnetTimer = 360;
       spawnParticles(m.x, m.y, '#b366ff', 22);
       playTone(500, 1100, 0.22, 'sine', 0.16);
@@ -1534,7 +1887,7 @@ function update() {
 }
 
 // =============================================================================
-// E. RENDU GRAPHIQUE DES 16 SKINS & DU DÉCOR
+// E. RENDU GRAPHIQUE DES SKINS, RIVAL 1v1 & DUO AMI
 // =============================================================================
 function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = false) {
   const cx = x + size / 2;
@@ -1576,156 +1929,644 @@ function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = fa
     ctx.lineWidth = 2.2;
     ctx.fillRect(-dr, -dr, drawSize, drawSize);
     ctx.strokeRect(-dr, -dr, drawSize, drawSize);
-
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#0d071f';
     ctx.fillRect(-dr * 0.55, -dr * 0.45, dr * 0.35, dr * 0.35);
     ctx.fillRect(dr * 0.2, -dr * 0.45, dr * 0.35, dr * 0.35);
     ctx.fillRect(-dr * 0.55, dr * 0.2, dr * 1.1, dr * 0.28);
-
   } else if (skin.id === 'ORBE_PLASMA') {
     ctx.fillStyle = skin.color;
-    ctx.beginPath();
-    ctx.arc(0, 0, dr * 0.72, 0, Math.PI * 2);
-    ctx.fill();
-
+    ctx.beginPath(); ctx.arc(0, 0, dr * 0.72, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(0, 0, dr * 0.32, 0, Math.PI * 2);
-    ctx.fill();
-
+    ctx.beginPath(); ctx.arc(0, 0, dr * 0.32, 0, Math.PI * 2); ctx.fill();
     ctx.rotate(globalAngle * 1.4);
-    ctx.strokeStyle = skin.accent;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, dr * 1.05, dr * 0.42, 0, 0, Math.PI * 2);
-    ctx.stroke();
-
+    ctx.strokeStyle = skin.accent; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, dr * 1.05, dr * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
   } else if (skin.id === 'FLECHE_SUP') {
-    ctx.fillStyle = skin.color;
-    ctx.strokeStyle = skin.accent;
-    ctx.lineWidth = 2.2;
+    ctx.fillStyle = skin.color; ctx.strokeStyle = skin.accent; ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(dr * 1.05, 0);
-    ctx.lineTo(-dr * 0.9, -dr * 0.85);
-    ctx.lineTo(-dr * 0.45, 0);
-    ctx.lineTo(-dr * 0.9, dr * 0.85);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#00f2ff';
-    ctx.beginPath();
-    ctx.moveTo(dr * 0.35, 0);
-    ctx.lineTo(-dr * 0.25, -dr * 0.3);
-    ctx.lineTo(-dr * 0.25, dr * 0.3);
-    ctx.closePath();
-    ctx.fill();
-
+    ctx.moveTo(dr * 1.05, 0); ctx.lineTo(-dr * 0.9, -dr * 0.85);
+    ctx.lineTo(-dr * 0.45, 0); ctx.lineTo(-dr * 0.9, dr * 0.85);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (skin.id === 'CRISTAL_PRISM') {
     ctx.rotate(globalAngle * 0.9);
-    ctx.fillStyle = skin.color;
-    ctx.strokeStyle = skin.accent;
-    ctx.lineWidth = 2.2;
+    ctx.fillStyle = skin.color; ctx.strokeStyle = skin.accent; ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(0, -dr * 1.05);
-    ctx.lineTo(dr * 0.85, 0);
-    ctx.lineTo(0, dr * 1.05);
-    ctx.lineTo(-dr * 0.85, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.rotate(-globalAngle * 1.8);
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(0, -dr * 0.5);
-    ctx.lineTo(dr * 0.5, 0);
-    ctx.lineTo(0, dr * 0.5);
-    ctx.lineTo(-dr * 0.5, 0);
-    ctx.closePath();
-    ctx.fill();
-
+    ctx.moveTo(0, -dr * 1.05); ctx.lineTo(dr * 0.85, 0);
+    ctx.lineTo(0, dr * 1.05); ctx.lineTo(-dr * 0.85, 0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (skin.id === 'SHURIKEN') {
     ctx.rotate(globalAngle * (inverted && !isFlying ? -1.8 : 1.8));
-    ctx.fillStyle = skin.color;
-    ctx.strokeStyle = skin.accent;
-    ctx.lineWidth = 2;
+    ctx.fillStyle = skin.color; ctx.strokeStyle = skin.accent; ctx.lineWidth = 2;
     ctx.beginPath();
-    const spikes = 8;
-    for (let i = 0; i < spikes * 2; i++) {
+    for (let i = 0; i < 16; i++) {
       const rad = (i % 2 === 0) ? dr * 1.05 : dr * 0.45;
-      const a = (i * Math.PI) / spikes;
-      const px = Math.cos(a) * rad;
-      const py = Math.sin(a) * rad;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
+      const a = (i * Math.PI) / 8;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
     }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#0d071f';
-    ctx.beginPath();
-    ctx.arc(0, 0, dr * 0.24, 0, Math.PI * 2);
-    ctx.fill();
-
+    ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (skin.id === 'TRIDENT') {
-    ctx.fillStyle = skin.color;
-    ctx.strokeStyle = skin.accent;
-    ctx.lineWidth = 2;
+    ctx.fillStyle = skin.color; ctx.strokeStyle = skin.accent; ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(-dr * 0.85, -dr * 0.75);
-    ctx.lineTo(dr * 0.75, -dr * 0.75);
-    ctx.lineTo(dr * 0.25, -dr * 0.35);
-    ctx.lineTo(dr * 1.1, 0);
-    ctx.lineTo(dr * 0.25, dr * 0.35);
-    ctx.lineTo(dr * 0.75, dr * 0.75);
-    ctx.lineTo(-dr * 0.85, dr * 0.75);
-    ctx.lineTo(-dr * 0.45, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
+    ctx.moveTo(-dr * 0.85, -dr * 0.75); ctx.lineTo(dr * 0.75, -dr * 0.75);
+    ctx.lineTo(dr * 0.25, -dr * 0.35); ctx.lineTo(dr * 1.1, 0);
+    ctx.lineTo(dr * 0.25, dr * 0.35); ctx.lineTo(dr * 0.75, dr * 0.75);
+    ctx.lineTo(-dr * 0.85, dr * 0.75); ctx.lineTo(-dr * 0.45, 0);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (skin.id === 'TITAN_HEX') {
-    ctx.fillStyle = '#1f1404';
-    ctx.strokeStyle = skin.color;
-    ctx.lineWidth = 3.5;
+    ctx.fillStyle = '#1f1404'; ctx.strokeStyle = skin.color; ctx.lineWidth = 3.5;
     ctx.beginPath();
     for (let i = 0; i < 6; i++) {
       const a = (i * Math.PI) / 3;
-      const px = Math.cos(a) * dr * 0.98;
-      const py = Math.sin(a) * dr * 0.98;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
+      if (i === 0) ctx.moveTo(Math.cos(a) * dr * 0.98, Math.sin(a) * dr * 0.98);
+      else ctx.lineTo(Math.cos(a) * dr * 0.98, Math.sin(a) * dr * 0.98);
     }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = skin.color;
-    ctx.beginPath();
-    ctx.arc(0, 0, dr * 0.42, 0, Math.PI * 2);
-    ctx.fill();
-
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = skin.color; ctx.beginPath(); ctx.arc(0, 0, dr * 0.42, 0, Math.PI * 2); ctx.fill();
   } else if (skin.id === 'COURONNE') {
     if (inverted && !isFlying) ctx.scale(1, -1);
-    ctx.fillStyle = skin.color;
-    ctx.strokeStyle = skin.accent;
-    ctx.lineWidth = 2.2;
+    ctx.fillStyle = skin.color; ctx.strokeStyle = skin.accent; ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.moveTo(-dr * 0.95, dr * 0.75);
-    ctx.lineTo(-dr * 0.95, -dr * 0.55);
-    ctx.lineTo(-dr * 0.45, dr * 0.05);
-    ctx.lineTo(0, -dr * 0.85);
-    ctx.lineTo(dr * 0.45, dr * 0.05);
-    ctx.lineTo(dr * 0.95, -dr * 0.55);
-    ctx.lineTo(dr * 0.95, dr * 0.75);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    ctx.moveTo(-dr * 0.95, dr * 0.75); ctx.lineTo(-dr * 0.95, -dr * 0.55);
+    ctx.lineTo(-dr * 0.45, dr * 0.05); ctx.lineTo(0, -dr * 0.85);
+    ctx.lineTo(dr * 0.45, dr * 0.05); ctx.lineTo(dr * 0.95, -dr * 0.55);
+    ctx.lineTo(dr * 0.95, dr * 0.75); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (skin.id === 'ECLIPSE') {
+    ctx.rotate(globalAngle * 1.2);
+    ctx.fillStyle = '#ff5500';
+    ctx.beginPath();
+    for (let i = 0; i < 24; i++) {
+      const rad = (i % 2 === 0) ? dr * 1.08 : dr * 0.72;
+      const a = (i * Math.PI) / 12;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#0d071f'; ctx.strokeStyle = '#ffd900'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, 0, dr * 0.58, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (skin.id === 'DRAGON_CYBER' || skin.id === 'LEVIATHAN_OR') {
+    if (inverted && !isFlying) ctx.scale(1, -1);
+    ctx.fillStyle = skin.id === 'LEVIATHAN_OR' ? '#ffd900' : '#00cc52';
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(dr * 1.1, 0.1 * dr); ctx.lineTo(dr * 0.2, -dr * 0.5);
+    ctx.lineTo(-dr * 0.9, -dr * 1.0); ctx.lineTo(-dr * 0.55, -dr * 0.25);
+    ctx.lineTo(-dr * 1.0, dr * 0.2); ctx.lineTo(-dr * 0.45, dr * 0.8);
+    ctx.lineTo(dr * 0.65, dr * 0.65); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (skin.id === 'PHENIX') {
+    const flap = Math.sin(globalAngle * 2.2) * 0.18;
+    ctx.fillStyle = '#ff2666'; ctx.strokeStyle = '#ffd900'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -dr * 0.2); ctx.lineTo(-dr * 1.15, -dr * (0.95 + flap));
+    ctx.lineTo(-dr * 0.65, dr * 0.25); ctx.lineTo(-dr * 1.0, dr * 0.85);
+    ctx.lineTo(0, dr * 0.45); ctx.lineTo(dr * 1.0, dr * 0.85);
+    ctx.lineTo(dr * 0.65, dr * 0.25); ctx.lineTo(dr * 1.15, -dr * (0.95 + flap));
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (skin.id === 'DIEU_COSMIQUE') {
+    const hue = (globalAngle * 45) % 360;
+    ctx.strokeStyle = `hsl(${hue}, 100%, 65%)`; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, dr * 1.12, dr * 0.45, globalAngle, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(0, 0, dr * 0.55, 0, Math.PI * 2); ctx.fill();
+  } else if (skin.id === 'EMPEREUR_VIP') {
+    ctx.rotate(globalAngle * 0.6);
+    ctx.strokeStyle = '#ffd900'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(-dr * 0.88, -dr * 0.88, drawSize * 0.88, drawSize * 0.88);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#ffd900';
+    ctx.fillRect(-dr * 0.68, -dr * 0.68, drawSize * 0.68, drawSize * 0.68);
+  } else if (skin.id === 'TROU_NOIR') {
+    ctx.rotate(-globalAngle * 2.2);
+    ctx.fillStyle = '#6a00ff'; ctx.beginPath(); ctx.arc(0, 0, dr * 0.95, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#00f2ff'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, dr * 1.15, dr * 0.35, 0.3, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#05010d'; ctx.beginPath(); ctx.arc(0, 0, dr * 0.52, 0, Math.PI * 2); ctx.fill();
+  } else if (skin.id === 'ZEUS_FOUDRE') {
+    ctx.fillStyle = '#00f2ff'; ctx.strokeStyle = '#ffd900'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(dr * 0.25, -dr * 1.05); ctx.lineTo(-dr * 0.65, dr * 0.1);
+    ctx.lineTo(-dr * 0.05, dr * 0.1); ctx.lineTo(-dr * 0.25, dr * 1.05);
+    ctx.lineTo(dr * 0.65, -dr * 0.1); ctx.lineTo(dr * 0.05, -dr * 0.1);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
 
-    ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+function drawFriendPlayer2() {
+  const cx = player2.x + player2.size / 2;
+  const cy = player2.y + player2.size / 2;
+  const dr = player2.size / 2;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.shadowBlur = 14;
+  ctx.shadowColor = '#00ff88';
+  ctx.fillStyle = '#00ff88';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(dr * 1.05, 0);
+  ctx.lineTo(-dr * 0.85, -dr * 0.85);
+  ctx.lineTo(-dr * 0.45, 0);
+  ctx.lineTo(-dr * 0.85, dr * 0.85);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.shadowBlur = 0;
+  ctx.font = 'bold 11px Segoe UI, sans-serif';
+  ctx.fillStyle = '#00ff88';
+  ctx.textAlign = 'center';
+  ctx.fillText(friendPseudo, 0, -dr - 6);
+  ctx.restore();
+}
+
+function drawLiveRival() {
+  if (!rival.active || !rival.alive) return;
+  const cx = rival.x + rival.size / 2;
+  const cy = rival.y + rival.size / 2;
+  const dr = rival.size / 2;
+
+  ctx.save();
+  ctx.globalAlpha = 0.65;
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = '#ff44cc';
+  ctx.fillStyle = 'rgba(255, 68, 204, 0.28)';
+  ctx.lineWidth = 2.2;
+  ctx.fillRect(-dr, -dr, rival.size, rival.size);
+  ctx.strokeRect(-dr, -dr, rival.size, rival.size);
+
+  ctx.globalAlpha = 0.95;
+  ctx.font = 'bold 11px Segoe UI, sans-serif';
+  ctx.fillStyle = '#ff44cc';
+  ctx.textAlign = 'center';
+  ctx.fillText(`⚔️ ${rival.name}`, 0, -dr - 6);
+  ctx.restore();
+}
+
+function drawModePortal(mp) {
+  const x = mp.x;
+  const w = mp.w;
+  const h = FLOOR_Y - CEIL_Y;
+  const mainColor = mp.targetFlying ? '#ff44cc' : '#00f2ff';
+  const label = mp.targetFlying ? 'FLYING 🚀' : 'GRAVITY ⚡';
+
+  ctx.save();
+  const grad = ctx.createLinearGradient(x, CEIL_Y, x + w, CEIL_Y);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(0.5, mp.targetFlying ? 'rgba(255, 68, 204, 0.55)' : 'rgba(0, 242, 255, 0.55)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, CEIL_Y, w, h);
+
+  ctx.strokeStyle = mainColor;
+  ctx.lineWidth = 3.5;
+  ctx.strokeRect(x + 10, CEIL_Y + 6, w - 20, h - 12);
+
+  ctx.translate(x - 10, CEIL_Y + h / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = 'bold 17px Segoe UI, sans-serif';
+  ctx.fillStyle = mainColor;
+  ctx.textAlign = 'center';
+  ctx.fillText(label, 0, 0);
+  ctx.restore();
+}
+
+function drawFinishPortal(portal) {
+  const x = portal.x;
+  const w = portal.w;
+  const h = FLOOR_Y - CEIL_Y;
+
+  ctx.save();
+  const grad = ctx.createLinearGradient(x, CEIL_Y, x + w, CEIL_Y);
+  grad.addColorStop(0, 'rgba(0, 255, 136, 0.15)');
+  grad.addColorStop(0.5, 'rgba(0, 255, 136, 0.75)');
+  grad.addColorStop(1, 'rgba(0, 242, 255, 0.2)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, CEIL_Y, w, h);
+
+  ctx.strokeStyle = '#00ff88';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(x + 8, CEIL_Y + 4, w - 16, h - 8);
+
+  ctx.translate(x - 14, CEIL_Y + h / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = 'bold 18px Segoe UI, sans-serif';
+  ctx.fillStyle = '#00ff88';
+  ctx.textAlign = 'center';
+  ctx.fillText('ARRIVÉE 100%', 0, 0);
+  ctx.restore();
+}
+
+function drawGeometrySpike(obs) {
+  const cx = obs.x + obs.w / 2;
+  const topY = obs.onTop ? (obs.y + obs.h) : obs.y;
+  const baseY = obs.onTop ? obs.y : (obs.y + obs.h);
+
+  ctx.save();
+  const grad = ctx.createLinearGradient(obs.x, baseY, obs.x, topY);
+  grad.addColorStop(0, '#14051a');
+  grad.addColorStop(0.65, '#8a0e37');
+  grad.addColorStop(1, '#ff2666');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(cx, topY); ctx.lineTo(obs.x + obs.w, baseY); ctx.lineTo(obs.x, baseY);
+  ctx.closePath(); ctx.fill();
+
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, topY); ctx.lineTo(obs.x + obs.w, baseY); ctx.lineTo(obs.x, baseY);
+  ctx.closePath(); ctx.stroke();
+  ctx.restore();
+}
+
+function drawGeometryBlock(obs) {
+  ctx.save();
+  ctx.fillStyle = '#140826';
+  ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+  ctx.strokeStyle = '#ff2666'; ctx.lineWidth = 2.5;
+  ctx.strokeRect(obs.x + 1, obs.y + 1, obs.w - 2, obs.h - 2);
+  ctx.restore();
+}
+
+function drawLaserBarrier(obs) {
+  ctx.save();
+  ctx.fillStyle = '#2d1b4e'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+  const capH = 16;
+  const capY = obs.onTop ? obs.y : (obs.y + obs.h - capH);
+  ctx.fillRect(obs.x - 4, capY, obs.w + 8, capH);
+  ctx.strokeRect(obs.x - 4, capY, obs.w + 8, capH);
+
+  const pulse = 0.75 + Math.sin(globalAngle * 3) * 0.25;
+  ctx.fillStyle = `rgba(255, 0, 85, ${pulse})`;
+  ctx.fillRect(obs.x + 4, obs.y, obs.w - 8, obs.h);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(obs.x + 9, obs.y, obs.w - 18, obs.h);
+  ctx.restore();
+}
+
+function drawFlyingPillar(obs) {
+  ctx.save();
+  ctx.fillStyle = '#1b0a33';
+  ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+  ctx.strokeStyle = '#ff44cc'; ctx.lineWidth = 2.5;
+  ctx.strokeRect(obs.x + 1, obs.y + 1, obs.w - 2, obs.h - 2);
+  ctx.fillStyle = '#ff44cc';
+  const tipY = obs.onTop ? (obs.y + obs.h - 10) : obs.y;
+  ctx.fillRect(obs.x - 3, tipY, obs.w + 6, 10);
+  ctx.restore();
+}
+
+function drawSpaceMine(obs) {
+  const cx = obs.x + obs.w / 2;
+  const cy = obs.y + obs.h / 2;
+  const r = obs.w / 2;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-globalAngle * 1.4);
+  ctx.fillStyle = '#ff2666'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < 12; i++) {
+    const rad = (i % 2 === 0) ? r : r * 0.58;
+    const a = (i * Math.PI) / 6;
+    if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+function drawPolygon(sides, cx, cy, radius, rotation, fill, stroke) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rotation);
+  ctx.beginPath();
+  for (let i = 0; i < sides; i++) {
+    const a = (i * 2 * Math.PI) / sides;
+    if (i === 0) ctx.moveTo(Math.cos(a) * radius, Math.sin(a) * radius);
+    else ctx.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.restore();
+}
+
+function draw() {
+  const stg = STAGES[stageIndex];
+  const theme = THEMES[currentThemeIndex];
+  const previewSkin = SKINS[skinIndex];
+  const activeSkin = getActiveSkin();
+
+  ctx.save();
+  if (shakeTime > 0) {
+    ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
+  }
+
+  ctx.fillStyle = theme.bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = theme.grid;
+  ctx.lineWidth = 1;
+  for (let gx = gridX; gx < canvas.width; gx += 60) {
+    ctx.beginPath(); ctx.moveTo(gx, CEIL_Y); ctx.lineTo(gx, FLOOR_Y); ctx.stroke();
+  }
+
+  if (colorFlashAlpha > 0) {
+    ctx.fillStyle = theme.neon;
+    ctx.globalAlpha = colorFlashAlpha;
+    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
+    ctx.globalAlpha = 1.0;
+  }
+
+  ctx.fillStyle = theme.wall;
+  ctx.fillRect(0, 0, canvas.width, CEIL_Y);
+  ctx.fillRect(0, FLOOR_Y, canvas.width, WALL_H);
+
+  ctx.strokeStyle = isFlying && state === 'JEU' ? '#ff44cc' : theme.neon;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, CEIL_Y); ctx.lineTo(canvas.width, CEIL_Y);
+  ctx.moveTo(0, FLOOR_Y); ctx.lineTo(canvas.width, FLOOR_Y);
+  ctx.stroke();
+
+  modePortals.forEach(mp => drawModePortal(mp));
+  if (finishPortal) drawFinishPortal(finishPortal);
+
+  turboPads.forEach(pad => {
+    ctx.save();
+    ctx.fillStyle = pad.used ? '#554422' : '#ff9900';
+    ctx.fillRect(pad.x, pad.y, pad.w, pad.h);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(pad.x, pad.y, pad.w, pad.h);
+    ctx.restore();
+  });
+
+  if (state === 'JEU' || state === 'VICTORY') {
+    if (rival.active) drawLiveRival();
+
+    if (player.alive) {
+      player.trail.forEach((t, idx) => {
+        const alpha = (idx / player.trail.length) * 0.38;
+        ctx.fillStyle = activeSkin.trail;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(t.x + player.size / 2, t.y + player.size / 2, player.size * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1.0;
+      drawStyledSkin(activeSkin, player.x, player.y, player.size, player.inverted, false);
+
+      if (stg.isDuo) {
+        ctx.font = 'bold 11px Segoe UI, sans-serif';
+        ctx.fillStyle = '#00f2ff';
+        ctx.textAlign = 'center';
+        ctx.fillText(playerPseudo, player.x + player.size / 2, player.y - 6);
+      }
+
+      if (player.hasShield || turboTimer > 0) {
+        ctx.strokeStyle = (turboTimer > 0) ? '#ff9900' : '#00f2ff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(player.x + player.size / 2, player.y + player.size / 2, player.size * 0.78, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    if (stg.isDuo && player2.alive) {
+      drawFriendPlayer2();
+    }
+  }
+
+  obstacles.forEach(obs => {
+    if (obs.type === 'SPIKE') drawGeometrySpike(obs);
+    else if (obs.type === 'LASER') drawLaserBarrier(obs);
+    else if (obs.type === 'PILLAR') drawFlyingPillar(obs);
+    else if (obs.type === 'MINE') drawSpaceMine(obs);
+    else drawGeometryBlock(obs);
+  });
+
+  crystals.forEach(c => drawPolygon(6, c.x, c.y, c.r, globalAngle, '#ffd900', '#ffffff'));
+
+  shields.forEach(s => {
+    ctx.strokeStyle = '#00f2ff'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
+  });
+
+  magnets.forEach(m => drawPolygon(4, m.x, m.y, m.r, -globalAngle, '#b366ff', '#ffffff'));
+
+  particles.forEach(p => {
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  });
+  ctx.globalAlpha = 1.0;
+
+  if (modeBannerTimer > 0 && state === 'JEU') {
+    ctx.fillStyle = 'rgba(13, 7, 31, 0.88)';
+    ctx.strokeStyle = isFlying ? '#ff44cc' : theme.neon;
+    ctx.lineWidth = 2;
+    ctx.fillRect(canvas.width / 2 - 280, CEIL_Y + 12, 560, 36);
+    ctx.strokeRect(canvas.width / 2 - 280, CEIL_Y + 12, 560, 36);
+
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 14.5px Segoe UI, sans-serif';
+    ctx.fillStyle = isFlying ? '#ff44cc' : theme.neon;
+    ctx.fillText(modeBannerText, canvas.width / 2, CEIL_Y + 35);
+  }
+
+  if (unlockBannerTimer > 0) {
+    ctx.fillStyle = 'rgba(13, 7, 31, 0.92)';
+    ctx.strokeStyle = '#ffd900';
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(canvas.width / 2 - 235, FLOOR_Y + 10, 470, 44);
+    ctx.strokeRect(canvas.width / 2 - 235, FLOOR_Y + 10, 470, 44);
+
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 17px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`🔓 DÉBLOQUÉ : ${lastUnlockedSkinName} !`, canvas.width / 2, FLOOR_Y + 38);
+  }
+
+  ctx.textAlign = 'center';
+  if (state === 'JEU') {
+    const totalScore = getCurrentScore();
+    const pct = getProgressPercent();
+
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 17px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`SCORE : ${totalScore}`, 14, 38);
+
+    if (rival.active) {
+      ctx.fillStyle = '#ff44cc';
+      ctx.font = 'bold 13px Segoe UI, sans-serif';
+      const rivalTxt = rival.alive ? `⚔️ ${rival.name}: ${rival.score}` : `💥 ${rival.name} KO`;
+      ctx.fillText(rivalTxt, 145, 38);
+    } else if (stg.isDuo) {
+      ctx.fillStyle = '#00ff88';
+      ctx.font = 'bold 13px Segoe UI, sans-serif';
+      ctx.fillText(`🤝 ${activeDuoCode} (×1.25 DUO)`, 145, 38);
+    } else {
+      ctx.fillStyle = '#ffd900';
+      ctx.font = 'bold 13px Segoe UI, sans-serif';
+      ctx.fillText(isVIP ? `👑 VIP ×2` : `⚡ ${totalXP} XP`, 140, 38);
+    }
+
+    if (pct !== null) {
+      const barW = 110;
+      const barH = 12;
+      const barX = 278;
+      const barY = 27;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.fillRect(barX, barY, barW, barH);
+      ctx.strokeStyle = stg.color;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(barX, barY, barW, barH);
+      ctx.fillStyle = stg.color;
+      ctx.fillRect(barX + 2, barY + 2, (barW - 4) * (pct / 100), barH - 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12.5px Segoe UI, sans-serif';
+      ctx.fillText(`${pct}%`, barX + barW + 6, 37);
+    }
+  } else if (state === 'MENU') {
+    ctx.fillStyle = 'rgba(13, 7, 31, 0.78)';
+    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
+
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 13.5px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`⚡ ${totalXP} XP  •  🏆 LIGUE : ${getLeagueRank(bestCompScore)}  •  🤝 SALON : ${activeDuoCode}`, 14, 38);
+
+    const isUnlocked = isSkinUnlocked(previewSkin);
+    drawStyledSkin(previewSkin, canvas.width / 2 - 28, 84, 56, false, !isUnlocked);
+
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 14px Segoe UI, sans-serif';
+    ctx.fillStyle = isUnlocked ? previewSkin.color : '#ff7777';
+    let skinStatus = isUnlocked
+      ? `SKIN ${skinIndex + 1}/${SKINS.length} : ${previewSkin.name} (DÉBLOQUÉ)`
+      : (previewSkin.exclusive ? `🔒 EXCLUSIF : ${previewSkin.name} (${previewSkin.shopLabel})` : `🔒 SKIN ${skinIndex + 1}/${SKINS.length} : ${previewSkin.name} (${previewSkin.xpReq} XP)`);
+    ctx.fillText(skinStatus, canvas.width / 2, 162);
+
+    ctx.font = 'bold 46px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00f2ff';
+    ctx.fillText('CYBER DASH', canvas.width / 2, 212);
+
+    const goalText = stg.goalDist ? `${stg.goalDist} m (×${stg.mult} pts)` : `Survie illimitée (×${stg.mult} pts)`;
+    ctx.font = 'bold 19px Segoe UI, sans-serif';
+    ctx.fillStyle = stg.color;
+    ctx.fillText(`${stg.icon} ${stg.label} — ${goalText}`, canvas.width / 2, 246);
+
+    ctx.font = '15px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(stg.desc, canvas.width / 2, 278);
+
+    ctx.font = '14px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00ff88';
+    const inviteHint = receivedInviteHost
+      ? `🎉 INVITATION REÇUE DE ${receivedInviteHost} (SALON ${activeDuoCode}) — PRÊT POUR LE DUO !`
+      : `Clique sur 🏆 COMPÉTITION & DUO pour inviter un ami sur WhatsApp (${activeDuoCode}) !`;
+    ctx.fillText(inviteHint, canvas.width / 2, 310);
+
+    const bestInMode = records[stg.id] || 0;
+    ctx.font = 'bold 18px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`RECORD MODE : ${bestInMode}  •  CLASSEMENT MONDIAL : #${getPlayerCompPosition()}`, canvas.width / 2, 352);
+
+    ctx.font = 'bold 22px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00ff88';
+    ctx.fillText('▶ TOUCHE L’ÉCRAN / ESPACE POUR JOUER', canvas.width / 2, 412);
+
+  } else if (state === 'GAMEOVER') {
+    const finalScore = getCurrentScore();
+    const bestInMode = records[stg.id] || 0;
+
+    ctx.fillStyle = 'rgba(13, 7, 31, 0.80)';
+    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
+
+    ctx.font = 'bold 42px Segoe UI, sans-serif';
     ctx.fillStyle = '#ff2666';
-    ctx.beginPath(); ctx.arc(0, dr * 0.32, dr * 0.18, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#0
+    ctx.fillText(stg.isDuo ? 'FIN DE PARTIE DUO !' : 'CRASH !', canvas.width / 2, 165);
+
+    if (stg.isComp) {
+      const resultDuel = stg.isDuo
+        ? `🤝 Duo ${playerPseudo} & ${friendPseudo} (Salon ${activeDuoCode}) — Rang Mondial : #${lastCompRank}`
+        : (finalScore > rival.score
+            ? `🏆 VICTOIRE 1v1 CONTRE ${rival.name} (${rival.score} pts) — Rang : #${lastCompRank}`
+            : `⚔️ Battu par ${rival.name} (${rival.score} pts) — Rang Mondial : #${lastCompRank}`);
+      ctx.font = 'bold 18px Segoe UI, sans-serif';
+      ctx.fillStyle = '#ff44cc';
+      ctx.fillText(resultDuel, canvas.width / 2, 208);
+    }
+
+    ctx.font = 'bold 24px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`Score : ${finalScore}   |   Record : ${bestInMode}`, canvas.width / 2, 254);
+
+    ctx.font = 'bold 20px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`⚡ +${lastEarnedXP} XP gagnés — Total : ${totalXP} XP`, canvas.width / 2, 296);
+
+    if (isNewRecord) {
+      ctx.font = 'bold 20px Segoe UI, sans-serif';
+      ctx.fillStyle = '#00ff88';
+      ctx.fillText('★ NOUVEAU RECORD ! ★', canvas.width / 2, 336);
+    }
+
+    ctx.font = 'bold 22px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00f2ff';
+    ctx.fillText('↻ TOUCHE / ESPACE POUR REJOUER', canvas.width / 2, 405);
+
+  } else if (state === 'VICTORY') {
+    const finalScore = getCurrentScore();
+    const bestInMode = records[stg.id] || 0;
+
+    ctx.fillStyle = 'rgba(4, 26, 20, 0.80)';
+    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
+
+    ctx.font = 'bold 44px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00ff88';
+    ctx.fillText('🏆 ÉTAPE TERMINÉE ! 100%', canvas.width / 2, 170);
+
+    ctx.font = 'bold 24px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`Score Final : ${finalScore}   |   Record : ${bestInMode}`, canvas.width / 2, 245);
+
+    ctx.font = 'bold 21px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`⚡ +${lastEarnedXP} XP GAGNÉS ! (Total : ${totalXP} XP)`, canvas.width / 2, 295);
+
+    const nextLabel = (stageIndex < STAGES.length - 1)
+      ? `▶ TOUCHE POUR PASSER À : ${STAGES[stageIndex + 1].label}`
+      : '▶ TOUCHE POUR JOUER EN MODE INFINI';
+
+    ctx.font = 'bold 21px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00f2ff';
+    ctx.fillText(nextLabel, canvas.width / 2, 395);
+  }
+
+  ctx.restore();
+}
+
+// =============================================================================
+// F. BOUCLE PRINCIPALE
+// =============================================================================
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
+"""
+
+# ==============================================================================
+# 3. AFFICHAGE PLEIN ÉCRAN DANS STREAMLIT
+# ==============================================================================
+components.html(GAME_HTML, height=800, scrolling=False)
