@@ -42,7 +42,7 @@ st.markdown(
 )
 
 # ==============================================================================
-# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — PORTAIL FIN MODERNE + LIVE)
+# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — PICS MODERNES + LIVE FIREBASE)
 # ==============================================================================
 GAME_HTML = """
 <!DOCTYPE html>
@@ -2142,6 +2142,69 @@ function drawPolygon(sides, cx, cy, radius, rotation, fill, stroke) {
   ctx.restore();
 }
 
+function drawModernSpike(obs, x, y, w, h) {
+  const cx = x + w / 2;
+  const tipY = obs.onTop ? (y + h) : y;
+  const baseY = obs.onTop ? y : (y + h);
+
+  ctx.save();
+  ctx.globalAlpha = 1.0;
+  ctx.shadowBlur = 16;
+  ctx.shadowColor = '#ff2666';
+
+  // Facette gauche (lumière néon corail / rose)
+  const leftGrad = ctx.createLinearGradient(x, baseY, cx, tipY);
+  leftGrad.addColorStop(0, '#ff1e56');
+  leftGrad.addColorStop(0.6, '#ff4d8d');
+  leftGrad.addColorStop(1, '#ffd6e7');
+  ctx.fillStyle = leftGrad;
+  ctx.beginPath();
+  ctx.moveTo(cx, tipY);
+  ctx.lineTo(cx, baseY);
+  ctx.lineTo(x, baseY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Facette droite (profondeur magenta / violet foncé)
+  const rightGrad = ctx.createLinearGradient(x + w, baseY, cx, tipY);
+  rightGrad.addColorStop(0, '#4a0836');
+  rightGrad.addColorStop(0.55, '#b5175c');
+  rightGrad.addColorStop(1, '#ff5c93');
+  ctx.fillStyle = rightGrad;
+  ctx.beginPath();
+  ctx.moveTo(cx, tipY);
+  ctx.lineTo(x + w, baseY);
+  ctx.lineTo(cx, baseY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Arête centrale brillante et noyau lumineux
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(cx, tipY);
+  ctx.lineTo(cx, baseY);
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffd900';
+  ctx.beginPath();
+  ctx.arc(cx, baseY + (obs.onTop ? 7 : -7), 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Contour extérieur net
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(cx, tipY);
+  ctx.lineTo(x + w, baseY);
+  ctx.lineTo(x, baseY);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 function drawModernFinishPortal(portal) {
   const x = portal.x;
   const w = portal.w;
@@ -2151,7 +2214,6 @@ function drawModernFinishPortal(portal) {
   ctx.save();
   ctx.globalAlpha = 1.0;
 
-  // Halo dégradé multicolore (émeraude -> cyan -> or)
   const bgGrad = ctx.createLinearGradient(x - 16, CEIL_Y, x + w + 16, CEIL_Y);
   bgGrad.addColorStop(0, 'rgba(0, 255, 136, 0)');
   bgGrad.addColorStop(0.35, `rgba(0, 255, 136, ${0.42 * pulse})`);
@@ -2160,7 +2222,6 @@ function drawModernFinishPortal(portal) {
   ctx.fillStyle = bgGrad;
   ctx.fillRect(x - 16, CEIL_Y, w + 32, h);
 
-  // Cadre néon arrondi et lumineux
   const frameGrad = ctx.createLinearGradient(x + 6, CEIL_Y, x + w - 6, FLOOR_Y);
   frameGrad.addColorStop(0, '#00ff88');
   frameGrad.addColorStop(0.5, '#00f2ff');
@@ -2174,7 +2235,6 @@ function drawModernFinishPortal(portal) {
   ctx.roundRect(x + 8, CEIL_Y + 4, w - 16, h - 8, 12);
   ctx.stroke();
 
-  // Damier d'arrivée coloré au centre
   ctx.shadowBlur = 0;
   const sq = 16;
   const cols = 3;
@@ -2187,7 +2247,6 @@ function drawModernFinishPortal(portal) {
     }
   }
 
-  // Badge FINISH vertical moderne
   ctx.translate(x - 14, CEIL_Y + h / 2);
   ctx.rotate(-Math.PI / 2);
   ctx.shadowBlur = 14;
@@ -2396,18 +2455,7 @@ function draw() {
     ctx.save();
     ctx.globalAlpha = 1.0;
     if (obs.type === 'SPIKE') {
-      const sGrad = ctx.createLinearGradient(x, y, x + w, y + h);
-      sGrad.addColorStop(0, '#ff4d88');
-      sGrad.addColorStop(1, '#b3003b');
-      ctx.shadowBlur = 10;
-      ctx.shadowColor = '#ff2666';
-      ctx.fillStyle = sGrad;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      if (obs.onTop) { ctx.moveTo(x + w / 2, y + h); ctx.lineTo(x + w, y); ctx.lineTo(x, y); }
-      else { ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); }
-      ctx.closePath(); ctx.fill(); ctx.stroke();
+      drawModernSpike(obs, x, y, w, h);
     } else if (obs.type === 'PILLAR') {
       const pGrad = ctx.createLinearGradient(x, y, x + w, y + h);
       pGrad.addColorStop(0, '#5e17eb');
