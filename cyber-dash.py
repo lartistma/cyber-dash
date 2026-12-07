@@ -387,7 +387,7 @@ GAME_HTML = """
     <button id="soundBtn" class="hudBtn" tabindex="-1">🔊</button>
   </div>
 
-  <!-- MODALE ADMIN (JOUEURS / PARTIES / SESSIONS) -->
+  <!-- MODALE ADMIN -->
   <div id="adminOverlay" class="modalOverlay">
     <div class="modalHeader">
       <div class="modalTitle" style="color:#00ff88;">📊 TABLEAU ADMIN — SUIVI JOUEURS &amp; PARTIES</div>
@@ -411,7 +411,7 @@ GAME_HTML = """
 
     <div class="actionBar" style="border-color:#00ff88;">
       <span style="font-size:11px; color:#cfc6f5;">
-        Note : sans serveur multijoueur centralisé, seul le compteur local est réel ; l’effectif simultané est une estimation indicative.
+        Sans serveur multijoueur centralisé, seul le compteur local est réel ; l’effectif simultané est une estimation indicative.
       </span>
       <button id="refreshAdminBtn" class="actionBtn" style="background:#00ff88; color:#090418;">↻ ACTUALISER</button>
     </div>
@@ -516,7 +516,6 @@ function ensureGameFocus() {
 window.addEventListener('load', ensureGameFocus);
 setTimeout(ensureGameFocus, 150);
 
-// Compteurs locaux (parties & sessions) + estimation indicative non multijoueur
 let totalRunsPlayed = parseInt(localStorage.getItem('cyber_dash_runs_v1') || '0', 10);
 let sessionCount = parseInt(localStorage.getItem('cyber_dash_sessions_v1') || '0', 10) + 1;
 localStorage.setItem('cyber_dash_sessions_v1', String(sessionCount));
@@ -675,7 +674,7 @@ let usedCodes = JSON.parse(localStorage.getItem('cyber_dash_used_codes_v1') || '
 if (isVIP) ownedExclusiveSkins['EMPEREUR_VIP'] = true;
 
 let skinIndex = parseInt(localStorage.getItem('cyber_dash_selected_skin_v2') || '0', 10);
-if (skinIndex >= SKINS.length) skinIndex = 0;
+if (skinIndex < 0 || skinIndex >= SKINS.length) skinIndex = 0;
 
 let records = JSON.parse(localStorage.getItem('cyber_dash_10stages_rec') || '{}');
 let completedLevels = JSON.parse(localStorage.getItem('cyber_dash_10stages_win') || '{}');
@@ -1612,8 +1611,8 @@ function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = fa
   const r = size / 2;
 
   ctx.save();
+  ctx.globalAlpha = isLockedPreview ? 0.45 : 1.0;
   ctx.translate(cx, cy);
-  if (isLockedPreview) ctx.globalAlpha = 0.45;
   if (isFlying && state === 'JEU' && !isLockedPreview) ctx.rotate(player.vy * 0.055);
 
   ctx.shadowBlur = 14;
@@ -1658,6 +1657,7 @@ function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = fa
 
 function drawPolygon(sides, cx, cy, radius, rotation, fill, stroke) {
   ctx.save();
+  ctx.globalAlpha = 1.0;
   ctx.translate(cx, cy); ctx.rotate(rotation);
   ctx.beginPath();
   for (let i = 0; i < sides; i++) {
@@ -1677,6 +1677,7 @@ function draw() {
   const activeSkin = getActiveSkin();
 
   ctx.save();
+  ctx.globalAlpha = 1.0;
   if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
 
   ctx.fillStyle = theme.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1702,19 +1703,24 @@ function draw() {
 
   modePortals.forEach(mp => {
     ctx.save();
+    ctx.globalAlpha = 1.0;
     ctx.strokeStyle = mp.targetFlying ? '#ff44cc' : '#00f2ff'; ctx.lineWidth = 3.5;
     ctx.strokeRect(mp.x + 10, CEIL_Y + 6, mp.w - 20, FLOOR_Y - CEIL_Y - 12);
     ctx.restore();
   });
 
   if (finishPortal) {
-    ctx.save(); ctx.fillStyle = 'rgba(0, 255, 136, 0.55)';
-    ctx.fillRect(finishPortal.x, CEIL_Y, finishPortal.w, FLOOR_Y - CEIL_Y); ctx.restore();
+    ctx.save(); ctx.globalAlpha = 1.0;
+    ctx.fillStyle = 'rgba(0, 255, 136, 0.55)';
+    ctx.fillRect(finishPortal.x, CEIL_Y, finishPortal.w, FLOOR_Y - CEIL_Y);
+    ctx.restore();
   }
 
   turboPads.forEach(pad => {
+    ctx.save(); ctx.globalAlpha = 1.0;
     ctx.fillStyle = pad.used ? '#554422' : '#ff9900';
     ctx.fillRect(pad.x, pad.y, pad.w, pad.h);
+    ctx.restore();
   });
 
   if (state === 'JEU' || state === 'VICTORY') {
@@ -1731,8 +1737,11 @@ function draw() {
     }
   }
 
+  ctx.globalAlpha = 1.0;
   obstacles.forEach(obs => {
-    const x = Number(obs.x) || 0, w = Number(obs.w) || 42, y = Number(obs.y) || FLOOR_Y - 46, h = Number(obs.h) || 46;
+    const x = Number(obs.x) || 0, w = Number(obs.w) || 46, y = Number(obs.y) || (FLOOR_Y - 46), h = Number(obs.h) || 46;
+    ctx.save();
+    ctx.globalAlpha = 1.0;
     if (obs.type === 'SPIKE') {
       ctx.fillStyle = '#ff2666'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
       ctx.beginPath();
@@ -1740,19 +1749,28 @@ function draw() {
       else { ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); }
       ctx.closePath(); ctx.fill(); ctx.stroke();
     } else if (obs.type === 'PILLAR') {
-      ctx.fillStyle = '#1b0a33'; ctx.strokeStyle = '#ff44cc'; ctx.lineWidth = 2.5;
+      ctx.fillStyle = '#260d47'; ctx.strokeStyle = '#ff44cc'; ctx.lineWidth = 2.5;
       ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
     } else if (obs.type === 'MINE') {
-      ctx.fillStyle = '#ff2666';
-      ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff2666'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.42, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
     } else {
       ctx.fillStyle = '#1b0e36'; ctx.strokeStyle = '#00f2ff'; ctx.lineWidth = 2.5;
       ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+      ctx.strokeStyle = 'rgba(0, 242, 255, 0.45)'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
     }
+    ctx.restore();
   });
 
   crystals.forEach(c => drawPolygon(6, c.x, c.y, c.r, globalAngle, '#ffd900', '#ffffff'));
-  shields.forEach(s => { ctx.strokeStyle = '#00f2ff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke(); });
+  shields.forEach(s => {
+    ctx.save(); ctx.globalAlpha = 1.0;
+    ctx.strokeStyle = '#00f2ff'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  });
   magnets.forEach(m => drawPolygon(4, m.x, m.y, m.r, -globalAngle, '#b366ff', '#ffffff'));
 
   particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); });
