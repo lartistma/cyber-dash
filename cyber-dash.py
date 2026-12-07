@@ -42,7 +42,7 @@ st.markdown(
 )
 
 # ==============================================================================
-# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — BLOCS & FLYING MODERNES + LIVE)
+# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — PORTAIL FIN MODERNE + LIVE)
 # ==============================================================================
 GAME_HTML = """
 <!DOCTYPE html>
@@ -2142,6 +2142,63 @@ function drawPolygon(sides, cx, cy, radius, rotation, fill, stroke) {
   ctx.restore();
 }
 
+function drawModernFinishPortal(portal) {
+  const x = portal.x;
+  const w = portal.w;
+  const h = FLOOR_Y - CEIL_Y;
+  const pulse = 0.7 + Math.sin(globalAngle * 2.5) * 0.3;
+
+  ctx.save();
+  ctx.globalAlpha = 1.0;
+
+  // Halo dégradé multicolore (émeraude -> cyan -> or)
+  const bgGrad = ctx.createLinearGradient(x - 16, CEIL_Y, x + w + 16, CEIL_Y);
+  bgGrad.addColorStop(0, 'rgba(0, 255, 136, 0)');
+  bgGrad.addColorStop(0.35, `rgba(0, 255, 136, ${0.42 * pulse})`);
+  bgGrad.addColorStop(0.7, `rgba(0, 242, 255, ${0.48 * pulse})`);
+  bgGrad.addColorStop(1, 'rgba(255, 217, 0, 0)');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(x - 16, CEIL_Y, w + 32, h);
+
+  // Cadre néon arrondi et lumineux
+  const frameGrad = ctx.createLinearGradient(x + 6, CEIL_Y, x + w - 6, FLOOR_Y);
+  frameGrad.addColorStop(0, '#00ff88');
+  frameGrad.addColorStop(0.5, '#00f2ff');
+  frameGrad.addColorStop(1, '#ffd900');
+
+  ctx.shadowBlur = 22;
+  ctx.shadowColor = '#00ff88';
+  ctx.strokeStyle = frameGrad;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(x + 8, CEIL_Y + 4, w - 16, h - 8, 12);
+  ctx.stroke();
+
+  // Damier d'arrivée coloré au centre
+  ctx.shadowBlur = 0;
+  const sq = 16;
+  const cols = 3;
+  const startColX = x + (w - cols * sq) / 2;
+  for (let row = 0; row < Math.floor((h - 12) / sq); row++) {
+    for (let col = 0; col < cols; col++) {
+      const isEven = (row + col) % 2 === 0;
+      ctx.fillStyle = isEven ? '#00ff88' : (col === 1 ? '#ffd900' : '#00f2ff');
+      ctx.fillRect(startColX + col * sq, CEIL_Y + 6 + row * sq, sq - 2, sq - 2);
+    }
+  }
+
+  // Badge FINISH vertical moderne
+  ctx.translate(x - 14, CEIL_Y + h / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.shadowBlur = 14;
+  ctx.shadowColor = '#00ff88';
+  ctx.font = '900 16px Orbitron, sans-serif';
+  ctx.fillStyle = '#ffd900';
+  ctx.textAlign = 'center';
+  ctx.fillText('★ FINISH ★', 0, 0);
+  ctx.restore();
+}
+
 function drawModernBlock(x, y, w, h) {
   ctx.save();
   ctx.globalAlpha = 1.0;
@@ -2299,10 +2356,7 @@ function draw() {
   });
 
   if (finishPortal) {
-    ctx.save(); ctx.globalAlpha = 1.0;
-    ctx.fillStyle = 'rgba(0, 255, 136, 0.55)';
-    ctx.fillRect(finishPortal.x, CEIL_Y, finishPortal.w, FLOOR_Y - CEIL_Y);
-    ctx.restore();
+    drawModernFinishPortal(finishPortal);
   }
 
   turboPads.forEach(pad => {
