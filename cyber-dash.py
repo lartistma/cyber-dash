@@ -18,7 +18,7 @@ st.markdown(
             display: none !important;
         }
         .stApp, body, html {
-            background-color: #0d071f !important;
+            background-color: #070312 !important;
             margin: 0 !important;
             padding: 0 !important;
             overflow: hidden !important;
@@ -42,7 +42,7 @@ st.markdown(
 )
 
 # ==============================================================================
-# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — COMPÉTITION + ADMIN + LIVE FIREBASE)
+# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — DESIGN MODERNE + FIREBASE LIVE)
 # ==============================================================================
 GAME_HTML = """
 <!DOCTYPE html>
@@ -50,6 +50,9 @@ GAME_HTML = """
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after {
     box-sizing: border-box;
@@ -63,25 +66,25 @@ GAME_HTML = """
     padding: 0;
     width: 100%;
     height: 100%;
-    background: #0d071f;
+    background: radial-gradient(circle at center, #140836 0%, #05020d 100%);
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Rajdhani', 'Segoe UI', sans-serif;
     color: #ffffff;
   }
   #gameWrapper {
     position: relative;
     width: 100vw;
     height: 100vh;
-    max-width: 1100px;
-    max-height: 620px;
-    border: 2px solid #8c33ff;
-    border-radius: 10px;
-    box-shadow: 0 0 24px rgba(140, 51, 255, 0.45);
+    max-width: 1120px;
+    max-height: 630px;
+    border: 2px solid rgba(0, 242, 255, 0.55);
+    border-radius: 16px;
+    box-shadow: 0 0 40px rgba(140, 51, 255, 0.35), inset 0 0 20px rgba(0, 242, 255, 0.15);
     overflow: hidden;
-    background: #0d071f;
+    background: #070312;
     outline: none;
   }
   canvas {
@@ -94,65 +97,80 @@ GAME_HTML = """
   }
   .topControls {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: 10px;
+    right: 12px;
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 5px;
+    gap: 6px;
     z-index: 10;
     max-width: 76%;
   }
   .hudBtn {
-    background: rgba(31, 20, 71, 0.92);
+    background: rgba(16, 10, 42, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: #00f2ff;
-    border: 1.5px solid #00f2ff;
-    border-radius: 7px;
-    padding: 5px 8px;
-    font-size: 11px;
-    font-weight: bold;
+    border: 1px solid rgba(0, 242, 255, 0.65);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
     cursor: pointer;
     white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
   }
-  .hudBtn:active, .hudBtn:hover {
-    background: #00f2ff;
-    color: #0d071f;
+  .hudBtn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 14px rgba(0, 242, 255, 0.55);
+    background: rgba(0, 242, 255, 0.18);
+  }
+  .hudBtn:active {
+    transform: scale(0.96);
   }
   .compBtnStyle {
-    background: linear-gradient(135deg, #2b091c, #591138);
-    color: #ff44cc;
+    background: linear-gradient(135deg, rgba(64, 10, 44, 0.88), rgba(122, 16, 76, 0.88));
+    color: #ff66d9;
     border-color: #ff44cc;
   }
-  .compBtnStyle:active, .compBtnStyle:hover {
-    background: #ff44cc;
-    color: #0d071f;
+  .compBtnStyle:hover {
+    box-shadow: 0 0 15px rgba(255, 68, 204, 0.65);
+    background: linear-gradient(135deg, #ff44cc, #ff2666);
+    color: #ffffff;
   }
   .shopBtnStyle {
-    background: linear-gradient(135deg, #3b2200, #663d00);
+    background: linear-gradient(135deg, rgba(71, 42, 0, 0.88), rgba(133, 79, 0, 0.88));
     color: #ffd900;
     border-color: #ffd900;
   }
-  .shopBtnStyle:active, .shopBtnStyle:hover {
-    background: #ffd900;
-    color: #0d071f;
+  .shopBtnStyle:hover {
+    box-shadow: 0 0 15px rgba(255, 217, 0, 0.65);
+    background: linear-gradient(135deg, #ffd900, #ff9900);
+    color: #090418;
   }
   .adminBtnStyle {
-    background: rgba(15, 38, 48, 0.92);
+    background: linear-gradient(135deg, rgba(6, 48, 36, 0.88), rgba(12, 84, 62, 0.88));
     color: #00ff88;
     border-color: #00ff88;
   }
-  .adminBtnStyle:active, .adminBtnStyle:hover {
+  .adminBtnStyle:hover {
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.65);
     background: #00ff88;
-    color: #0d071f;
+    color: #090418;
   }
 
   .modalOverlay {
     display: none;
     position: absolute;
     inset: 0;
-    background: rgba(9, 4, 24, 0.97);
+    background: rgba(6, 3, 18, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     z-index: 25;
-    padding: 12px 16px;
+    padding: 16px 20px;
     flex-direction: column;
     justify-content: space-between;
     overflow-y: auto;
@@ -164,86 +182,95 @@ GAME_HTML = """
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1.5px solid rgba(255, 217, 0, 0.35);
-    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    padding-bottom: 10px;
     gap: 8px;
   }
   .modalTitle {
+    font-family: 'Orbitron', sans-serif;
     font-size: 16px;
     font-weight: 800;
+    letter-spacing: 0.8px;
     color: #ffd900;
+    text-shadow: 0 0 12px rgba(255, 217, 0, 0.45);
   }
   .closeModalBtn {
-    background: #ff2666;
+    background: linear-gradient(135deg, #ff2666, #cc0044);
     color: #ffffff;
-    border: none;
-    border-radius: 7px;
-    padding: 6px 12px;
-    font-weight: bold;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 11px;
     flex-shrink: 0;
   }
 
   .shopGrid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin: 8px 0;
+    gap: 10px;
+    margin: 10px 0;
     flex: 1;
   }
   .shopCard {
-    background: rgba(28, 17, 64, 0.95);
-    border: 1.5px solid #8c33ff;
-    border-radius: 9px;
-    padding: 8px 10px;
+    background: linear-gradient(165deg, rgba(32, 18, 74, 0.85), rgba(16, 9, 41, 0.92));
+    border: 1px solid rgba(140, 51, 255, 0.55);
+    border-radius: 12px;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
   }
   .shopCard.vipCard {
-    border: 2px solid #ffd900;
-    background: linear-gradient(160deg, rgba(61, 38, 5, 0.95), rgba(31, 20, 71, 0.95));
+    border: 1.5px solid #ffd900;
+    background: linear-gradient(160deg, rgba(74, 45, 4, 0.9), rgba(26, 15, 61, 0.95));
+    box-shadow: 0 0 20px rgba(255, 217, 0, 0.2);
   }
   .cardBadge {
-    font-size: 9px;
-    font-weight: bold;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8.5px;
+    font-weight: 800;
     text-transform: uppercase;
-    padding: 2px 6px;
-    border-radius: 5px;
+    padding: 3px 7px;
+    border-radius: 6px;
     display: inline-block;
     width: fit-content;
-    margin-bottom: 3px;
+    margin-bottom: 5px;
   }
   .cardTitle {
-    font-size: 13px;
-    font-weight: bold;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12.5px;
+    font-weight: 800;
     color: #ffffff;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
   }
   .cardDesc {
-    font-size: 10.5px;
+    font-size: 12px;
     color: #cfc6f5;
     line-height: 1.25;
   }
   .buyBtn {
-    margin-top: 6px;
+    margin-top: 8px;
     width: 100%;
-    padding: 6px 0;
-    border-radius: 7px;
+    padding: 7px 0;
+    border-radius: 8px;
     border: none;
+    font-family: 'Orbitron', sans-serif;
     font-weight: 800;
-    font-size: 12px;
+    font-size: 11px;
     cursor: pointer;
-    background: #00ff88;
-    color: #090418;
+    background: linear-gradient(90deg, #00ff88, #00ccaa);
+    color: #070312;
   }
   .buyBtn.vipBuy {
     background: linear-gradient(90deg, #ffd900, #ff9900);
-    color: #090418;
+    color: #070312;
   }
   .buyBtn.owned {
-    background: #2b224a;
+    background: rgba(43, 34, 74, 0.8);
     color: #00ff88;
     border: 1px solid #00ff88;
     cursor: default;
@@ -254,99 +281,107 @@ GAME_HTML = """
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    background: rgba(20, 12, 48, 0.95);
-    border: 1.5px solid #00f2ff;
-    border-radius: 8px;
-    padding: 6px 10px;
+    gap: 8px;
+    background: rgba(18, 11, 46, 0.9);
+    border: 1px solid rgba(0, 242, 255, 0.45);
+    border-radius: 10px;
+    padding: 8px 12px;
   }
   .textInput {
-    background: #0d071f;
+    background: rgba(8, 4, 22, 0.9);
     border: 1px solid #8c33ff;
-    border-radius: 6px;
+    border-radius: 7px;
     color: #ffffff;
-    padding: 5px 8px;
-    font-size: 12px;
-    font-weight: bold;
-    width: 165px;
+    padding: 6px 10px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    width: 170px;
     text-transform: uppercase;
     user-select: text;
     -webkit-user-select: text;
   }
   .actionBtn {
-    background: #00f2ff;
-    color: #090418;
+    background: linear-gradient(90deg, #00f2ff, #0099ff);
+    color: #070312;
     border: none;
-    border-radius: 6px;
-    padding: 6px 10px;
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-family: 'Orbitron', sans-serif;
     font-weight: 800;
-    font-size: 11.5px;
+    font-size: 11px;
     cursor: pointer;
   }
 
   .lbTable {
     width: 100%;
     border-collapse: collapse;
-    margin: 6px 0;
-    font-size: 12.5px;
+    margin: 8px 0;
+    font-size: 13.5px;
   }
   .lbTable th {
     text-align: left;
-    padding: 6px 10px;
+    padding: 8px 12px;
+    font-family: 'Orbitron', sans-serif;
     color: #00f2ff;
-    border-bottom: 1.5px solid #8c33ff;
-    font-size: 11.5px;
+    border-bottom: 1.5px solid rgba(140, 51, 255, 0.6);
+    font-size: 11px;
   }
   .lbTable td {
-    padding: 5px 10px;
-    border-bottom: 1px solid rgba(140, 51, 255, 0.25);
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
   .lbRowMe {
-    background: rgba(0, 255, 136, 0.16);
+    background: linear-gradient(90deg, rgba(0, 255, 136, 0.18), rgba(0, 242, 255, 0.08));
     color: #00ff88;
-    font-weight: 800;
+    font-weight: 700;
   }
   .playCompBtn {
     background: linear-gradient(90deg, #ff44cc, #ff2666);
     color: #ffffff;
     border: none;
-    border-radius: 7px;
-    padding: 7px 14px;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'Orbitron', sans-serif;
     font-weight: 800;
-    font-size: 12.5px;
+    font-size: 11.5px;
     cursor: pointer;
+    box-shadow: 0 0 15px rgba(255, 68, 204, 0.45);
   }
   .adminPanelGrid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 12px;
     margin: 10px 0;
   }
   .adminStatBox {
-    background: rgba(24, 15, 58, 0.95);
-    border: 1.5px solid #00ff88;
-    border-radius: 9px;
-    padding: 12px;
+    background: linear-gradient(160deg, rgba(16, 42, 48, 0.85), rgba(14, 10, 36, 0.95));
+    border: 1px solid rgba(0, 255, 136, 0.55);
+    border-radius: 12px;
+    padding: 14px;
   }
   .adminStatLabel {
-    font-size: 11px;
-    color: #cfc6f5;
+    font-size: 11.5px;
+    color: #b8c4e0;
     text-transform: uppercase;
+    letter-spacing: 0.6px;
   }
   .adminStatVal {
-    font-size: 20px;
-    font-weight: 800;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 24px;
+    font-weight: 900;
     color: #00ff88;
     margin-top: 4px;
+    text-shadow: 0 0 12px rgba(0, 255, 136, 0.45);
   }
   .onlineListBox {
-    background: rgba(18, 10, 44, 0.95);
+    background: rgba(14, 9, 36, 0.9);
     border: 1px solid rgba(0, 242, 255, 0.35);
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 11.5px;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
     color: #d8d0ff;
-    max-height: 110px;
+    max-height: 115px;
     overflow-y: auto;
   }
 
@@ -367,8 +402,8 @@ GAME_HTML = """
       max-width: 74%;
     }
     .hudBtn {
-      padding: 4px 6px;
-      font-size: 10px;
+      padding: 4px 7px;
+      font-size: 9.5px;
     }
     .shopGrid, .adminPanelGrid {
       grid-template-columns: repeat(2, 1fr);
@@ -422,7 +457,7 @@ GAME_HTML = """
     <div id="adminPlayersList" class="onlineListBox">Chargement des joueurs actifs...</div>
 
     <div class="actionBar" style="border-color:#00ff88;">
-      <span id="adminSyncStatus" style="font-size:11px; color:#cfc6f5;">Base : cyber-dash-live (actifs &lt; 30s)</span>
+      <span id="adminSyncStatus" style="font-size:12px; color:#cfc6f5;">Base : cyber-dash-live (actifs &lt; 30s)</span>
       <button id="refreshAdminBtn" class="actionBtn" style="background:#00ff88; color:#090418;">↻ ACTUALISER</button>
     </div>
   </div>
@@ -450,9 +485,9 @@ GAME_HTML = """
 
     <div class="actionBar" style="border-color:#ff44cc;">
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-        <span style="font-size:11.5px; color:#ff44cc; font-weight:bold;">👤 Ton Pseudo :</span>
-        <input id="playerNameInput" class="textInput" style="width:145px;" type="text" maxlength="14" placeholder="TON PSEUDO" />
-        <button id="saveNameBtn" class="actionBtn" style="background:#ff44cc; color:#fff;">ENREGISTRER</button>
+        <span style="font-size:12.5px; color:#ff44cc; font-weight:bold;">👤 Ton Pseudo :</span>
+        <input id="playerNameInput" class="textInput" style="width:155px;" type="text" maxlength="14" placeholder="TON PSEUDO" />
+        <button id="saveNameBtn" class="actionBtn" style="background:linear-gradient(90deg, #ff44cc, #ff2666); color:#fff;">ENREGISTRER</button>
       </div>
       <button id="launchCompBtn" class="playCompBtn">⚔️ LANCER COMPÉTITION</button>
     </div>
@@ -469,11 +504,11 @@ GAME_HTML = """
 
     <div class="actionBar">
       <div style="display:flex; align-items:center; gap:6px;">
-        <span style="font-size:11px; color:#00f2ff; font-weight:bold;">🔑 Code :</span>
+        <span style="font-size:12px; color:#00f2ff; font-weight:bold;">🔑 Code :</span>
         <input id="redeemInput" class="textInput" type="text" placeholder="VIP-OMEGA-2026" />
         <button id="redeemBtn" class="actionBtn">OK</button>
       </div>
-      <span id="redeemMsg" style="font-size:11px; font-weight:bold; color:#ffd900;">Entrez le code reçu après paiement</span>
+      <span id="redeemMsg" style="font-size:12px; font-weight:bold; color:#ffd900;">Entrez le code reçu après paiement</span>
     </div>
   </div>
 
@@ -528,6 +563,21 @@ function ensureGameFocus() {
 window.addEventListener('load', ensureGameFocus);
 setTimeout(ensureGameFocus, 150);
 
+// Étoiles et skyline cyberpunk pour un décor multicouche moderne
+const STARS = Array.from({ length: 48 }, () => ({
+  x: Math.random() * canvas.width,
+  y: CEIL_Y + 10 + Math.random() * (FLOOR_Y - CEIL_Y - 20),
+  r: Math.random() * 1.8 + 0.6,
+  phase: Math.random() * Math.PI * 2,
+  speedMult: 0.12 + Math.random() * 0.25
+}));
+
+const SKYLINE = Array.from({ length: 18 }, (_, i) => ({
+  x: i * 68,
+  w: 44 + (i % 3) * 14,
+  h: 55 + ((i * 37) % 95)
+}));
+
 let totalRunsPlayed = parseInt(localStorage.getItem('cyber_dash_runs_v1') || '0', 10);
 let sessionCount = parseInt(localStorage.getItem('cyber_dash_sessions_v1') || '0', 10) + 1;
 localStorage.setItem('cyber_dash_sessions_v1', String(sessionCount));
@@ -550,7 +600,7 @@ function renderAdminModal() {
 
   if (activePlayersList.length > 0) {
     adminPlayersList.innerHTML = activePlayersList
-      .map(p => `• <strong>${p.pseudo}</strong> (${p.id === myPresenceId ? 'toi' : 'en ligne'})`)
+      .map(p => `• <strong>${p.pseudo}</strong> <span style="color:#00f2ff;">(${p.id === myPresenceId ? 'toi' : 'en ligne'})</span>`)
       .join('<br>');
   } else {
     adminPlayersList.textContent = '1 joueur actif (toi)';
@@ -730,31 +780,31 @@ const STAGES = [
 const COMP_STAGE_INDEX = STAGES.findIndex(s => s.id === 'COMPETITION');
 
 const SKINS = [
-  { id: 'CARRE_CYBER',   name: 'CARRÉ CYBER',       xpReq: 0,     exclusive: false, color: '#00f2ff', accent: '#ffffff', trail: 'rgba(0, 242, 255, 0.32)' },
-  { id: 'ORBE_PLASMA',   name: 'ORBE PLASMA',       xpReq: 500,   exclusive: false, color: '#00ff88', accent: '#ccffea', trail: 'rgba(0, 255, 136, 0.32)' },
-  { id: 'FLECHE_SUP',    name: 'FLÈCHE SUPERSONIC', xpReq: 1200,  exclusive: false, color: '#ff2666', accent: '#ffd6e2', trail: 'rgba(255, 38, 102, 0.32)' },
-  { id: 'CRISTAL_PRISM', name: 'CRISTAL PRISME',    xpReq: 2200,  exclusive: false, color: '#38b6ff', accent: '#ffffff', trail: 'rgba(56, 182, 255, 0.34)' },
-  { id: 'SHURIKEN',      name: 'ÉTOILE NINJA',      xpReq: 3500,  exclusive: false, color: '#b366ff', accent: '#f0e0ff', trail: 'rgba(179, 102, 255, 0.35)' },
-  { id: 'TRIDENT',       name: 'TRIDENT NÉON',      xpReq: 5000,  exclusive: false, color: '#ff00aa', accent: '#ffe6f7', trail: 'rgba(255, 0, 170, 0.35)' },
-  { id: 'TITAN_HEX',     name: 'BOUCLIER TITAN',    xpReq: 7000,  exclusive: false, color: '#ffaa00', accent: '#ffffff', trail: 'rgba(255, 170, 0, 0.35)' },
-  { id: 'COURONNE',      name: 'COURONNE ROYALE',   xpReq: 9500,  exclusive: false, color: '#ffd900', accent: '#ffffff', trail: 'rgba(255, 217, 0, 0.36)' },
-  { id: 'ECLIPSE',       name: 'ÉCLIPSE SOLAIRE',   xpReq: 12500, exclusive: false, color: '#ff5500', accent: '#ffd900', trail: 'rgba(255, 85, 0, 0.38)' },
-  { id: 'DRAGON_CYBER',  name: 'DRAGON CYBER',      xpReq: 16000, exclusive: false, color: '#00ff66', accent: '#ff2666', trail: 'rgba(0, 255, 102, 0.38)' },
-  { id: 'PHENIX',        name: 'PHÉNIX OMEGA',      xpReq: 20000, exclusive: false, color: '#ff7700', accent: '#00f2ff', trail: 'rgba(255, 119, 0, 0.40)' },
-  { id: 'DIEU_COSMIQUE', name: 'DIEU COSMIQUE',     xpReq: 25000, exclusive: false, color: '#ffffff', accent: '#00f2ff', trail: 'rgba(255, 255, 255, 0.42)' },
-  { id: 'EMPEREUR_VIP',  name: 'EMPÉREUR VIP 👑',   xpReq: 0,     exclusive: true,  shopLabel: 'Pass VIP (4,99 €)',    color: '#ffd900', accent: '#ff2666', trail: 'rgba(255, 217, 0, 0.45)' },
-  { id: 'TROU_NOIR',     name: 'TROU NOIR 🌌',      xpReq: 0,     exclusive: true,  shopLabel: 'Boutique (2,99 €)',    color: '#b366ff', accent: '#00f2ff', trail: 'rgba(179, 102, 255, 0.45)' },
-  { id: 'ZEUS_FOUDRE',   name: 'ZEUS FOUDRE ⚡',    xpReq: 0,     exclusive: true,  shopLabel: 'Boutique (3,49 €)',    color: '#00f2ff', accent: '#ffd900', trail: 'rgba(0, 242, 255, 0.45)' },
+  { id: 'CARRE_CYBER',   name: 'CARRÉ CYBER',       xpReq: 0,     exclusive: false, color: '#00f2ff', accent: '#ffffff', trail: 'rgba(0, 242, 255, 0.35)' },
+  { id: 'ORBE_PLASMA',   name: 'ORBE PLASMA',       xpReq: 500,   exclusive: false, color: '#00ff88', accent: '#ccffea', trail: 'rgba(0, 255, 136, 0.35)' },
+  { id: 'FLECHE_SUP',    name: 'FLÈCHE SUPERSONIC', xpReq: 1200,  exclusive: false, color: '#ff2666', accent: '#ffd6e2', trail: 'rgba(255, 38, 102, 0.35)' },
+  { id: 'CRISTAL_PRISM', name: 'CRISTAL PRISME',    xpReq: 2200,  exclusive: false, color: '#38b6ff', accent: '#ffffff', trail: 'rgba(56, 182, 255, 0.36)' },
+  { id: 'SHURIKEN',      name: 'ÉTOILE NINJA',      xpReq: 3500,  exclusive: false, color: '#b366ff', accent: '#f0e0ff', trail: 'rgba(179, 102, 255, 0.38)' },
+  { id: 'TRIDENT',       name: 'TRIDENT NÉON',      xpReq: 5000,  exclusive: false, color: '#ff00aa', accent: '#ffe6f7', trail: 'rgba(255, 0, 170, 0.38)' },
+  { id: 'TITAN_HEX',     name: 'BOUCLIER TITAN',    xpReq: 7000,  exclusive: false, color: '#ffaa00', accent: '#ffffff', trail: 'rgba(255, 170, 0, 0.38)' },
+  { id: 'COURONNE',      name: 'COURONNE ROYALE',   xpReq: 9500,  exclusive: false, color: '#ffd900', accent: '#ffffff', trail: 'rgba(255, 217, 0, 0.40)' },
+  { id: 'ECLIPSE',       name: 'ÉCLIPSE SOLAIRE',   xpReq: 12500, exclusive: false, color: '#ff5500', accent: '#ffd900', trail: 'rgba(255, 85, 0, 0.40)' },
+  { id: 'DRAGON_CYBER',  name: 'DRAGON CYBER',      xpReq: 16000, exclusive: false, color: '#00ff66', accent: '#ff2666', trail: 'rgba(0, 255, 102, 0.40)' },
+  { id: 'PHENIX',        name: 'PHÉNIX OMEGA',      xpReq: 20000, exclusive: false, color: '#ff7700', accent: '#00f2ff', trail: 'rgba(255, 119, 0, 0.42)' },
+  { id: 'DIEU_COSMIQUE', name: 'DIEU COSMIQUE',     xpReq: 25000, exclusive: false, color: '#ffffff', accent: '#00f2ff', trail: 'rgba(255, 255, 255, 0.44)' },
+  { id: 'EMPEREUR_VIP',  name: 'EMPÉREUR VIP 👑',   xpReq: 0,     exclusive: true,  shopLabel: 'Pass VIP (4,99 €)',    color: '#ffd900', accent: '#ff2666', trail: 'rgba(255, 217, 0, 0.46)' },
+  { id: 'TROU_NOIR',     name: 'TROU NOIR 🌌',      xpReq: 0,     exclusive: true,  shopLabel: 'Boutique (2,99 €)',    color: '#b366ff', accent: '#00f2ff', trail: 'rgba(179, 102, 255, 0.46)' },
+  { id: 'ZEUS_FOUDRE',   name: 'ZEUS FOUDRE ⚡',    xpReq: 0,     exclusive: true,  shopLabel: 'Boutique (3,49 €)',    color: '#00f2ff', accent: '#ffd900', trail: 'rgba(0, 242, 255, 0.46)' },
   { id: 'LEVIATHAN_OR',  name: 'LÉVIATHAN OR 🐲',   xpReq: 0,     exclusive: true,  shopLabel: 'Boutique (3,99 €)',    color: '#ffaa00', accent: '#ffffff', trail: 'rgba(255, 170, 0, 0.48)' }
 ];
 
 const THEMES = [
-  { name: 'VIOLET CYBER',   bg: '#0d071f', wall: '#1f1447', neon: '#8c33ff', grid: 'rgba(140, 51, 255, 0.18)' },
-  { name: 'ROUGE CRIMSON',  bg: '#1a0612', wall: '#3b0d26', neon: '#ff2666', grid: 'rgba(255, 38, 102, 0.18)' },
-  { name: 'VERT MATRIX',    bg: '#041a14', wall: '#0a382b', neon: '#00ff88', grid: 'rgba(0, 255, 136, 0.18)' },
-  { name: 'OR SOLAIRE',     bg: '#1a1204', wall: '#3b280a', neon: '#ffaa00', grid: 'rgba(255, 170, 0, 0.18)' },
-  { name: 'BLEU ABYSSE',    bg: '#051324', wall: '#0d2b4d', neon: '#00f2ff', grid: 'rgba(0, 242, 255, 0.18)' },
-  { name: 'ROSE SYNTHWAVE', bg: '#1d0624', wall: '#420d52', neon: '#ff44cc', grid: 'rgba(255, 68, 204, 0.18)' }
+  { name: 'VIOLET CYBER',   bgTop: '#070314', bgBot: '#190a42', wall: '#160d36', neon: '#8c33ff', grid: 'rgba(140, 51, 255, 0.22)' },
+  { name: 'ROUGE CRIMSON',  bgTop: '#12030b', bgBot: '#380920', wall: '#2b091b', neon: '#ff2666', grid: 'rgba(255, 38, 102, 0.22)' },
+  { name: 'VERT MATRIX',    bgTop: '#02120d', bgBot: '#083628', wall: '#07291f', neon: '#00ff88', grid: 'rgba(0, 255, 136, 0.22)' },
+  { name: 'OR SOLAIRE',     bgTop: '#140c02', bgBot: '#382206', wall: '#2b1b06', neon: '#ffaa00', grid: 'rgba(255, 170, 0, 0.22)' },
+  { name: 'BLEU ABYSSE',    bgTop: '#030c1a', bgBot: '#092447', wall: '#091f3b', neon: '#00f2ff', grid: 'rgba(0, 242, 255, 0.22)' },
+  { name: 'ROSE SYNTHWAVE', bgTop: '#14031a', bgBot: '#3b094a', wall: '#2e083b', neon: '#ff44cc', grid: 'rgba(255, 68, 204, 0.22)' }
 ];
 
 let totalXP = parseInt(localStorage.getItem('cyber_dash_xp_v2') || '0', 10);
@@ -1191,7 +1241,7 @@ function pressInput() {
   if (state === 'JEU' && !isFlying) {
     const activeSkin = getActiveSkin();
     player.inverted = !player.inverted;
-    spawnParticles(player.x + player.size / 2, player.y + player.size / 2, activeSkin.color, 10);
+    spawnParticles(player.x + player.size / 2, player.y + player.size / 2, activeSkin.color, 12);
     playTone(player.inverted ? 350 : 600, player.inverted ? 750 : 280, 0.12, 'sine', 0.12);
   }
 }
@@ -1478,7 +1528,7 @@ function update() {
     colorFlashAlpha = 0.42;
     const t = THEMES[currentThemeIndex];
     gameWrapper.style.borderColor = t.neon;
-    gameWrapper.style.boxShadow = `0 0 28px ${t.neon}80`;
+    gameWrapper.style.boxShadow = `0 0 36px ${t.neon}80`;
     playTone(440, 660, 0.14, 'sine', 0.08);
     if (state === 'JEU' && modeBannerTimer <= 0) {
       modeBannerText = `🎨 COULEUR : ${t.name} !`;
@@ -1499,6 +1549,16 @@ function update() {
   if (modeBannerTimer > 0) modeBannerTimer--;
   if (turboTimer > 0) turboTimer--;
   if (magnetTimer > 0) magnetTimer--;
+
+  STARS.forEach(s => {
+    s.x -= activeSpeed * s.speedMult;
+    if (s.x < 0) s.x += canvas.width;
+  });
+
+  SKYLINE.forEach(b => {
+    b.x -= activeSpeed * 0.28;
+    if (b.x + b.w < 0) b.x += SKYLINE.length * 68;
+  });
 
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
@@ -1588,7 +1648,7 @@ function update() {
   }
 
   player.trail.push({ x: player.x, y: player.y });
-  if (player.trail.length > (turboTimer > 0 || isFlying ? 15 : 10)) player.trail.shift();
+  if (player.trail.length > (turboTimer > 0 || isFlying ? 16 : 11)) player.trail.shift();
   player.trail.forEach(t => t.x -= activeSpeed * 0.8);
 
   spawnTimer += activeSpeed;
@@ -1697,7 +1757,7 @@ function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = fa
   ctx.translate(cx, cy);
   if (isFlying && state === 'JEU' && !isLockedPreview) ctx.rotate(player.vy * 0.055);
 
-  ctx.shadowBlur = 14;
+  ctx.shadowBlur = 18;
   ctx.shadowColor = (turboTimer > 0 && state === 'JEU') ? '#ff9900' : skin.color;
 
   if (isFlying && !isLockedPreview) {
@@ -1720,9 +1780,10 @@ function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = fa
 
   ctx.fillStyle = skin.color;
   ctx.strokeStyle = skin.accent;
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = 2.4;
   if (skin.id === 'ORBE_PLASMA' || skin.id === 'TROU_NOIR') {
     ctx.beginPath(); ctx.arc(0, 0, dr * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, dr * 0.3, 0, Math.PI * 2); ctx.fill();
   } else if (skin.id === 'FLECHE_SUP' || skin.id === 'ZEUS_FOUDRE') {
     ctx.beginPath(); ctx.moveTo(dr * 1.05, 0); ctx.lineTo(-dr * 0.9, -dr * 0.85); ctx.lineTo(-dr * 0.45, 0); ctx.lineTo(-dr * 0.9, dr * 0.85); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (skin.id === 'CRISTAL_PRISM' || skin.id === 'EMPEREUR_VIP') {
@@ -1730,9 +1791,10 @@ function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = fa
     ctx.beginPath(); ctx.moveTo(0, -dr * 1.05); ctx.lineTo(dr * 0.85, 0); ctx.lineTo(0, dr * 1.05); ctx.lineTo(-dr * 0.85, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else {
     ctx.fillRect(-dr, -dr, drawSize, drawSize); ctx.strokeRect(-dr, -dr, drawSize, drawSize);
-    ctx.shadowBlur = 0; ctx.fillStyle = '#0d071f';
+    ctx.shadowBlur = 0; ctx.fillStyle = '#070312';
     ctx.fillRect(-dr * 0.55, -dr * 0.45, dr * 0.35, dr * 0.35);
     ctx.fillRect(dr * 0.2, -dr * 0.45, dr * 0.35, dr * 0.35);
+    ctx.fillRect(-dr * 0.45, dr * 0.2, dr * 0.9, dr * 0.22);
   }
   ctx.restore();
 }
@@ -1741,6 +1803,8 @@ function drawPolygon(sides, cx, cy, radius, rotation, fill, stroke) {
   ctx.save();
   ctx.globalAlpha = 1.0;
   ctx.translate(cx, cy); ctx.rotate(rotation);
+  ctx.shadowBlur = 12;
+  ctx.shadowColor = fill;
   ctx.beginPath();
   for (let i = 0; i < sides; i++) {
     const a = (i * 2 * Math.PI) / sides;
@@ -1749,6 +1813,20 @@ function drawPolygon(sides, cx, cy, radius, rotation, fill, stroke) {
   }
   ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawGlassCard(x, y, w, h, borderColor) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(12, 7, 34, 0.82)';
+  ctx.strokeStyle = borderColor;
+  ctx.lineWidth = 2;
+  ctx.shadowBlur = 24;
+  ctx.shadowColor = borderColor;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 16);
+  ctx.fill();
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -1762,10 +1840,39 @@ function draw() {
   ctx.globalAlpha = 1.0;
   if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
 
-  ctx.fillStyle = theme.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = theme.grid; ctx.lineWidth = 1;
+  // 1. Fond dégradé profond + étoiles scintillantes
+  const bgGrad = ctx.createLinearGradient(0, CEIL_Y, 0, FLOOR_Y);
+  bgGrad.addColorStop(0, theme.bgTop);
+  bgGrad.addColorStop(0.5, theme.bgBot);
+  bgGrad.addColorStop(1, theme.bgTop);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  STARS.forEach(s => {
+    const alpha = 0.35 + 0.55 * Math.abs(Math.sin(globalAngle * 0.4 + s.phase));
+    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 2. Skyline cyberpunk en arrière-plan
+  SKYLINE.forEach(b => {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+    ctx.fillRect(b.x, FLOOR_Y - b.h, b.w, b.h);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(b.x, FLOOR_Y - b.h, b.w, b.h);
+  });
+
+  // 3. Grille néon
+  ctx.strokeStyle = theme.grid;
+  ctx.lineWidth = 1;
   for (let gx = gridX; gx < canvas.width; gx += 60) {
     ctx.beginPath(); ctx.moveTo(gx, CEIL_Y); ctx.lineTo(gx, FLOOR_Y); ctx.stroke();
+  }
+  for (let gy = CEIL_Y + 80; gy < FLOOR_Y; gy += 80) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
   }
 
   if (colorFlashAlpha > 0) {
@@ -1773,20 +1880,31 @@ function draw() {
     ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y); ctx.globalAlpha = 1.0;
   }
 
+  // 4. Sol et plafond avec bordure lumineuse
   ctx.fillStyle = theme.wall;
   ctx.fillRect(0, 0, canvas.width, CEIL_Y);
   ctx.fillRect(0, FLOOR_Y, canvas.width, WALL_H);
 
-  ctx.strokeStyle = isFlying && state === 'JEU' ? '#ff44cc' : theme.neon; ctx.lineWidth = 3;
+  ctx.save();
+  const railColor = isFlying && state === 'JEU' ? '#ff44cc' : theme.neon;
+  ctx.strokeStyle = railColor;
+  ctx.shadowBlur = 14;
+  ctx.shadowColor = railColor;
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
   ctx.moveTo(0, CEIL_Y); ctx.lineTo(canvas.width, CEIL_Y);
   ctx.moveTo(0, FLOOR_Y); ctx.lineTo(canvas.width, FLOOR_Y);
   ctx.stroke();
+  ctx.restore();
 
   modePortals.forEach(mp => {
     ctx.save();
     ctx.globalAlpha = 1.0;
-    ctx.strokeStyle = mp.targetFlying ? '#ff44cc' : '#00f2ff'; ctx.lineWidth = 3.5;
+    const pCol = mp.targetFlying ? '#ff44cc' : '#00f2ff';
+    ctx.shadowBlur = 16;
+    ctx.shadowColor = pCol;
+    ctx.strokeStyle = pCol;
+    ctx.lineWidth = 3.5;
     ctx.strokeRect(mp.x + 10, CEIL_Y + 6, mp.w - 20, FLOOR_Y - CEIL_Y - 12);
     ctx.restore();
   });
@@ -1800,6 +1918,8 @@ function draw() {
 
   turboPads.forEach(pad => {
     ctx.save(); ctx.globalAlpha = 1.0;
+    ctx.shadowBlur = pad.used ? 0 : 12;
+    ctx.shadowColor = '#ff9900';
     ctx.fillStyle = pad.used ? '#554422' : '#ff9900';
     ctx.fillRect(pad.x, pad.y, pad.w, pad.h);
     ctx.restore();
@@ -1808,8 +1928,10 @@ function draw() {
   if (state === 'JEU' || state === 'VICTORY') {
     player.trail.forEach((t, idx) => {
       ctx.fillStyle = activeSkin.trail;
-      ctx.globalAlpha = (idx / player.trail.length) * 0.35;
-      ctx.beginPath(); ctx.arc(t.x + player.size / 2, t.y + player.size / 2, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = (idx / player.trail.length) * 0.42;
+      ctx.beginPath();
+      ctx.arc(t.x + player.size / 2, t.y + player.size / 2, 16 * (idx / player.trail.length) + 4, 0, Math.PI * 2);
+      ctx.fill();
     });
     ctx.globalAlpha = 1.0;
     drawStyledSkin(activeSkin, player.x, player.y, player.size, player.inverted, false);
@@ -1819,13 +1941,21 @@ function draw() {
     }
   }
 
+  // 5. Obstacles avec relief 3D et couleurs néon
   ctx.globalAlpha = 1.0;
   obstacles.forEach(obs => {
     const x = Number(obs.x) || 0, w = Number(obs.w) || 48, y = Number(obs.y) || (FLOOR_Y - 48), h = Number(obs.h) || 48;
     ctx.save();
     ctx.globalAlpha = 1.0;
     if (obs.type === 'SPIKE') {
-      ctx.fillStyle = '#ff2666'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+      const sGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      sGrad.addColorStop(0, '#ff4d88');
+      sGrad.addColorStop(1, '#b3003b');
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#ff2666';
+      ctx.fillStyle = sGrad;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
       ctx.beginPath();
       if (obs.onTop) { ctx.moveTo(x + w / 2, y + h); ctx.lineTo(x + w, y); ctx.lineTo(x, y); }
       else { ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); }
@@ -1840,16 +1970,26 @@ function draw() {
       ctx.fillRect(x, y, w, h);
       ctx.strokeRect(x, y, w, h);
     } else if (obs.type === 'MINE') {
-      ctx.fillStyle = '#ff2666'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = '#ff2666';
+      ctx.fillStyle = '#ff2666';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.42, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
+    } else if (obs.type === 'LASER') {
+      ctx.shadowBlur = 18;
+      ctx.shadowColor = '#ff0055';
+      ctx.fillStyle = '#ff0055';
+      ctx.fillRect(x + 4, y, w - 8, h);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x + 9, y, w - 18, h);
     } else {
-      // Bloc avec remplissage dégradé néon bien visible
       const bGrad = ctx.createLinearGradient(x, y, x + w, y + h);
       bGrad.addColorStop(0, '#00b4d8');
       bGrad.addColorStop(0.5, '#7209b7');
       bGrad.addColorStop(1, '#f72585');
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 12;
       ctx.shadowColor = '#00f2ff';
       ctx.fillStyle = bGrad;
       ctx.fillRect(x, y, w, h);
@@ -1859,7 +1999,7 @@ function draw() {
       ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
       ctx.strokeStyle = '#00f2ff';
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(x + 7, y + 7, w - 14, h - 14);
+      ctx.strokeRect(x + 8, y + 8, w - 16, h - 16);
     }
     ctx.restore();
   });
@@ -1867,6 +2007,7 @@ function draw() {
   crystals.forEach(c => drawPolygon(6, c.x, c.y, c.r, globalAngle, '#ffd900', '#ffffff'));
   shields.forEach(s => {
     ctx.save(); ctx.globalAlpha = 1.0;
+    ctx.shadowBlur = 10; ctx.shadowColor = '#00f2ff';
     ctx.strokeStyle = '#00f2ff'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
@@ -1877,63 +2018,67 @@ function draw() {
   ctx.globalAlpha = 1.0;
 
   if (modeBannerTimer > 0 && state === 'JEU') {
-    ctx.fillStyle = 'rgba(13, 7, 31, 0.88)'; ctx.strokeStyle = isFlying ? '#ff44cc' : theme.neon; ctx.lineWidth = 2;
-    ctx.fillRect(canvas.width / 2 - 270, CEIL_Y + 12, 540, 36); ctx.strokeRect(canvas.width / 2 - 270, CEIL_Y + 12, 540, 36);
-    ctx.textAlign = 'center'; ctx.font = 'bold 15px Segoe UI, sans-serif'; ctx.fillStyle = isFlying ? '#ff44cc' : theme.neon;
-    ctx.fillText(modeBannerText, canvas.width / 2, CEIL_Y + 35);
+    drawGlassCard(canvas.width / 2 - 280, CEIL_Y + 12, 560, 38, isFlying ? '#ff44cc' : theme.neon);
+    ctx.textAlign = 'center'; ctx.font = 'bold 14px Orbitron, sans-serif'; ctx.fillStyle = isFlying ? '#ff66d9' : '#ffffff';
+    ctx.fillText(modeBannerText, canvas.width / 2, CEIL_Y + 36);
   }
 
-  ctx.textAlign = 'left'; ctx.font = 'bold 17px Segoe UI, sans-serif'; ctx.fillStyle = '#ffffff';
-  ctx.fillText(`SCORE : ${getCurrentScore()}`, 14, 38);
-  ctx.fillStyle = '#ffd900'; ctx.font = 'bold 13px Segoe UI, sans-serif';
-  ctx.fillText(isVIP ? '👑 VIP ×2' : `⚡ ${totalXP} XP`, 132, 38);
+  // 6. HUD supérieur moderne
+  ctx.textAlign = 'left'; ctx.font = 'bold 15px Orbitron, sans-serif'; ctx.fillStyle = '#ffffff';
+  ctx.fillText(`SCORE ${getCurrentScore()}`, 14, 38);
+  ctx.fillStyle = '#ffd900'; ctx.font = 'bold 12px Orbitron, sans-serif';
+  ctx.fillText(isVIP ? '👑 VIP ×2' : `⚡ ${totalXP} XP`, 155, 38);
   ctx.fillStyle = '#00ff88';
-  ctx.fillText(`👥 ${realOnlineCount} en ligne`, 212, 38);
+  ctx.fillText(`👥 ${realOnlineCount} LIVE`, 245, 38);
   ctx.fillStyle = theme.neon;
-  ctx.fillText(`🎨 ${secondsToNextColor}s`, 312, 38);
+  ctx.fillText(`🎨 ${secondsToNextColor}s`, 335, 38);
 
   const pct = getProgressPercent();
   if (state === 'JEU' && pct !== null) {
-    const barW = 86, barH = 12, barX = 368, barY = 27;
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)'; ctx.fillRect(barX, barY, barW, barH);
+    const barW = 84, barH = 11, barX = 390, barY = 28;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)'; ctx.fillRect(barX, barY, barW, barH);
     ctx.strokeStyle = stg.color; ctx.lineWidth = 1.5; ctx.strokeRect(barX, barY, barW, barH);
     ctx.fillStyle = stg.color; ctx.fillRect(barX + 2, barY + 2, (barW - 4) * (pct / 100), barH - 4);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12.5px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11.5px Orbitron, sans-serif';
     ctx.fillText(`${pct}%`, barX + barW + 8, 37);
   }
 
+  // 7. Cartes d'accueil, Crash et Victoire
   if (state !== 'JEU') {
-    ctx.fillStyle = 'rgba(13, 7, 31, 0.78)'; ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
+    ctx.fillStyle = 'rgba(5, 2, 16, 0.72)'; ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
     if (state === 'MENU') {
-      drawStyledSkin(previewSkin, canvas.width / 2 - 28, 84, 56, false, !isSkinUnlocked(previewSkin));
-      ctx.textAlign = 'center'; ctx.font = 'bold 44px Segoe UI, sans-serif'; ctx.fillStyle = '#00f2ff';
-      ctx.fillText('CYBER DASH', canvas.width / 2, 212);
-      ctx.font = 'bold 19px Segoe UI, sans-serif'; ctx.fillStyle = stg.color;
-      ctx.fillText(`${stg.icon} ${stg.label}`, canvas.width / 2, 248);
-      ctx.font = '15.5px Segoe UI, sans-serif'; ctx.fillStyle = '#ffffff';
-      ctx.fillText(stg.desc, canvas.width / 2, 280);
-      ctx.font = 'bold 17px Segoe UI, sans-serif'; ctx.fillStyle = '#ffd900';
-      ctx.fillText(`RECORD : ${records[stg.id] || 0}  •  PARTIES : ${totalRunsPlayed}  •  👥 ${realOnlineCount} EN LIGNE`, canvas.width / 2, 335);
-      ctx.font = 'bold 22px Segoe UI, sans-serif'; ctx.fillStyle = '#00ff88';
-      ctx.fillText('▶ TOUCHE L’ÉCRAN / ESPACE POUR JOUER', canvas.width / 2, 395);
+      drawGlassCard(canvas.width / 2 - 330, CEIL_Y + 24, 660, FLOOR_Y - CEIL_Y - 48, stg.color);
+      drawStyledSkin(previewSkin, canvas.width / 2 - 28, CEIL_Y + 42, 56, false, !isSkinUnlocked(previewSkin));
+      ctx.textAlign = 'center'; ctx.font = '900 40px Orbitron, sans-serif'; ctx.fillStyle = '#00f2ff';
+      ctx.fillText('CYBER DASH', canvas.width / 2, CEIL_Y + 148);
+      ctx.font = 'bold 17px Orbitron, sans-serif'; ctx.fillStyle = stg.color;
+      ctx.fillText(`${stg.icon} ${stg.label}`, canvas.width / 2, CEIL_Y + 182);
+      ctx.font = '600 15.5px Rajdhani, sans-serif'; ctx.fillStyle = '#e2dcff';
+      ctx.fillText(stg.desc, canvas.width / 2, CEIL_Y + 212);
+      ctx.font = 'bold 14.5px Orbitron, sans-serif'; ctx.fillStyle = '#ffd900';
+      ctx.fillText(`RECORD ${records[stg.id] || 0}  •  PARTIES ${totalRunsPlayed}  •  👥 ${realOnlineCount} EN LIGNE`, canvas.width / 2, CEIL_Y + 258);
+      ctx.font = '800 18px Orbitron, sans-serif'; ctx.fillStyle = '#00ff88';
+      ctx.fillText('▶ TOUCHE L’ÉCRAN / ESPACE POUR JOUER', canvas.width / 2, CEIL_Y + 312);
     } else if (state === 'GAMEOVER') {
-      ctx.textAlign = 'center'; ctx.font = 'bold 44px Segoe UI, sans-serif'; ctx.fillStyle = '#ff2666';
-      ctx.fillText('CRASH !', canvas.width / 2, 180);
-      ctx.font = 'bold 23px Segoe UI, sans-serif'; ctx.fillStyle = '#ffffff';
-      ctx.fillText(`Score : ${getCurrentScore()}   |   Record : ${records[stg.id] || 0}`, canvas.width / 2, 240);
-      ctx.font = 'bold 20px Segoe UI, sans-serif'; ctx.fillStyle = '#ffd900';
-      ctx.fillText(`⚡ +${lastEarnedXP} XP gagnés — Total : ${totalXP} XP`, canvas.width / 2, 288);
-      ctx.font = 'bold 22px Segoe UI, sans-serif'; ctx.fillStyle = '#00f2ff';
-      ctx.fillText('↻ TOUCHE / ESPACE POUR RÉESSAYER', canvas.width / 2, 385);
+      drawGlassCard(canvas.width / 2 - 290, CEIL_Y + 55, 580, FLOOR_Y - CEIL_Y - 110, '#ff2666');
+      ctx.textAlign = 'center'; ctx.font = '900 40px Orbitron, sans-serif'; ctx.fillStyle = '#ff2666';
+      ctx.fillText('CRASH !', canvas.width / 2, CEIL_Y + 125);
+      ctx.font = 'bold 20px Orbitron, sans-serif'; ctx.fillStyle = '#ffffff';
+      ctx.fillText(`SCORE ${getCurrentScore()}  |  RECORD ${records[stg.id] || 0}`, canvas.width / 2, CEIL_Y + 178);
+      ctx.font = 'bold 17px Orbitron, sans-serif'; ctx.fillStyle = '#ffd900';
+      ctx.fillText(`⚡ +${lastEarnedXP} XP  •  TOTAL ${totalXP} XP`, canvas.width / 2, CEIL_Y + 218);
+      ctx.font = '800 17px Orbitron, sans-serif'; ctx.fillStyle = '#00f2ff';
+      ctx.fillText('↻ TOUCHE / ESPACE POUR RÉESSAYER', canvas.width / 2, CEIL_Y + 278);
     } else if (state === 'VICTORY') {
-      ctx.textAlign = 'center'; ctx.font = 'bold 44px Segoe UI, sans-serif'; ctx.fillStyle = '#00ff88';
-      ctx.fillText('🏆 ÉTAPE TERMINÉE ! 100%', canvas.width / 2, 180);
-      ctx.font = 'bold 23px Segoe UI, sans-serif'; ctx.fillStyle = '#ffffff';
-      ctx.fillText(`Score Final : ${getCurrentScore()}   |   Record : ${records[stg.id] || 0}`, canvas.width / 2, 240);
-      ctx.font = 'bold 20px Segoe UI, sans-serif'; ctx.fillStyle = '#ffd900';
-      ctx.fillText(`⚡ +${lastEarnedXP} XP GAGNÉS ! (Total : ${totalXP} XP)`, canvas.width / 2, 288);
-      ctx.font = 'bold 21px Segoe UI, sans-serif'; ctx.fillStyle = '#00f2ff';
-      ctx.fillText('▶ TOUCHE POUR PASSER À LA SUITE', canvas.width / 2, 385);
+      drawGlassCard(canvas.width / 2 - 300, CEIL_Y + 55, 600, FLOOR_Y - CEIL_Y - 110, '#00ff88');
+      ctx.textAlign = 'center'; ctx.font = '900 34px Orbitron, sans-serif'; ctx.fillStyle = '#00ff88';
+      ctx.fillText('🏆 ÉTAPE TERMINÉE !', canvas.width / 2, CEIL_Y + 125);
+      ctx.font = 'bold 20px Orbitron, sans-serif'; ctx.fillStyle = '#ffffff';
+      ctx.fillText(`SCORE ${getCurrentScore()}  |  RECORD ${records[stg.id] || 0}`, canvas.width / 2, CEIL_Y + 178);
+      ctx.font = 'bold 17px Orbitron, sans-serif'; ctx.fillStyle = '#ffd900';
+      ctx.fillText(`⚡ +${lastEarnedXP} XP  •  TOTAL ${totalXP} XP`, canvas.width / 2, CEIL_Y + 218);
+      ctx.font = '800 17px Orbitron, sans-serif'; ctx.fillStyle = '#00f2ff';
+      ctx.fillText('▶ TOUCHE POUR PASSER À LA SUITE', canvas.width / 2, CEIL_Y + 278);
     }
   }
   ctx.restore();
