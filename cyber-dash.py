@@ -42,7 +42,7 @@ st.markdown(
 )
 
 # ==============================================================================
-# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — PICS MODERNES + LIVE FIREBASE)
+# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — PORTAIL FLYING MODERNE + LIVE)
 # ==============================================================================
 GAME_HTML = """
 <!DOCTYPE html>
@@ -2142,6 +2142,67 @@ function drawPolygon(sides, cx, cy, radius, rotation, fill, stroke) {
   ctx.restore();
 }
 
+function drawModernModePortal(mp) {
+  const x = mp.x;
+  const w = mp.w;
+  const h = FLOOR_Y - CEIL_Y;
+  const isFly = mp.targetFlying;
+  const primary = isFly ? '#ff44cc' : '#00f2ff';
+  const secondary = isFly ? '#ffd900' : '#8c33ff';
+  const label = isFly ? '🚀 FLYING' : '⚡ GRAVITY';
+
+  ctx.save();
+  ctx.globalAlpha = 1.0;
+
+  // Halo dégradé horizontal
+  const aura = ctx.createLinearGradient(x - 14, CEIL_Y, x + w + 14, CEIL_Y);
+  aura.addColorStop(0, 'rgba(0,0,0,0)');
+  aura.addColorStop(0.5, isFly ? 'rgba(255, 68, 204, 0.36)' : 'rgba(0, 242, 255, 0.36)');
+  aura.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = aura;
+  ctx.fillRect(x - 14, CEIL_Y, w + 28, h);
+
+  // Cadre néon arrondi avec dégradé vertical
+  const frameGrad = ctx.createLinearGradient(x + 8, CEIL_Y, x + w - 8, FLOOR_Y);
+  frameGrad.addColorStop(0, primary);
+  frameGrad.addColorStop(0.5, '#ffffff');
+  frameGrad.addColorStop(1, secondary);
+
+  ctx.shadowBlur = 18;
+  ctx.shadowColor = primary;
+  ctx.strokeStyle = frameGrad;
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.roundRect(x + 10, CEIL_Y + 6, w - 20, h - 12, 12);
+  ctx.stroke();
+
+  // Ondes énergétiques animées à l'intérieur du portail
+  ctx.shadowBlur = 0;
+  const waveStep = 28;
+  const offset = (globalAngle * 14) % waveStep;
+  ctx.strokeStyle = isFly ? 'rgba(255, 217, 0, 0.55)' : 'rgba(0, 242, 255, 0.55)';
+  ctx.lineWidth = 2;
+  for (let wy = CEIL_Y + 18 + offset; wy < FLOOR_Y - 18; wy += waveStep) {
+    ctx.beginPath();
+    ctx.moveTo(x + 16, wy);
+    ctx.lineTo(x + w / 2, wy + 7);
+    ctx.lineTo(x + w - 16, wy);
+    ctx.stroke();
+  }
+
+  // Badge vertical lumineux
+  ctx.translate(x - 12, CEIL_Y + h / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.shadowBlur = 12;
+  ctx.shadowColor = primary;
+  ctx.font = '800 14px Orbitron, sans-serif';
+  ctx.fillStyle = primary;
+  ctx.textAlign = 'center';
+  ctx.fillText(label, 0, 0);
+
+  ctx.restore();
+}
+
 function drawModernSpike(obs, x, y, w, h) {
   const cx = x + w / 2;
   const tipY = obs.onTop ? (y + h) : y;
@@ -2152,7 +2213,6 @@ function drawModernSpike(obs, x, y, w, h) {
   ctx.shadowBlur = 16;
   ctx.shadowColor = '#ff2666';
 
-  // Facette gauche (lumière néon corail / rose)
   const leftGrad = ctx.createLinearGradient(x, baseY, cx, tipY);
   leftGrad.addColorStop(0, '#ff1e56');
   leftGrad.addColorStop(0.6, '#ff4d8d');
@@ -2165,7 +2225,6 @@ function drawModernSpike(obs, x, y, w, h) {
   ctx.closePath();
   ctx.fill();
 
-  // Facette droite (profondeur magenta / violet foncé)
   const rightGrad = ctx.createLinearGradient(x + w, baseY, cx, tipY);
   rightGrad.addColorStop(0, '#4a0836');
   rightGrad.addColorStop(0.55, '#b5175c');
@@ -2178,7 +2237,6 @@ function drawModernSpike(obs, x, y, w, h) {
   ctx.closePath();
   ctx.fill();
 
-  // Arête centrale brillante et noyau lumineux
   ctx.shadowBlur = 0;
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
   ctx.lineWidth = 1.5;
@@ -2192,7 +2250,6 @@ function drawModernSpike(obs, x, y, w, h) {
   ctx.arc(cx, baseY + (obs.onTop ? 7 : -7), 3.2, 0, Math.PI * 2);
   ctx.fill();
 
-  // Contour extérieur net
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
@@ -2402,17 +2459,7 @@ function draw() {
   ctx.stroke();
   ctx.restore();
 
-  modePortals.forEach(mp => {
-    ctx.save();
-    ctx.globalAlpha = 1.0;
-    const pCol = mp.targetFlying ? '#ff44cc' : '#00f2ff';
-    ctx.shadowBlur = 16;
-    ctx.shadowColor = pCol;
-    ctx.strokeStyle = pCol;
-    ctx.lineWidth = 3.5;
-    ctx.strokeRect(mp.x + 10, CEIL_Y + 6, mp.w - 20, FLOOR_Y - CEIL_Y - 12);
-    ctx.restore();
-  });
+  modePortals.forEach(mp => drawModernModePortal(mp));
 
   if (finishPortal) {
     drawModernFinishPortal(finishPortal);
