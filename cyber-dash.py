@@ -42,7 +42,7 @@ st.markdown(
 )
 
 # ==============================================================================
-# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — DESIGN MODERNE + FIREBASE LIVE)
+# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — DESIGN MODERNE + 16 SKINS + LIVE)
 # ==============================================================================
 GAME_HTML = """
 <!DOCTYPE html>
@@ -563,7 +563,6 @@ function ensureGameFocus() {
 window.addEventListener('load', ensureGameFocus);
 setTimeout(ensureGameFocus, 150);
 
-// Étoiles et skyline cyberpunk pour un décor multicouche moderne
 const STARS = Array.from({ length: 48 }, () => ({
   x: Math.random() * canvas.width,
   y: CEIL_Y + 10 + Math.random() * (FLOOR_Y - CEIL_Y - 20),
@@ -1747,6 +1746,9 @@ function update() {
   }
 }
 
+// =============================================================================
+// E. RENDU DES 16 SKINS DISTINCTS (CHACUN SA PROPRE FORME)
+// =============================================================================
 function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = false) {
   const cx = x + size / 2;
   const cy = y + size / 2;
@@ -1755,7 +1757,10 @@ function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = fa
   ctx.save();
   ctx.globalAlpha = isLockedPreview ? 0.45 : 1.0;
   ctx.translate(cx, cy);
-  if (isFlying && state === 'JEU' && !isLockedPreview) ctx.rotate(player.vy * 0.055);
+
+  if (isFlying && state === 'JEU' && !isLockedPreview) {
+    ctx.rotate(player.vy * 0.055);
+  }
 
   ctx.shadowBlur = 18;
   ctx.shadowColor = (turboTimer > 0 && state === 'JEU') ? '#ff9900' : skin.color;
@@ -1778,24 +1783,348 @@ function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = fa
   const dr = drawSize / 2;
   if (isFlying && !isLockedPreview) ctx.translate(0, -r * 0.15);
 
-  ctx.fillStyle = skin.color;
-  ctx.strokeStyle = skin.accent;
-  ctx.lineWidth = 2.4;
-  if (skin.id === 'ORBE_PLASMA' || skin.id === 'TROU_NOIR') {
-    ctx.beginPath(); ctx.arc(0, 0, dr * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, dr * 0.3, 0, Math.PI * 2); ctx.fill();
-  } else if (skin.id === 'FLECHE_SUP' || skin.id === 'ZEUS_FOUDRE') {
-    ctx.beginPath(); ctx.moveTo(dr * 1.05, 0); ctx.lineTo(-dr * 0.9, -dr * 0.85); ctx.lineTo(-dr * 0.45, 0); ctx.lineTo(-dr * 0.9, dr * 0.85); ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (skin.id === 'CRISTAL_PRISM' || skin.id === 'EMPEREUR_VIP') {
-    ctx.rotate(globalAngle * 0.9);
-    ctx.beginPath(); ctx.moveTo(0, -dr * 1.05); ctx.lineTo(dr * 0.85, 0); ctx.lineTo(0, dr * 1.05); ctx.lineTo(-dr * 0.85, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else {
-    ctx.fillRect(-dr, -dr, drawSize, drawSize); ctx.strokeRect(-dr, -dr, drawSize, drawSize);
-    ctx.shadowBlur = 0; ctx.fillStyle = '#070312';
+  if (skin.id === 'CARRE_CYBER') {
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.2;
+    ctx.fillRect(-dr, -dr, drawSize, drawSize);
+    ctx.strokeRect(-dr, -dr, drawSize, drawSize);
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#070312';
     ctx.fillRect(-dr * 0.55, -dr * 0.45, dr * 0.35, dr * 0.35);
     ctx.fillRect(dr * 0.2, -dr * 0.45, dr * 0.35, dr * 0.35);
-    ctx.fillRect(-dr * 0.45, dr * 0.2, dr * 0.9, dr * 0.22);
+    ctx.fillRect(-dr * 0.55, dr * 0.2, dr * 1.1, dr * 0.28);
+
+  } else if (skin.id === 'ORBE_PLASMA') {
+    ctx.fillStyle = skin.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.72, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.32, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.rotate(globalAngle * 1.4);
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, dr * 1.05, dr * 0.42, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+  } else if (skin.id === 'FLECHE_SUP') {
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(dr * 1.05, 0);
+    ctx.lineTo(-dr * 0.9, -dr * 0.85);
+    ctx.lineTo(-dr * 0.45, 0);
+    ctx.lineTo(-dr * 0.9, dr * 0.85);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#00f2ff';
+    ctx.beginPath();
+    ctx.moveTo(dr * 0.35, 0);
+    ctx.lineTo(-dr * 0.25, -dr * 0.3);
+    ctx.lineTo(-dr * 0.25, dr * 0.3);
+    ctx.closePath();
+    ctx.fill();
+
+  } else if (skin.id === 'CRISTAL_PRISM') {
+    ctx.rotate(globalAngle * 0.9);
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -dr * 1.05);
+    ctx.lineTo(dr * 0.85, 0);
+    ctx.lineTo(0, dr * 1.05);
+    ctx.lineTo(-dr * 0.85, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.rotate(-globalAngle * 1.8);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(0, -dr * 0.5);
+    ctx.lineTo(dr * 0.5, 0);
+    ctx.lineTo(0, dr * 0.5);
+    ctx.lineTo(-dr * 0.5, 0);
+    ctx.closePath();
+    ctx.fill();
+
+  } else if (skin.id === 'SHURIKEN') {
+    ctx.rotate(globalAngle * (inverted && !isFlying ? -1.8 : 1.8));
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const spikes = 8;
+    for (let i = 0; i < spikes * 2; i++) {
+      const rad = (i % 2 === 0) ? dr * 1.05 : dr * 0.45;
+      const a = (i * Math.PI) / spikes;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#070312';
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (skin.id === 'TRIDENT') {
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-dr * 0.85, -dr * 0.75);
+    ctx.lineTo(dr * 0.75, -dr * 0.75);
+    ctx.lineTo(dr * 0.25, -dr * 0.35);
+    ctx.lineTo(dr * 1.1, 0);
+    ctx.lineTo(dr * 0.25, dr * 0.35);
+    ctx.lineTo(dr * 0.75, dr * 0.75);
+    ctx.lineTo(-dr * 0.85, dr * 0.75);
+    ctx.lineTo(-dr * 0.45, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+  } else if (skin.id === 'TITAN_HEX') {
+    ctx.fillStyle = '#1f1404';
+    ctx.strokeStyle = skin.color;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      const px = Math.cos(a) * dr * 0.98;
+      const py = Math.sin(a) * dr * 0.98;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = skin.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (skin.id === 'COURONNE') {
+    if (inverted && !isFlying) ctx.scale(1, -1);
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-dr * 0.95, dr * 0.75);
+    ctx.lineTo(-dr * 0.95, -dr * 0.55);
+    ctx.lineTo(-dr * 0.45, dr * 0.05);
+    ctx.lineTo(0, -dr * 0.85);
+    ctx.lineTo(dr * 0.45, dr * 0.05);
+    ctx.lineTo(dr * 0.95, -dr * 0.55);
+    ctx.lineTo(dr * 0.95, dr * 0.75);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#ff2666';
+    ctx.beginPath(); ctx.arc(0, dr * 0.32, dr * 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#00f2ff';
+    ctx.beginPath(); ctx.arc(-dr * 0.55, dr * 0.38, dr * 0.13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(dr * 0.55, dr * 0.38, dr * 0.13, 0, Math.PI * 2); ctx.fill();
+
+  } else if (skin.id === 'ECLIPSE') {
+    ctx.rotate(globalAngle * 1.2);
+    ctx.fillStyle = '#ff5500';
+    ctx.beginPath();
+    const rays = 12;
+    for (let i = 0; i < rays * 2; i++) {
+      const rad = (i % 2 === 0) ? dr * 1.08 : dr * 0.72;
+      const a = (i * Math.PI) / rays;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#070312';
+    ctx.strokeStyle = '#ffd900';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.58, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+  } else if (skin.id === 'DRAGON_CYBER') {
+    if (inverted && !isFlying) ctx.scale(1, -1);
+    ctx.fillStyle = '#00cc52';
+    ctx.strokeStyle = '#aaffcc';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(dr * 1.05, 0.15 * dr);
+    ctx.lineTo(dr * 0.2, -dr * 0.45);
+    ctx.lineTo(-dr * 0.85, -dr * 0.95);
+    ctx.lineTo(-dr * 0.55, -dr * 0.25);
+    ctx.lineTo(-dr * 0.95, dr * 0.15);
+    ctx.lineTo(-dr * 0.45, dr * 0.75);
+    ctx.lineTo(dr * 0.65, dr * 0.65);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = '#ff2666';
+    ctx.fillStyle = '#ff2666';
+    ctx.beginPath();
+    ctx.arc(dr * 0.25, -dr * 0.05, dr * 0.18, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (skin.id === 'PHENIX') {
+    const flap = Math.sin(globalAngle * 2.2) * 0.18;
+    ctx.fillStyle = '#ff2666';
+    ctx.strokeStyle = '#ffd900';
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(0, -dr * 0.2);
+    ctx.lineTo(-dr * 1.15, -dr * (0.95 + flap));
+    ctx.lineTo(-dr * 0.65, dr * 0.25);
+    ctx.lineTo(-dr * 1.0, dr * 0.85);
+    ctx.lineTo(0, dr * 0.45);
+    ctx.lineTo(dr * 1.0, dr * 0.85);
+    ctx.lineTo(dr * 0.65, dr * 0.25);
+    ctx.lineTo(dr * 1.15, -dr * (0.95 + flap));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#00f2ff';
+    ctx.beginPath();
+    ctx.moveTo(0, -dr * 0.75);
+    ctx.lineTo(dr * 0.42, 0);
+    ctx.lineTo(0, dr * 0.75);
+    ctx.lineTo(-dr * 0.42, 0);
+    ctx.closePath();
+    ctx.fill();
+
+  } else if (skin.id === 'DIEU_COSMIQUE') {
+    const hue = (globalAngle * 45) % 360;
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = `hsl(${hue}, 100%, 60%)`;
+
+    ctx.save();
+    ctx.rotate(globalAngle * 1.5);
+    ctx.strokeStyle = `hsl(${hue}, 100%, 65%)`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, dr * 1.12, dr * 0.45, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.rotate(Math.PI / 2);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, dr * 1.12, dr * 0.45, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const rad = (i % 2 === 0) ? dr * 0.85 : dr * 0.35;
+      const a = (i * Math.PI) / 4;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+  } else if (skin.id === 'EMPEREUR_VIP') {
+    ctx.rotate(globalAngle * 0.6);
+    ctx.strokeStyle = '#ffd900';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(-dr * 0.88, -dr * 0.88, drawSize * 0.88, drawSize * 0.88);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#ffd900';
+    ctx.fillRect(-dr * 0.68, -dr * 0.68, drawSize * 0.68, drawSize * 0.68);
+    ctx.fillStyle = '#ff2666';
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (skin.id === 'TROU_NOIR') {
+    ctx.rotate(-globalAngle * 2.2);
+    const grad = ctx.createRadialGradient(0, 0, dr * 0.2, 0, 0, dr * 1.15);
+    grad.addColorStop(0, '#000000');
+    grad.addColorStop(0.55, '#6a00ff');
+    grad.addColorStop(1, 'rgba(0, 242, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#00f2ff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, dr * 1.15, dr * 0.35, 0.3, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#05010d';
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.52, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (skin.id === 'ZEUS_FOUDRE') {
+    ctx.fillStyle = '#00f2ff';
+    ctx.strokeStyle = '#ffd900';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(dr * 0.25, -dr * 1.05);
+    ctx.lineTo(-dr * 0.65, dr * 0.1);
+    ctx.lineTo(-dr * 0.05, dr * 0.1);
+    ctx.lineTo(-dr * 0.25, dr * 1.05);
+    ctx.lineTo(dr * 0.65, -dr * 0.1);
+    ctx.lineTo(dr * 0.05, -dr * 0.1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+  } else if (skin.id === 'LEVIATHAN_OR') {
+    if (inverted && !isFlying) ctx.scale(1, -1);
+    ctx.fillStyle = '#ffd900';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(dr * 1.15, 0.1 * dr);
+    ctx.lineTo(dr * 0.25, -dr * 0.55);
+    ctx.lineTo(-dr * 0.95, -dr * 1.05);
+    ctx.lineTo(-dr * 0.55, -dr * 0.25);
+    ctx.lineTo(-dr * 1.05, dr * 0.2);
+    ctx.lineTo(-dr * 0.45, dr * 0.85);
+    ctx.lineTo(dr * 0.7, dr * 0.7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#00f2ff';
+    ctx.beginPath();
+    ctx.arc(dr * 0.28, -dr * 0.08, dr * 0.18, 0, Math.PI * 2);
+    ctx.fill();
   }
+
   ctx.restore();
 }
 
@@ -1840,7 +2169,6 @@ function draw() {
   ctx.globalAlpha = 1.0;
   if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
 
-  // 1. Fond dégradé profond + étoiles scintillantes
   const bgGrad = ctx.createLinearGradient(0, CEIL_Y, 0, FLOOR_Y);
   bgGrad.addColorStop(0, theme.bgTop);
   bgGrad.addColorStop(0.5, theme.bgBot);
@@ -1856,7 +2184,6 @@ function draw() {
     ctx.fill();
   });
 
-  // 2. Skyline cyberpunk en arrière-plan
   SKYLINE.forEach(b => {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
     ctx.fillRect(b.x, FLOOR_Y - b.h, b.w, b.h);
@@ -1865,7 +2192,6 @@ function draw() {
     ctx.strokeRect(b.x, FLOOR_Y - b.h, b.w, b.h);
   });
 
-  // 3. Grille néon
   ctx.strokeStyle = theme.grid;
   ctx.lineWidth = 1;
   for (let gx = gridX; gx < canvas.width; gx += 60) {
@@ -1880,7 +2206,6 @@ function draw() {
     ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y); ctx.globalAlpha = 1.0;
   }
 
-  // 4. Sol et plafond avec bordure lumineuse
   ctx.fillStyle = theme.wall;
   ctx.fillRect(0, 0, canvas.width, CEIL_Y);
   ctx.fillRect(0, FLOOR_Y, canvas.width, WALL_H);
@@ -1941,7 +2266,6 @@ function draw() {
     }
   }
 
-  // 5. Obstacles avec relief 3D et couleurs néon
   ctx.globalAlpha = 1.0;
   obstacles.forEach(obs => {
     const x = Number(obs.x) || 0, w = Number(obs.w) || 48, y = Number(obs.y) || (FLOOR_Y - 48), h = Number(obs.h) || 48;
@@ -2023,7 +2347,6 @@ function draw() {
     ctx.fillText(modeBannerText, canvas.width / 2, CEIL_Y + 36);
   }
 
-  // 6. HUD supérieur moderne
   ctx.textAlign = 'left'; ctx.font = 'bold 15px Orbitron, sans-serif'; ctx.fillStyle = '#ffffff';
   ctx.fillText(`SCORE ${getCurrentScore()}`, 14, 38);
   ctx.fillStyle = '#ffd900'; ctx.font = 'bold 12px Orbitron, sans-serif';
@@ -2043,7 +2366,6 @@ function draw() {
     ctx.fillText(`${pct}%`, barX + barW + 8, 37);
   }
 
-  // 7. Cartes d'accueil, Crash et Victoire
   if (state !== 'JEU') {
     ctx.fillStyle = 'rgba(5, 2, 16, 0.72)'; ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
     if (state === 'MENU') {
