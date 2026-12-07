@@ -42,7 +42,7 @@ st.markdown(
 )
 
 # ==============================================================================
-# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — DESIGN MODERNE + 16 SKINS + LIVE)
+# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — BLOCS & FLYING MODERNES + LIVE)
 # ==============================================================================
 GAME_HTML = """
 <!DOCTYPE html>
@@ -1395,9 +1395,9 @@ function spawnWave() {
     } else {
       const y1 = CEIL_Y + 65 + Math.random() * 90;
       const y2 = FLOOR_Y - 65 - Math.random() * 90;
-      obstacles.push({ type: 'MINE', x: startX, y: y1, w: 44, h: 44, onTop: true });
+      obstacles.push({ type: 'MINE', x: startX, y: y1, w: 38, h: 38, onTop: true });
       if (stageIndex >= 5) {
-        obstacles.push({ type: 'MINE', x: startX + 130, y: y2, w: 44, h: 44, onTop: false });
+        obstacles.push({ type: 'MINE', x: startX + 130, y: y2, w: 38, h: 38, onTop: false });
       }
       crystals.push({ x: startX + 22, y: (y1 + y2) / 2, r: 12 });
       crystals.push({ x: startX + 58, y: (y1 + y2) / 2, r: 12 });
@@ -1746,9 +1746,6 @@ function update() {
   }
 }
 
-// =============================================================================
-// E. RENDU DES 16 SKINS DISTINCTS (CHACUN SA PROPRE FORME)
-// =============================================================================
 function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = false) {
   const cx = x + size / 2;
   const cy = y + size / 2;
@@ -2145,6 +2142,73 @@ function drawPolygon(sides, cx, cy, radius, rotation, fill, stroke) {
   ctx.restore();
 }
 
+function drawModernBlock(x, y, w, h) {
+  ctx.save();
+  ctx.globalAlpha = 1.0;
+  const bGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+  bGrad.addColorStop(0, '#00c6ff');
+  bGrad.addColorStop(0.55, '#6a11cb');
+  bGrad.addColorStop(1, '#ff2666');
+
+  ctx.shadowBlur = 14;
+  ctx.shadowColor = '#00f2ff';
+  ctx.fillStyle = bGrad;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 7);
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.roundRect(x + 1, y + 1, w - 2, h - 2, 7);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.roundRect(x + 7, y + 7, w - 14, h - 14, 4);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawModernMine(x, y, w, h) {
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const r = Math.min(w, h) / 2;
+
+  ctx.save();
+  ctx.globalAlpha = 1.0;
+  ctx.translate(cx, cy);
+  ctx.rotate(-globalAngle * 1.4);
+
+  ctx.shadowBlur = 14;
+  ctx.shadowColor = '#ff2666';
+  ctx.fillStyle = '#ff2666';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  for (let i = 0; i < 12; i++) {
+    const rad = (i % 2 === 0) ? r : r * 0.58;
+    const a = (i * Math.PI) / 6;
+    const px = Math.cos(a) * rad;
+    const py = Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#070312';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawGlassCard(x, y, w, h, borderColor) {
   ctx.save();
   ctx.fillStyle = 'rgba(12, 7, 34, 0.82)';
@@ -2268,7 +2332,13 @@ function draw() {
 
   ctx.globalAlpha = 1.0;
   obstacles.forEach(obs => {
-    const x = Number(obs.x) || 0, w = Number(obs.w) || 48, y = Number(obs.y) || (FLOOR_Y - 48), h = Number(obs.h) || 48;
+    const x = Number(obs.x) || 0;
+    const w = obs.type === 'BLOCK' ? 48 : (Number(obs.w) || 48);
+    const h = obs.type === 'BLOCK' ? 48 : (Number(obs.h) || 48);
+    const y = obs.type === 'BLOCK'
+      ? (obs.onTop ? CEIL_Y : (FLOOR_Y - h))
+      : (Number(obs.y) || (FLOOR_Y - h));
+
     ctx.save();
     ctx.globalAlpha = 1.0;
     if (obs.type === 'SPIKE') {
@@ -2291,16 +2361,12 @@ function draw() {
       ctx.fillStyle = pGrad;
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2.5;
-      ctx.fillRect(x, y, w, h);
-      ctx.strokeRect(x, y, w, h);
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 6);
+      ctx.fill();
+      ctx.stroke();
     } else if (obs.type === 'MINE') {
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = '#ff2666';
-      ctx.fillStyle = '#ff2666';
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.42, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
+      drawModernMine(x, y, w, h);
     } else if (obs.type === 'LASER') {
       ctx.shadowBlur = 18;
       ctx.shadowColor = '#ff0055';
@@ -2309,21 +2375,7 @@ function draw() {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(x + 9, y, w - 18, h);
     } else {
-      const bGrad = ctx.createLinearGradient(x, y, x + w, y + h);
-      bGrad.addColorStop(0, '#00b4d8');
-      bGrad.addColorStop(0.5, '#7209b7');
-      bGrad.addColorStop(1, '#f72585');
-      ctx.shadowBlur = 12;
-      ctx.shadowColor = '#00f2ff';
-      ctx.fillStyle = bGrad;
-      ctx.fillRect(x, y, w, h);
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-      ctx.strokeStyle = '#00f2ff';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(x + 8, y + 8, w - 16, h - 16);
+      drawModernBlock(x, y, w, h);
     }
     ctx.restore();
   });
