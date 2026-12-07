@@ -5,8 +5,8 @@ import streamlit.components.v1 as components
 # 1. CONFIGURATION DE LA PAGE STREAMLIT (PLEIN ÉCRAN MOBILE & PC)
 # ==============================================================================
 st.set_page_config(
-    page_title="Cyber Dash - Compétition, Boutique VIP & Skins",
-    page_icon="🏆",
+    page_title="Cyber Dash - Boutique VIP & Skins Exclusifs",
+    page_icon="🚀",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -42,7 +42,7 @@ st.markdown(
 )
 
 # ==============================================================================
-# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — COMPÉTITION + ADMIN + MOBILE & PC)
+# 2. CODE DU JEU (HTML5 / CSS / JAVASCRIPT — RESPONSIVE MOBILE & PC)
 # ==============================================================================
 GAME_HTML = """
 <!DOCTYPE html>
@@ -101,7 +101,7 @@ GAME_HTML = """
     justify-content: flex-end;
     gap: 5px;
     z-index: 10;
-    max-width: 75%;
+    max-width: 76%;
   }
   .hudBtn {
     background: rgba(31, 20, 71, 0.92);
@@ -249,7 +249,7 @@ GAME_HTML = """
     cursor: default;
   }
 
-  .actionBar {
+  .redeemBar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -260,7 +260,7 @@ GAME_HTML = """
     border-radius: 8px;
     padding: 6px 10px;
   }
-  .textInput {
+  .redeemInput {
     background: #0d071f;
     border: 1px solid #8c33ff;
     border-radius: 6px;
@@ -273,7 +273,7 @@ GAME_HTML = """
     user-select: text;
     -webkit-user-select: text;
   }
-  .actionBtn {
+  .redeemBtn {
     background: #00f2ff;
     color: #090418;
     border: none;
@@ -282,6 +282,11 @@ GAME_HTML = """
     font-weight: 800;
     font-size: 11.5px;
     cursor: pointer;
+  }
+  #redeemMsg {
+    font-size: 11px;
+    font-weight: bold;
+    color: #ffd900;
   }
 
   .lbTable {
@@ -316,6 +321,7 @@ GAME_HTML = """
     font-size: 12.5px;
     cursor: pointer;
   }
+
   .adminPanelGrid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -354,7 +360,7 @@ GAME_HTML = """
       top: 6px;
       right: 6px;
       gap: 4px;
-      max-width: 74%;
+      max-width: 76%;
     }
     .hudBtn {
       padding: 4px 6px;
@@ -409,18 +415,18 @@ GAME_HTML = """
       </div>
     </div>
 
-    <div class="actionBar" style="border-color:#00ff88;">
+    <div class="redeemBar" style="border-color:#00ff88;">
       <span style="font-size:11px; color:#cfc6f5;">
-        Sans serveur multijoueur centralisé, seul le compteur local est réel ; l’effectif simultané est une estimation indicative.
+        Sans serveur multijoueur centralisé, le compteur local est réel ; l’effectif simultané est une estimation indicative.
       </span>
-      <button id="refreshAdminBtn" class="actionBtn" style="background:#00ff88; color:#090418;">↻ ACTUALISER</button>
+      <button id="refreshAdminBtn" class="redeemBtn" style="background:#00ff88; color:#090418;">↻ ACTUALISER</button>
     </div>
   </div>
 
-  <!-- MODALE CLASSEMENT COMPÉTITION -->
+  <!-- MODALE COMPÉTITION -->
   <div id="compOverlay" class="modalOverlay">
     <div class="modalHeader">
-      <div class="modalTitle" style="color:#ff44cc;">🏆 ARÈNE COMPÉTITION — TOP 10 MONDIAL (RÈGLES STRICTES)</div>
+      <div class="modalTitle" style="color:#ff44cc;">🏆 ARÈNE COMPÉTITION (RÈGLES STRICTES)</div>
       <button id="closeCompBtn" class="closeModalBtn">✕ FERMER</button>
     </div>
 
@@ -431,24 +437,24 @@ GAME_HTML = """
             <th>RANG</th>
             <th>JOUEUR</th>
             <th>RANG LIGUE</th>
-            <th>SCORE</th>
+            <th>RECORD</th>
           </tr>
         </thead>
         <tbody id="lbBody"></tbody>
       </table>
     </div>
 
-    <div class="actionBar" style="border-color:#ff44cc;">
+    <div class="redeemBar" style="border-color:#ff44cc;">
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
         <span style="font-size:11.5px; color:#ff44cc; font-weight:bold;">👤 Ton Pseudo :</span>
-        <input id="playerNameInput" class="textInput" type="text" maxlength="14" placeholder="TON PSEUDO" />
-        <button id="saveNameBtn" class="actionBtn" style="background:#ff44cc; color:#fff;">ENREGISTRER</button>
+        <input id="playerNameInput" class="redeemInput" style="width:145px;" type="text" maxlength="14" placeholder="TON PSEUDO" />
+        <button id="saveNameBtn" class="redeemBtn" style="background:#ff44cc; color:#fff;">ENREGISTRER</button>
       </div>
-      <button id="launchCompBtn" class="playCompBtn">⚔️ LANCER UN MATCH COMPÉTITIF</button>
+      <button id="launchCompBtn" class="playCompBtn">⚔️ LANCER COMPÉTITION</button>
     </div>
   </div>
 
-  <!-- MODALE BOUTIQUE PREMIUM -->
+  <!-- BOUTIQUE PREMIUM -->
   <div id="shopOverlay" class="modalOverlay">
     <div class="modalHeader">
       <div class="modalTitle">🛒 BOUTIQUE VIP &amp; SKINS EXCLUSIFS</div>
@@ -457,13 +463,13 @@ GAME_HTML = """
 
     <div id="shopGrid" class="shopGrid"></div>
 
-    <div class="actionBar">
+    <div class="redeemBar">
       <div style="display:flex; align-items:center; gap:6px;">
         <span style="font-size:11px; color:#00f2ff; font-weight:bold;">🔑 Code :</span>
-        <input id="redeemInput" class="textInput" type="text" placeholder="VIP-OMEGA-2026" />
-        <button id="redeemBtn" class="actionBtn">OK</button>
+        <input id="redeemInput" class="redeemInput" type="text" placeholder="VIP-OMEGA-2026" />
+        <button id="redeemBtn" class="redeemBtn">OK</button>
       </div>
-      <span id="redeemMsg" style="font-size:11px; font-weight:bold; color:#ffd900;">Entrez le code reçu après paiement</span>
+      <span id="redeemMsg">Entrez le code reçu après paiement</span>
     </div>
   </div>
 
@@ -471,17 +477,12 @@ GAME_HTML = """
 </div>
 
 <script>
+// =============================================================================
+// A. PARAMÈTRES BOUTIQUE, 10 ÉTAPES (VITESSE NORMALE) & 16 SKINS
+// =============================================================================
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const gameWrapper = document.getElementById('gameWrapper');
-
-const compBtn = document.getElementById('compBtn');
-const compOverlay = document.getElementById('compOverlay');
-const closeCompBtn = document.getElementById('closeCompBtn');
-const lbBody = document.getElementById('lbBody');
-const playerNameInput = document.getElementById('playerNameInput');
-const saveNameBtn = document.getElementById('saveNameBtn');
-const launchCompBtn = document.getElementById('launchCompBtn');
 
 const shopBtn = document.getElementById('shopBtn');
 const shopOverlay = document.getElementById('shopOverlay');
@@ -490,6 +491,14 @@ const shopGrid = document.getElementById('shopGrid');
 const redeemInput = document.getElementById('redeemInput');
 const redeemBtn = document.getElementById('redeemBtn');
 const redeemMsg = document.getElementById('redeemMsg');
+
+const compBtn = document.getElementById('compBtn');
+const compOverlay = document.getElementById('compOverlay');
+const closeCompBtn = document.getElementById('closeCompBtn');
+const lbBody = document.getElementById('lbBody');
+const playerNameInput = document.getElementById('playerNameInput');
+const saveNameBtn = document.getElementById('saveNameBtn');
+const launchCompBtn = document.getElementById('launchCompBtn');
 
 const adminBtn = document.getElementById('adminBtn');
 const adminOverlay = document.getElementById('adminOverlay');
@@ -532,18 +541,6 @@ function renderAdminModal() {
   adminSessionsVal.textContent = String(sessionCount);
 }
 
-const COMP_RIVALS = [
-  { name: 'NEO_ATLAS',    score: 4850, isBot: true },
-  { name: 'SHADOW_RABAT', score: 3920, isBot: true },
-  { name: 'VALKYRIE_X',   score: 3150, isBot: true },
-  { name: 'CYBER_WOLF',   score: 2480, isBot: true },
-  { name: 'NOVA_STRIKE',  score: 1920, isBot: true },
-  { name: 'KIRA_PULSE',   score: 1450, isBot: true },
-  { name: 'ZENITH_PRO',   score: 1050, isBot: true },
-  { name: 'APEX_RUNNER',  score: 720,  isBot: true },
-  { name: 'PIXEL_GHOST',  score: 450,  isBot: true }
-];
-
 let playerPseudo = localStorage.getItem('cyber_dash_pseudo_v1') || 'TOI (JOUEUR)';
 let bestCompScore = parseInt(localStorage.getItem('cyber_dash_comp_best_v1') || '0', 10);
 
@@ -555,70 +552,95 @@ function getLeagueRank(score) {
   return '🥉 BRONZE';
 }
 
-function getCompetitionLeaderboard() {
-  const list = COMP_RIVALS.map(r => ({ ...r }));
-  list.push({ name: playerPseudo, score: bestCompScore, isBot: false });
-  list.sort((a, b) => b.score - a.score);
-  return list.slice(0, 10);
-}
-
-function getPlayerCompPosition(scoreToTest = bestCompScore) {
-  const list = COMP_RIVALS.map(r => r.score);
-  list.push(scoreToTest);
-  list.sort((a, b) => b - a);
-  return list.indexOf(scoreToTest) + 1;
-}
-
 function renderCompetitionModal() {
   playerNameInput.value = playerPseudo;
-  const board = getCompetitionLeaderboard();
-  lbBody.innerHTML = '';
-
-  board.forEach((entry, idx) => {
-    const rankNum = idx + 1;
-    const medal = rankNum === 1 ? '🥇 #1' : rankNum === 2 ? '🥈 #2' : rankNum === 3 ? '🥉 #3' : `#${rankNum}`;
-    const tr = document.createElement('tr');
-    if (!entry.isBot) tr.className = 'lbRowMe';
-    tr.innerHTML = `
-      <td>${medal}</td>
-      <td>${entry.name}${!entry.isBot ? ' ★' : ''}</td>
-      <td>${getLeagueRank(entry.score)}</td>
-      <td><strong>${entry.score} pts</strong></td>
-    `;
-    lbBody.appendChild(tr);
-  });
+  lbBody.innerHTML = `
+    <tr class="lbRowMe">
+      <td>#1</td>
+      <td>${playerPseudo}</td>
+      <td>${getLeagueRank(bestCompScore)}</td>
+      <td><strong>${bestCompScore} pts</strong></td>
+    </tr>
+  `;
 }
 
 const SHOP_ITEMS = [
   {
-    id: 'VIP_PASS', type: 'VIP', badge: '👑 OFFRE POPULAIRE', badgeBg: '#ffd900', badgeColor: '#090418',
-    title: 'PASS VIP ÉTERNEL', desc: 'XP ×2 à vie + Bouclier au départ (hors Compétition) + Skin EMPÉREUR VIP !',
-    priceLabel: '4,99 €', secretCode: 'VIP-OMEGA-2026', paymentUrl: 'https://gumroad.com'
+    id: 'VIP_PASS',
+    type: 'VIP',
+    badge: '👑 OFFRE POPULAIRE',
+    badgeBg: '#ffd900',
+    badgeColor: '#090418',
+    title: 'PASS VIP ÉTERNEL',
+    desc: 'XP ×2 à vie + Bouclier au départ + Skin EMPÉREUR VIP exclusif !',
+    priceLabel: '4,99 €',
+    secretCode: 'VIP-OMEGA-2026',
+    paymentUrl: 'https://gumroad.com'
   },
   {
-    id: 'SKIN_TROU_NOIR', type: 'EXCLUSIVE_SKIN', skinId: 'TROU_NOIR', badge: '🌌 SKIN EXCLUSIF', badgeBg: '#b366ff', badgeColor: '#ffffff',
-    title: 'TROU NOIR SUPRÊME', desc: 'Skin collector exclusif avec vortex gravitationnel animé.',
-    priceLabel: '2,99 €', secretCode: 'BLACKHOLE-99', paymentUrl: 'https://gumroad.com'
+    id: 'SKIN_TROU_NOIR',
+    type: 'EXCLUSIVE_SKIN',
+    skinId: 'TROU_NOIR',
+    badge: '🌌 SKIN EXCLUSIF',
+    badgeBg: '#b366ff',
+    badgeColor: '#ffffff',
+    title: 'TROU NOIR SUPRÊME',
+    desc: 'Skin collector exclusif avec vortex gravitationnel animé.',
+    priceLabel: '2,99 €',
+    secretCode: 'BLACKHOLE-99',
+    paymentUrl: 'https://gumroad.com'
   },
   {
-    id: 'SKIN_ZEUS', type: 'EXCLUSIVE_SKIN', skinId: 'ZEUS_FOUDRE', badge: '⚡ SKIN EXCLUSIF', badgeBg: '#00f2ff', badgeColor: '#090418',
-    title: 'ZEUS FOUDRE DIVINE', desc: 'Skin collector exclusif avec éclairs haute tension permanents.',
-    priceLabel: '3,49 €', secretCode: 'ZEUS-BOLT-77', paymentUrl: 'https://gumroad.com'
+    id: 'SKIN_ZEUS',
+    type: 'EXCLUSIVE_SKIN',
+    skinId: 'ZEUS_FOUDRE',
+    badge: '⚡ SKIN EXCLUSIF',
+    badgeBg: '#00f2ff',
+    badgeColor: '#090418',
+    title: 'ZEUS FOUDRE DIVINE',
+    desc: 'Skin collector exclusif avec éclairs haute tension permanents.',
+    priceLabel: '3,49 €',
+    secretCode: 'ZEUS-BOLT-77',
+    paymentUrl: 'https://gumroad.com'
   },
   {
-    id: 'SKIN_LEVIATHAN', type: 'EXCLUSIVE_SKIN', skinId: 'LEVIATHAN_OR', badge: '🐲 ÉDITION LIMITÉE', badgeBg: '#ff9900', badgeColor: '#090418',
-    title: 'LÉVIATHAN D’OR PUR', desc: 'Dragon impérial forgé en or massif avec aura royale dorée.',
-    priceLabel: '3,99 €', secretCode: 'DRAGON-GOLD-88', paymentUrl: 'https://gumroad.com'
+    id: 'SKIN_LEVIATHAN',
+    type: 'EXCLUSIVE_SKIN',
+    skinId: 'LEVIATHAN_OR',
+    badge: '🐲 ÉDITION LIMITÉE',
+    badgeBg: '#ff9900',
+    badgeColor: '#090418',
+    title: 'LÉVIATHAN D’OR PUR',
+    desc: 'Dragon impérial forgé en or massif avec aura royale dorée.',
+    priceLabel: '3,99 €',
+    secretCode: 'DRAGON-GOLD-88',
+    paymentUrl: 'https://gumroad.com'
   },
   {
-    id: 'XP_PACK_5000', type: 'XP_PACK', xpAmount: 5000, badge: '⚡ PACK DÉMARRAGE', badgeBg: '#00ff88', badgeColor: '#090418',
-    title: '+5 000 XP INSTANTANÉS', desc: 'Débloque immédiatement plusieurs skins de la collection XP !',
-    priceLabel: '1,99 €', secretCode: 'XP5000-BOOST', paymentUrl: 'https://gumroad.com'
+    id: 'XP_PACK_5000',
+    type: 'XP_PACK',
+    xpAmount: 5000,
+    badge: '⚡ PACK DÉMARRAGE',
+    badgeBg: '#00ff88',
+    badgeColor: '#090418',
+    title: '+5 000 XP INSTANTANÉS',
+    desc: 'Débloque immédiatement plusieurs skins de la collection XP !',
+    priceLabel: '1,99 €',
+    secretCode: 'XP5000-BOOST',
+    paymentUrl: 'https://gumroad.com'
   },
   {
-    id: 'XP_PACK_15000', type: 'XP_PACK', xpAmount: 15000, badge: '🔥 MÉGA PACK XP', badgeBg: '#ff2666', badgeColor: '#ffffff',
-    title: '+15 000 XP INSTANTANÉS', desc: 'Propulse ton compte vers les skins légendaires en un clic !',
-    priceLabel: '4,49 €', secretCode: 'XP15000-MAX', paymentUrl: 'https://gumroad.com'
+    id: 'XP_PACK_15000',
+    type: 'XP_PACK',
+    xpAmount: 15000,
+    badge: '🔥 MÉGA PACK XP',
+    badgeBg: '#ff2666',
+    badgeColor: '#ffffff',
+    title: '+15 000 XP INSTANTANÉS',
+    desc: 'Propulse ton compte vers les skins légendaires en un clic !',
+    priceLabel: '4,49 €',
+    secretCode: 'XP15000-MAX',
+    paymentUrl: 'https://gumroad.com'
   }
 ];
 
@@ -634,7 +656,7 @@ const STAGES = [
   { id: 'ETAPE_9',     label: 'ÉTAPE 9 : CITADELLE CYBER 🚀', shortLabel: 'ÉTAPE 9',     icon: '💎', color: '#00ffcc', baseSpeed: 10.3, accel: 0.0018, spawnGap: 310, maxSpikes: 3, shieldRate: 0.11, turboRate: 0.35, laserRate: 0.00, magnetRate: 0.26, mult: 3.8, goalDist: 1800, flightMode: 'FULL',  isComp: false, desc: '100% FLYING 🚀 (×3.8 pts) — Jackpot XP à l’arrivée !' },
   { id: 'ETAPE_10',    label: 'ÉTAPE 10 : LÉGENDE OMEGA 🚀',  shortLabel: 'ÉTAPE 10',    icon: '👑', color: '#ffd900', baseSpeed: 10.8, accel: 0.0020, spawnGap: 300, maxSpikes: 3, shieldRate: 0.10, turboRate: 0.40, laserRate: 0.36, magnetRate: 0.28, mult: 4.5, goalDist: 2100, flightMode: 'MIXED', isComp: false, desc: 'L’ÉPREUVE FINALE (×4.5 pts) — Gravité + Envol final 🚀 !' },
   { id: 'INFINI',      label: 'MODE INFINI 🚀',               shortLabel: 'INFINI',      icon: '♾️', color: '#00ff88', baseSpeed: 8.5,  accel: 0.0015, spawnGap: 325, maxSpikes: 3, shieldRate: 0.13, turboRate: 0.28, laserRate: 0.25, magnetRate: 0.24, mult: 2.0, goalDist: null, flightMode: 'MIXED', isComp: false, desc: 'Survie infinie — Alterne entre Gravité et Flying 🚀 !' },
-  { id: 'COMPETITION', label: 'ARÈNE COMPÉTITION 🏆',         shortLabel: 'COMPÉTITION', icon: '🏆', color: '#ff44cc', baseSpeed: 9.0,  accel: 0.0019, spawnGap: 315, maxSpikes: 3, shieldRate: 0.00, turboRate: 0.25, laserRate: 0.30, magnetRate: 0.00, mult: 3.5, goalDist: null, flightMode: 'MIXED', isComp: true,  desc: 'RÈGLES STRICTES (Sans bouclier ni aimant) — Grimpe dans le Top 10 Mondial !' }
+  { id: 'COMPETITION', label: 'ARÈNE COMPÉTITION 🏆',         shortLabel: 'COMPÉTITION', icon: '🏆', color: '#ff44cc', baseSpeed: 9.0,  accel: 0.0019, spawnGap: 315, maxSpikes: 3, shieldRate: 0.00, turboRate: 0.25, laserRate: 0.30, magnetRate: 0.00, mult: 3.5, goalDist: null, flightMode: 'MIXED', isComp: true,  desc: 'RÈGLES STRICTES (Sans bouclier au départ) — Bat ton record !' }
 ];
 
 const COMP_STAGE_INDEX = STAGES.findIndex(s => s.id === 'COMPETITION');
@@ -674,7 +696,7 @@ let usedCodes = JSON.parse(localStorage.getItem('cyber_dash_used_codes_v1') || '
 if (isVIP) ownedExclusiveSkins['EMPEREUR_VIP'] = true;
 
 let skinIndex = parseInt(localStorage.getItem('cyber_dash_selected_skin_v2') || '0', 10);
-if (skinIndex < 0 || skinIndex >= SKINS.length) skinIndex = 0;
+if (skinIndex >= SKINS.length) skinIndex = 0;
 
 let records = JSON.parse(localStorage.getItem('cyber_dash_10stages_rec') || '{}');
 let completedLevels = JSON.parse(localStorage.getItem('cyber_dash_10stages_win') || '{}');
@@ -692,7 +714,6 @@ let isNewRecord = false;
 let globalAngle = 0;
 let spawnTimer = 0;
 let lastEarnedXP = 0;
-let lastCompRank = 10;
 let unlockBannerTimer = 0;
 let lastUnlockedSkinName = '';
 let finishPortal = null;
@@ -728,41 +749,26 @@ let shields = [];
 let magnets = [];
 let particles = [];
 
-let audioCtx = null;
-function ensureAudioContext() {
-  if (!soundOn) return null;
-  try {
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) audioCtx = new Ctx();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
-  } catch (err) {
-    audioCtx = null;
-  }
-  return audioCtx;
-}
+// =============================================================================
+// B. AUDIO SYNTHÉTIQUE
+// =============================================================================
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
 function playTone(freqStart, freqEnd, duration, type = 'sine', vol = 0.15, delay = 0) {
   if (!soundOn) return;
-  const ctxAudio = ensureAudioContext();
-  if (!ctxAudio) return;
-  try {
-    const startTime = ctxAudio.currentTime + delay;
-    const osc = ctxAudio.createOscillator();
-    const gain = ctxAudio.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freqStart, startTime);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), startTime + duration);
-    gain.gain.setValueAtTime(vol, startTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-    osc.connect(gain);
-    gain.connect(ctxAudio.destination);
-    osc.start(startTime);
-    osc.stop(startTime + duration);
-  } catch (err) {}
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const startTime = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freqStart, startTime);
+  osc.frequency.exponentialRampToValueAtTime(freqEnd, startTime + duration);
+  gain.gain.setValueAtTime(vol, startTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(startTime);
+  osc.stop(startTime + duration);
 }
 
 function playVictoryFanfare() {
@@ -777,6 +783,9 @@ function playUnlockSound() {
   playTone(880, 1174.66, 0.25, 'triangle', 0.22, 0.12);
 }
 
+// =============================================================================
+// C. COMPÉTITION, ADMIN & BOUTIQUE
+// =============================================================================
 function isAnyModalOpen() {
   return shopOverlay.classList.contains('open') || compOverlay.classList.contains('open') || adminOverlay.classList.contains('open');
 }
@@ -952,7 +961,7 @@ closeShopBtn.addEventListener('click', (e) => {
 });
 
 function addXP(amount, skipVipMultiplier = false) {
-  if (amount <= 0) return 0;
+  if (amount <= 0) return;
   const finalGain = (isVIP && !skipVipMultiplier) ? amount * 2 : amount;
   const oldXP = totalXP;
   totalXP += finalGain;
@@ -1057,7 +1066,6 @@ soundBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   soundOn = !soundOn;
   soundBtn.textContent = soundOn ? '🔊' : '🔇';
-  if (soundOn) ensureAudioContext();
   ensureGameFocus();
 });
 
@@ -1072,7 +1080,6 @@ function getActiveSkin() {
 function pressInput() {
   if (isAnyModalOpen()) return;
   ensureGameFocus();
-  ensureAudioContext();
   isHoldingInput = true;
 
   if (!isSkinUnlocked(SKINS[skinIndex])) {
@@ -1147,6 +1154,9 @@ document.addEventListener('keyup', (e) => {
   }
 }, { capture: true });
 
+// =============================================================================
+// D. LOGIQUE DE JEU, COMPÉTITION, MODE FLYING & AVANTAGES VIP
+// =============================================================================
 function getCurrentScore() {
   const stg = STAGES[stageIndex];
   return Math.floor((distance + scoreBonus) * stg.mult);
@@ -1196,7 +1206,7 @@ function startGame() {
   player.trail = [];
 
   if (stg.isComp) {
-    modeBannerText = '🏆 MATCH COMPÉTITIF — RÈGLES STRICTES (SANS BOUCLIER) !';
+    modeBannerText = '🏆 MODE COMPÉTITION — RÈGLES STRICTES (SANS BOUCLIER) !';
     modeBannerTimer = 160;
     nextPortalDist = 290;
   } else if (stg.flightMode === 'FULL') {
@@ -1234,7 +1244,7 @@ function spawnWave() {
   if (isFlying) {
     const roll = Math.random();
     if (roll < 0.65) {
-      const gapH = Math.max(162, 212 - stageIndex * 4);
+      const gapH = Math.max(165, 215 - stageIndex * 4);
       const minTopH = 40;
       const maxTopH = (FLOOR_Y - CEIL_Y) - gapH - 40;
       const topH = Math.floor(Math.random() * (maxTopH - minTopH)) + minTopH;
@@ -1340,22 +1350,13 @@ function saveRecordIfBest(finalScore) {
 }
 
 function triggerGameOver(finalScore) {
-  const stg = STAGES[stageIndex];
   state = 'GAMEOVER';
   shakeTime = 16;
   spawnParticles(player.x + player.size / 2, player.y + player.size / 2, '#ff2666', 45);
   playTone(220, 55, 0.45, 'sawtooth', 0.22);
   saveRecordIfBest(finalScore);
 
-  let podiumBonusXP = 0;
-  if (stg.isComp) {
-    lastCompRank = getPlayerCompPosition(Math.max(finalScore, bestCompScore));
-    if (lastCompRank === 1) podiumBonusXP = 500;
-    else if (lastCompRank === 2) podiumBonusXP = 300;
-    else if (lastCompRank === 3) podiumBonusXP = 150;
-  }
-
-  const baseXP = Math.max(25, Math.floor(finalScore * 0.75)) + podiumBonusXP;
+  const baseXP = Math.max(25, Math.floor(finalScore * 0.75));
   lastEarnedXP = addXP(baseXP);
 }
 
@@ -1436,7 +1437,7 @@ function update() {
     if (!stg.goalDist || distance < stg.goalDist - 95) {
       const targetFly = !isFlying;
       modePortals.push({ x: canvas.width + 60, w: 54, targetFlying: targetFly, passed: false });
-      nextPortalDist += stg.goalDist ? Math.floor(stg.goalDist * 0.42) : 340;
+      nextPortalDist += stg.goalDist ? Math.floor(stg.goalDist * 0.42) : 360;
     }
   }
 
@@ -1605,15 +1606,21 @@ function update() {
   }
 }
 
+// =============================================================================
+// E. RENDU GRAPHIQUE DES 16 SKINS & DU DÉCOR
+// =============================================================================
 function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = false) {
   const cx = x + size / 2;
   const cy = y + size / 2;
   const r = size / 2;
 
   ctx.save();
-  ctx.globalAlpha = isLockedPreview ? 0.45 : 1.0;
   ctx.translate(cx, cy);
-  if (isFlying && state === 'JEU' && !isLockedPreview) ctx.rotate(player.vy * 0.055);
+  if (isLockedPreview) ctx.globalAlpha = 0.45;
+
+  if (isFlying && state === 'JEU' && !isLockedPreview) {
+    ctx.rotate(player.vy * 0.055);
+  }
 
   ctx.shadowBlur = 14;
   ctx.shadowColor = (turboTimer > 0 && state === 'JEU') ? '#ff9900' : skin.color;
@@ -1636,37 +1643,553 @@ function drawStyledSkin(skin, x, y, size, inverted = false, isLockedPreview = fa
   const dr = drawSize / 2;
   if (isFlying && !isLockedPreview) ctx.translate(0, -r * 0.15);
 
-  ctx.fillStyle = skin.color;
-  ctx.strokeStyle = skin.accent;
-  ctx.lineWidth = 2.2;
-  if (skin.id === 'ORBE_PLASMA' || skin.id === 'TROU_NOIR') {
-    ctx.beginPath(); ctx.arc(0, 0, dr * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  } else if (skin.id === 'FLECHE_SUP' || skin.id === 'ZEUS_FOUDRE') {
-    ctx.beginPath(); ctx.moveTo(dr * 1.05, 0); ctx.lineTo(-dr * 0.9, -dr * 0.85); ctx.lineTo(-dr * 0.45, 0); ctx.lineTo(-dr * 0.9, dr * 0.85); ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (skin.id === 'CRISTAL_PRISM' || skin.id === 'EMPEREUR_VIP') {
-    ctx.rotate(globalAngle * 0.9);
-    ctx.beginPath(); ctx.moveTo(0, -dr * 1.05); ctx.lineTo(dr * 0.85, 0); ctx.lineTo(0, dr * 1.05); ctx.lineTo(-dr * 0.85, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else {
-    ctx.fillRect(-dr, -dr, drawSize, drawSize); ctx.strokeRect(-dr, -dr, drawSize, drawSize);
-    ctx.shadowBlur = 0; ctx.fillStyle = '#0d071f';
+  if (skin.id === 'CARRE_CYBER') {
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.2;
+    ctx.fillRect(-dr, -dr, drawSize, drawSize);
+    ctx.strokeRect(-dr, -dr, drawSize, drawSize);
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#0d071f';
     ctx.fillRect(-dr * 0.55, -dr * 0.45, dr * 0.35, dr * 0.35);
     ctx.fillRect(dr * 0.2, -dr * 0.45, dr * 0.35, dr * 0.35);
+    ctx.fillRect(-dr * 0.55, dr * 0.2, dr * 1.1, dr * 0.28);
+
+  } else if (skin.id === 'ORBE_PLASMA') {
+    ctx.fillStyle = skin.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.72, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.32, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.rotate(globalAngle * 1.4);
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, dr * 1.05, dr * 0.42, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+  } else if (skin.id === 'FLECHE_SUP') {
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(dr * 1.05, 0);
+    ctx.lineTo(-dr * 0.9, -dr * 0.85);
+    ctx.lineTo(-dr * 0.45, 0);
+    ctx.lineTo(-dr * 0.9, dr * 0.85);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#00f2ff';
+    ctx.beginPath();
+    ctx.moveTo(dr * 0.35, 0);
+    ctx.lineTo(-dr * 0.25, -dr * 0.3);
+    ctx.lineTo(-dr * 0.25, dr * 0.3);
+    ctx.closePath();
+    ctx.fill();
+
+  } else if (skin.id === 'CRISTAL_PRISM') {
+    ctx.rotate(globalAngle * 0.9);
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -dr * 1.05);
+    ctx.lineTo(dr * 0.85, 0);
+    ctx.lineTo(0, dr * 1.05);
+    ctx.lineTo(-dr * 0.85, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.rotate(-globalAngle * 1.8);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(0, -dr * 0.5);
+    ctx.lineTo(dr * 0.5, 0);
+    ctx.lineTo(0, dr * 0.5);
+    ctx.lineTo(-dr * 0.5, 0);
+    ctx.closePath();
+    ctx.fill();
+
+  } else if (skin.id === 'SHURIKEN') {
+    ctx.rotate(globalAngle * (inverted && !isFlying ? -1.8 : 1.8));
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const spikes = 8;
+    for (let i = 0; i < spikes * 2; i++) {
+      const rad = (i % 2 === 0) ? dr * 1.05 : dr * 0.45;
+      const a = (i * Math.PI) / spikes;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#0d071f';
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (skin.id === 'TRIDENT') {
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-dr * 0.85, -dr * 0.75);
+    ctx.lineTo(dr * 0.75, -dr * 0.75);
+    ctx.lineTo(dr * 0.25, -dr * 0.35);
+    ctx.lineTo(dr * 1.1, 0);
+    ctx.lineTo(dr * 0.25, dr * 0.35);
+    ctx.lineTo(dr * 0.75, dr * 0.75);
+    ctx.lineTo(-dr * 0.85, dr * 0.75);
+    ctx.lineTo(-dr * 0.45, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+  } else if (skin.id === 'TITAN_HEX') {
+    ctx.fillStyle = '#1f1404';
+    ctx.strokeStyle = skin.color;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      const px = Math.cos(a) * dr * 0.98;
+      const py = Math.sin(a) * dr * 0.98;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = skin.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (skin.id === 'COURONNE') {
+    if (inverted && !isFlying) ctx.scale(1, -1);
+    ctx.fillStyle = skin.color;
+    ctx.strokeStyle = skin.accent;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-dr * 0.95, dr * 0.75);
+    ctx.lineTo(-dr * 0.95, -dr * 0.55);
+    ctx.lineTo(-dr * 0.45, dr * 0.05);
+    ctx.lineTo(0, -dr * 0.85);
+    ctx.lineTo(dr * 0.45, dr * 0.05);
+    ctx.lineTo(dr * 0.95, -dr * 0.55);
+    ctx.lineTo(dr * 0.95, dr * 0.75);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#ff2666';
+    ctx.beginPath(); ctx.arc(0, dr * 0.32, dr * 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#00f2ff';
+    ctx.beginPath(); ctx.arc(-dr * 0.55, dr * 0.38, dr * 0.13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(dr * 0.55, dr * 0.38, dr * 0.13, 0, Math.PI * 2); ctx.fill();
+
+  } else if (skin.id === 'ECLIPSE') {
+    ctx.rotate(globalAngle * 1.2);
+    ctx.fillStyle = '#ff5500';
+    ctx.beginPath();
+    const rays = 12;
+    for (let i = 0; i < rays * 2; i++) {
+      const rad = (i % 2 === 0) ? dr * 1.08 : dr * 0.72;
+      const a = (i * Math.PI) / rays;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#0d071f';
+    ctx.strokeStyle = '#ffd900';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.58, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+  } else if (skin.id === 'DRAGON_CYBER') {
+    if (inverted && !isFlying) ctx.scale(1, -1);
+    ctx.fillStyle = '#00cc52';
+    ctx.strokeStyle = '#aaffcc';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(dr * 1.05, 0.15 * dr);
+    ctx.lineTo(dr * 0.2, -dr * 0.45);
+    ctx.lineTo(-dr * 0.85, -dr * 0.95);
+    ctx.lineTo(-dr * 0.55, -dr * 0.25);
+    ctx.lineTo(-dr * 0.95, dr * 0.15);
+    ctx.lineTo(-dr * 0.45, dr * 0.75);
+    ctx.lineTo(dr * 0.65, dr * 0.65);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = '#ff2666';
+    ctx.fillStyle = '#ff2666';
+    ctx.beginPath();
+    ctx.arc(dr * 0.25, -dr * 0.05, dr * 0.18, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (skin.id === 'PHENIX') {
+    const flap = Math.sin(globalAngle * 2.2) * 0.18;
+    ctx.fillStyle = '#ff2666';
+    ctx.strokeStyle = '#ffd900';
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(0, -dr * 0.2);
+    ctx.lineTo(-dr * 1.15, -dr * (0.95 + flap));
+    ctx.lineTo(-dr * 0.65, dr * 0.25);
+    ctx.lineTo(-dr * 1.0, dr * 0.85);
+    ctx.lineTo(0, dr * 0.45);
+    ctx.lineTo(dr * 1.0, dr * 0.85);
+    ctx.lineTo(dr * 0.65, dr * 0.25);
+    ctx.lineTo(dr * 1.15, -dr * (0.95 + flap));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#00f2ff';
+    ctx.beginPath();
+    ctx.moveTo(0, -dr * 0.75);
+    ctx.lineTo(dr * 0.42, 0);
+    ctx.lineTo(0, dr * 0.75);
+    ctx.lineTo(-dr * 0.42, 0);
+    ctx.closePath();
+    ctx.fill();
+
+  } else if (skin.id === 'DIEU_COSMIQUE') {
+    const hue = (globalAngle * 45) % 360;
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = `hsl(${hue}, 100%, 60%)`;
+
+    ctx.save();
+    ctx.rotate(globalAngle * 1.5);
+    ctx.strokeStyle = `hsl(${hue}, 100%, 65%)`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, dr * 1.12, dr * 0.45, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.rotate(Math.PI / 2);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, dr * 1.12, dr * 0.45, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const rad = (i % 2 === 0) ? dr * 0.85 : dr * 0.35;
+      const a = (i * Math.PI) / 4;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+  } else if (skin.id === 'EMPEREUR_VIP') {
+    ctx.rotate(globalAngle * 0.6);
+    ctx.strokeStyle = '#ffd900';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(-dr * 0.88, -dr * 0.88, drawSize * 0.88, drawSize * 0.88);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#ffd900';
+    ctx.fillRect(-dr * 0.68, -dr * 0.68, drawSize * 0.68, drawSize * 0.68);
+    ctx.fillStyle = '#ff2666';
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (skin.id === 'TROU_NOIR') {
+    ctx.rotate(-globalAngle * 2.2);
+    const grad = ctx.createRadialGradient(0, 0, dr * 0.2, 0, 0, dr * 1.15);
+    grad.addColorStop(0, '#000000');
+    grad.addColorStop(0.55, '#6a00ff');
+    grad.addColorStop(1, 'rgba(0, 242, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#00f2ff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, dr * 1.15, dr * 0.35, 0.3, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#05010d';
+    ctx.beginPath();
+    ctx.arc(0, 0, dr * 0.52, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (skin.id === 'ZEUS_FOUDRE') {
+    ctx.fillStyle = '#00f2ff';
+    ctx.strokeStyle = '#ffd900';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(dr * 0.25, -dr * 1.05);
+    ctx.lineTo(-dr * 0.65, dr * 0.1);
+    ctx.lineTo(-dr * 0.05, dr * 0.1);
+    ctx.lineTo(-dr * 0.25, dr * 1.05);
+    ctx.lineTo(dr * 0.65, -dr * 0.1);
+    ctx.lineTo(dr * 0.05, -dr * 0.1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+  } else if (skin.id === 'LEVIATHAN_OR') {
+    if (inverted && !isFlying) ctx.scale(1, -1);
+    ctx.fillStyle = '#ffd900';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(dr * 1.15, 0.1 * dr);
+    ctx.lineTo(dr * 0.25, -dr * 0.55);
+    ctx.lineTo(-dr * 0.95, -dr * 1.05);
+    ctx.lineTo(-dr * 0.55, -dr * 0.25);
+    ctx.lineTo(-dr * 1.05, dr * 0.2);
+    ctx.lineTo(-dr * 0.45, dr * 0.85);
+    ctx.lineTo(dr * 0.7, dr * 0.7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#00f2ff';
+    ctx.beginPath();
+    ctx.arc(dr * 0.28, -dr * 0.08, dr * 0.18, 0, Math.PI * 2);
+    ctx.fill();
   }
+
+  ctx.restore();
+}
+
+function drawModePortal(mp) {
+  const x = mp.x;
+  const w = mp.w;
+  const h = FLOOR_Y - CEIL_Y;
+  const mainColor = mp.targetFlying ? '#ff44cc' : '#00f2ff';
+  const label = mp.targetFlying ? 'FLYING 🚀' : 'GRAVITY ⚡';
+
+  ctx.save();
+  const grad = ctx.createLinearGradient(x, CEIL_Y, x + w, CEIL_Y);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(0.5, mp.targetFlying ? 'rgba(255, 68, 204, 0.55)' : 'rgba(0, 242, 255, 0.55)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, CEIL_Y, w, h);
+
+  ctx.strokeStyle = mainColor;
+  ctx.lineWidth = 3.5;
+  ctx.strokeRect(x + 10, CEIL_Y + 6, w - 20, h - 12);
+
+  ctx.translate(x - 10, CEIL_Y + h / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = 'bold 17px Segoe UI, sans-serif';
+  ctx.fillStyle = mainColor;
+  ctx.textAlign = 'center';
+  ctx.fillText(label, 0, 0);
+  ctx.restore();
+}
+
+function drawFinishPortal(portal) {
+  const x = portal.x;
+  const w = portal.w;
+  const h = FLOOR_Y - CEIL_Y;
+
+  ctx.save();
+  const grad = ctx.createLinearGradient(x, CEIL_Y, x + w, CEIL_Y);
+  grad.addColorStop(0, 'rgba(0, 255, 136, 0.15)');
+  grad.addColorStop(0.5, 'rgba(0, 255, 136, 0.75)');
+  grad.addColorStop(1, 'rgba(0, 242, 255, 0.2)');
+
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, CEIL_Y, w, h);
+
+  ctx.strokeStyle = '#00ff88';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(x + 8, CEIL_Y + 4, w - 16, h - 8);
+
+  const sq = 16;
+  for (let row = 0; row < Math.floor(h / sq); row++) {
+    ctx.fillStyle = (row % 2 === 0) ? '#ffffff' : '#00ff88';
+    ctx.fillRect(x + w / 2 - 8, CEIL_Y + row * sq, 8, sq);
+    ctx.fillStyle = (row % 2 === 0) ? '#00ff88' : '#ffffff';
+    ctx.fillRect(x + w / 2, CEIL_Y + row * sq, 8, sq);
+  }
+
+  ctx.translate(x - 14, CEIL_Y + h / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = 'bold 18px Segoe UI, sans-serif';
+  ctx.fillStyle = '#00ff88';
+  ctx.textAlign = 'center';
+  ctx.fillText('ARRIVÉE 100%', 0, 0);
+  ctx.restore();
+}
+
+function drawGeometrySpike(obs) {
+  const cx = obs.x + obs.w / 2;
+  const topY = obs.onTop ? (obs.y + obs.h) : obs.y;
+  const baseY = obs.onTop ? obs.y : (obs.y + obs.h);
+
+  ctx.save();
+  const grad = ctx.createLinearGradient(obs.x, baseY, obs.x, topY);
+  grad.addColorStop(0, '#14051a');
+  grad.addColorStop(0.65, '#8a0e37');
+  grad.addColorStop(1, '#ff2666');
+
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(cx, topY);
+  ctx.lineTo(obs.x + obs.w, baseY);
+  ctx.lineTo(obs.x, baseY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(255, 130, 170, 0.25)';
+  ctx.beginPath();
+  ctx.moveTo(cx, topY);
+  ctx.lineTo(cx, baseY);
+  ctx.lineTo(obs.x, baseY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, topY);
+  ctx.lineTo(obs.x + obs.w, baseY);
+  ctx.lineTo(obs.x, baseY);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawGeometryBlock(obs) {
+  ctx.save();
+  ctx.fillStyle = '#140826';
+  ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+  ctx.strokeStyle = '#ff2666';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(obs.x + 1, obs.y + 1, obs.w - 2, obs.h - 2);
+  ctx.strokeStyle = 'rgba(255, 38, 102, 0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(obs.x + 8, obs.y + 8, obs.w - 16, obs.h - 16);
+  ctx.restore();
+}
+
+function drawLaserBarrier(obs) {
+  ctx.save();
+  ctx.fillStyle = '#2d1b4e';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  const capH = 16;
+  const capY = obs.onTop ? obs.y : (obs.y + obs.h - capH);
+  ctx.fillRect(obs.x - 4, capY, obs.w + 8, capH);
+  ctx.strokeRect(obs.x - 4, capY, obs.w + 8, capH);
+
+  const pulse = 0.75 + Math.sin(globalAngle * 3) * 0.25;
+  ctx.shadowBlur = 16;
+  ctx.shadowColor = '#ff0055';
+  ctx.fillStyle = `rgba(255, 0, 85, ${pulse})`;
+  ctx.fillRect(obs.x + 4, obs.y, obs.w - 8, obs.h);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(obs.x + 9, obs.y, obs.w - 18, obs.h);
+  ctx.restore();
+}
+
+function drawFlyingPillar(obs) {
+  ctx.save();
+  ctx.fillStyle = '#1b0a33';
+  ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+  ctx.strokeStyle = '#ff44cc';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(obs.x + 1, obs.y + 1, obs.w - 2, obs.h - 2);
+
+  ctx.fillStyle = '#ff44cc';
+  const tipY = obs.onTop ? (obs.y + obs.h - 10) : obs.y;
+  ctx.fillRect(obs.x - 3, tipY, obs.w + 6, 10);
+  ctx.restore();
+}
+
+function drawSpaceMine(obs) {
+  const cx = obs.x + obs.w / 2;
+  const cy = obs.y + obs.h / 2;
+  const r = obs.w / 2;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-globalAngle * 1.4);
+
+  ctx.fillStyle = '#ff2666';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < 12; i++) {
+    const rad = (i % 2 === 0) ? r : r * 0.58;
+    const a = (i * Math.PI) / 6;
+    const px = Math.cos(a) * rad;
+    const py = Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#0d071f';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 
 function drawPolygon(sides, cx, cy, radius, rotation, fill, stroke) {
   ctx.save();
-  ctx.globalAlpha = 1.0;
-  ctx.translate(cx, cy); ctx.rotate(rotation);
+  ctx.translate(cx, cy);
+  ctx.rotate(rotation);
   ctx.beginPath();
   for (let i = 0; i < sides; i++) {
     const a = (i * 2 * Math.PI) / sides;
-    const px = Math.cos(a) * radius, py = Math.sin(a) * radius;
-    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    const px = Math.cos(a) * radius;
+    const py = Math.sin(a) * radius;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
   }
-  ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -1677,168 +2200,322 @@ function draw() {
   const activeSkin = getActiveSkin();
 
   ctx.save();
-  ctx.globalAlpha = 1.0;
-  if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
+  if (shakeTime > 0) {
+    ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
+  }
 
-  ctx.fillStyle = theme.bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = theme.grid; ctx.lineWidth = 1;
+  ctx.fillStyle = theme.bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = theme.grid;
+  ctx.lineWidth = 1;
   for (let gx = gridX; gx < canvas.width; gx += 60) {
-    ctx.beginPath(); ctx.moveTo(gx, CEIL_Y); ctx.lineTo(gx, FLOOR_Y); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(gx, CEIL_Y);
+    ctx.lineTo(gx, FLOOR_Y);
+    ctx.stroke();
   }
 
   if (colorFlashAlpha > 0) {
-    ctx.fillStyle = theme.neon; ctx.globalAlpha = colorFlashAlpha;
-    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y); ctx.globalAlpha = 1.0;
+    ctx.fillStyle = theme.neon;
+    ctx.globalAlpha = colorFlashAlpha;
+    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
+    ctx.globalAlpha = 1.0;
   }
 
   ctx.fillStyle = theme.wall;
   ctx.fillRect(0, 0, canvas.width, CEIL_Y);
   ctx.fillRect(0, FLOOR_Y, canvas.width, WALL_H);
 
-  ctx.strokeStyle = isFlying && state === 'JEU' ? '#ff44cc' : theme.neon; ctx.lineWidth = 3;
+  ctx.strokeStyle = isFlying && state === 'JEU' ? '#ff44cc' : theme.neon;
+  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(0, CEIL_Y); ctx.lineTo(canvas.width, CEIL_Y);
   ctx.moveTo(0, FLOOR_Y); ctx.lineTo(canvas.width, FLOOR_Y);
   ctx.stroke();
 
-  modePortals.forEach(mp => {
-    ctx.save();
-    ctx.globalAlpha = 1.0;
-    ctx.strokeStyle = mp.targetFlying ? '#ff44cc' : '#00f2ff'; ctx.lineWidth = 3.5;
-    ctx.strokeRect(mp.x + 10, CEIL_Y + 6, mp.w - 20, FLOOR_Y - CEIL_Y - 12);
-    ctx.restore();
-  });
-
-  if (finishPortal) {
-    ctx.save(); ctx.globalAlpha = 1.0;
-    ctx.fillStyle = 'rgba(0, 255, 136, 0.55)';
-    ctx.fillRect(finishPortal.x, CEIL_Y, finishPortal.w, FLOOR_Y - CEIL_Y);
-    ctx.restore();
-  }
+  modePortals.forEach(mp => drawModePortal(mp));
+  if (finishPortal) drawFinishPortal(finishPortal);
 
   turboPads.forEach(pad => {
-    ctx.save(); ctx.globalAlpha = 1.0;
+    ctx.save();
     ctx.fillStyle = pad.used ? '#554422' : '#ff9900';
+    ctx.shadowBlur = pad.used ? 0 : 12;
+    ctx.shadowColor = '#ff9900';
     ctx.fillRect(pad.x, pad.y, pad.w, pad.h);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(pad.x, pad.y, pad.w, pad.h);
     ctx.restore();
   });
 
   if (state === 'JEU' || state === 'VICTORY') {
     player.trail.forEach((t, idx) => {
-      ctx.fillStyle = activeSkin.trail;
-      ctx.globalAlpha = (idx / player.trail.length) * 0.35;
-      ctx.beginPath(); ctx.arc(t.x + player.size / 2, t.y + player.size / 2, 15, 0, Math.PI * 2); ctx.fill();
+      const alpha = (idx / player.trail.length) * 0.38;
+      ctx.fillStyle = (turboTimer > 0)
+        ? `rgba(255, 153, 0, ${alpha})`
+        : (isFlying ? `rgba(255, 68, 204, ${alpha})` : activeSkin.trail);
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(t.x + player.size / 2, t.y + player.size / 2, player.size * 0.44, 0, Math.PI * 2);
+      ctx.fill();
     });
     ctx.globalAlpha = 1.0;
+
     drawStyledSkin(activeSkin, player.x, player.y, player.size, player.inverted, false);
+
     if (player.hasShield || turboTimer > 0) {
-      ctx.strokeStyle = (turboTimer > 0) ? '#ff9900' : '#00f2ff'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(player.x + player.size / 2, player.y + player.size / 2, 30, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = (turboTimer > 0) ? '#ff9900' : '#00f2ff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(player.x + player.size / 2, player.y + player.size / 2, player.size * 0.78, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (magnetTimer > 0) {
+      ctx.strokeStyle = 'rgba(179, 102, 255, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(player.x + player.size / 2, player.y + player.size / 2, player.size * 1.15, globalAngle, globalAngle + Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
   }
 
-  ctx.globalAlpha = 1.0;
   obstacles.forEach(obs => {
-    const x = Number(obs.x) || 0, w = Number(obs.w) || 46, y = Number(obs.y) || (FLOOR_Y - 46), h = Number(obs.h) || 46;
-    ctx.save();
-    ctx.globalAlpha = 1.0;
-    if (obs.type === 'SPIKE') {
-      ctx.fillStyle = '#ff2666'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-      ctx.beginPath();
-      if (obs.onTop) { ctx.moveTo(x + w / 2, y + h); ctx.lineTo(x + w, y); ctx.lineTo(x, y); }
-      else { ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); }
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-    } else if (obs.type === 'PILLAR') {
-      ctx.fillStyle = '#260d47'; ctx.strokeStyle = '#ff44cc'; ctx.lineWidth = 2.5;
-      ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
-    } else if (obs.type === 'MINE') {
-      ctx.fillStyle = '#ff2666'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.42, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-    } else {
-      ctx.fillStyle = '#1b0e36'; ctx.strokeStyle = '#00f2ff'; ctx.lineWidth = 2.5;
-      ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
-      ctx.strokeStyle = 'rgba(0, 242, 255, 0.45)'; ctx.lineWidth = 1.5;
-      ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
-    }
-    ctx.restore();
+    if (obs.type === 'SPIKE') drawGeometrySpike(obs);
+    else if (obs.type === 'LASER') drawLaserBarrier(obs);
+    else if (obs.type === 'PILLAR') drawFlyingPillar(obs);
+    else if (obs.type === 'MINE') drawSpaceMine(obs);
+    else drawGeometryBlock(obs);
   });
 
   crystals.forEach(c => drawPolygon(6, c.x, c.y, c.r, globalAngle, '#ffd900', '#ffffff'));
-  shields.forEach(s => {
-    ctx.save(); ctx.globalAlpha = 1.0;
-    ctx.strokeStyle = '#00f2ff'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-  });
-  magnets.forEach(m => drawPolygon(4, m.x, m.y, m.r, -globalAngle, '#b366ff', '#ffffff'));
 
-  particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); });
+  shields.forEach(s => {
+    ctx.strokeStyle = '#00f2ff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(0, 242, 255, 0.35)';
+    ctx.fill();
+  });
+
+  magnets.forEach(m => {
+    drawPolygon(4, m.x, m.y, m.r, -globalAngle, '#b366ff', '#ffffff');
+  });
+
+  particles.forEach(p => {
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+  });
   ctx.globalAlpha = 1.0;
 
   if (modeBannerTimer > 0 && state === 'JEU') {
-    ctx.fillStyle = 'rgba(13, 7, 31, 0.88)'; ctx.strokeStyle = isFlying ? '#ff44cc' : theme.neon; ctx.lineWidth = 2;
-    ctx.fillRect(canvas.width / 2 - 270, CEIL_Y + 12, 540, 36); ctx.strokeRect(canvas.width / 2 - 270, CEIL_Y + 12, 540, 36);
-    ctx.textAlign = 'center'; ctx.font = 'bold 15px Segoe UI, sans-serif'; ctx.fillStyle = isFlying ? '#ff44cc' : theme.neon;
+    ctx.fillStyle = 'rgba(13, 7, 31, 0.88)';
+    ctx.strokeStyle = isFlying ? '#ff44cc' : theme.neon;
+    ctx.lineWidth = 2;
+    ctx.fillRect(canvas.width / 2 - 270, CEIL_Y + 12, 540, 36);
+    ctx.strokeRect(canvas.width / 2 - 270, CEIL_Y + 12, 540, 36);
+
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 15px Segoe UI, sans-serif';
+    ctx.fillStyle = isFlying ? '#ff44cc' : theme.neon;
     ctx.fillText(modeBannerText, canvas.width / 2, CEIL_Y + 35);
   }
 
-  ctx.textAlign = 'left'; ctx.font = 'bold 17px Segoe UI, sans-serif'; ctx.fillStyle = '#ffffff';
-  ctx.fillText(`SCORE : ${getCurrentScore()}`, 14, 38);
-  ctx.fillStyle = '#ffd900'; ctx.font = 'bold 13px Segoe UI, sans-serif';
-  ctx.fillText(isVIP ? '👑 VIP ×2' : `⚡ ${totalXP} XP`, 132, 38);
-  ctx.fillStyle = '#00ff88';
-  ctx.fillText(`👥 ~${getEstimatedOnlinePlayers()} (estim.)`, 212, 38);
-  ctx.fillStyle = theme.neon;
-  ctx.fillText(`🎨 ${secondsToNextColor}s`, 328, 38);
+  if (unlockBannerTimer > 0) {
+    ctx.fillStyle = 'rgba(13, 7, 31, 0.92)';
+    ctx.strokeStyle = '#ffd900';
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(canvas.width / 2 - 235, FLOOR_Y + 10, 470, 44);
+    ctx.strokeRect(canvas.width / 2 - 235, FLOOR_Y + 10, 470, 44);
 
-  const pct = getProgressPercent();
-  if (state === 'JEU' && pct !== null) {
-    const barW = 86, barH = 12, barX = 382, barY = 27;
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)'; ctx.fillRect(barX, barY, barW, barH);
-    ctx.strokeStyle = stg.color; ctx.lineWidth = 1.5; ctx.strokeRect(barX, barY, barW, barH);
-    ctx.fillStyle = stg.color; ctx.fillRect(barX + 2, barY + 2, (barW - 4) * (pct / 100), barH - 4);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12.5px Segoe UI, sans-serif';
-    ctx.fillText(`${pct}%`, barX + barW + 8, 37);
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 17px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`🔓 DÉBLOQUÉ : ${lastUnlockedSkinName} !`, canvas.width / 2, FLOOR_Y + 38);
   }
 
-  if (state !== 'JEU') {
-    ctx.fillStyle = 'rgba(13, 7, 31, 0.78)'; ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
-    if (state === 'MENU') {
-      drawStyledSkin(previewSkin, canvas.width / 2 - 28, 84, 56, false, !isSkinUnlocked(previewSkin));
-      ctx.textAlign = 'center'; ctx.font = 'bold 44px Segoe UI, sans-serif'; ctx.fillStyle = '#00f2ff';
-      ctx.fillText('CYBER DASH', canvas.width / 2, 212);
-      ctx.font = 'bold 19px Segoe UI, sans-serif'; ctx.fillStyle = stg.color;
-      ctx.fillText(`${stg.icon} ${stg.label}`, canvas.width / 2, 248);
-      ctx.font = '15.5px Segoe UI, sans-serif'; ctx.fillStyle = '#ffffff';
-      ctx.fillText(stg.desc, canvas.width / 2, 280);
-      ctx.font = 'bold 17px Segoe UI, sans-serif'; ctx.fillStyle = '#ffd900';
-      ctx.fillText(`RECORD : ${records[stg.id] || 0}  •  PARTIES : ${totalRunsPlayed}  •  ~${getEstimatedOnlinePlayers()} EN LIGNE (ESTIM.)`, canvas.width / 2, 335);
-      ctx.font = 'bold 22px Segoe UI, sans-serif'; ctx.fillStyle = '#00ff88';
-      ctx.fillText('▶ TOUCHE L’ÉCRAN / ESPACE POUR JOUER', canvas.width / 2, 395);
-    } else if (state === 'GAMEOVER') {
-      ctx.textAlign = 'center'; ctx.font = 'bold 44px Segoe UI, sans-serif'; ctx.fillStyle = '#ff2666';
-      ctx.fillText('CRASH !', canvas.width / 2, 180);
-      ctx.font = 'bold 23px Segoe UI, sans-serif'; ctx.fillStyle = '#ffffff';
-      ctx.fillText(`Score : ${getCurrentScore()}   |   Record : ${records[stg.id] || 0}`, canvas.width / 2, 240);
-      ctx.font = 'bold 20px Segoe UI, sans-serif'; ctx.fillStyle = '#ffd900';
-      ctx.fillText(`⚡ +${lastEarnedXP} XP gagnés — Total : ${totalXP} XP`, canvas.width / 2, 288);
-      ctx.font = 'bold 22px Segoe UI, sans-serif'; ctx.fillStyle = '#00f2ff';
-      ctx.fillText('↻ TOUCHE / ESPACE POUR RÉESSAYER', canvas.width / 2, 385);
-    } else if (state === 'VICTORY') {
-      ctx.textAlign = 'center'; ctx.font = 'bold 44px Segoe UI, sans-serif'; ctx.fillStyle = '#00ff88';
-      ctx.fillText('🏆 ÉTAPE TERMINÉE ! 100%', canvas.width / 2, 180);
-      ctx.font = 'bold 23px Segoe UI, sans-serif'; ctx.fillStyle = '#ffffff';
-      ctx.fillText(`Score Final : ${getCurrentScore()}   |   Record : ${records[stg.id] || 0}`, canvas.width / 2, 240);
-      ctx.font = 'bold 20px Segoe UI, sans-serif'; ctx.fillStyle = '#ffd900';
-      ctx.fillText(`⚡ +${lastEarnedXP} XP GAGNÉS ! (Total : ${totalXP} XP)`, canvas.width / 2, 288);
-      ctx.font = 'bold 21px Segoe UI, sans-serif'; ctx.fillStyle = '#00f2ff';
-      ctx.fillText('▶ TOUCHE POUR PASSER À LA SUITE', canvas.width / 2, 385);
+  ctx.textAlign = 'center';
+  if (state === 'JEU') {
+    const totalScore = getCurrentScore();
+    const pct = getProgressPercent();
+
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 17px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`SCORE : ${totalScore}`, 14, 38);
+
+    ctx.fillStyle = '#ffd900';
+    ctx.font = 'bold 13px Segoe UI, sans-serif';
+    ctx.fillText(isVIP ? `👑 VIP ×2` : `⚡ ${totalXP} XP`, 135, 38);
+
+    ctx.fillStyle = theme.neon;
+    ctx.font = 'bold 13px Segoe UI, sans-serif';
+    ctx.fillText(`🎨 ${secondsToNextColor}s`, 222, 38);
+
+    if (pct !== null) {
+      const barW = 110;
+      const barH = 12;
+      const barX = 278;
+      const barY = 27;
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.fillRect(barX, barY, barW, barH);
+      ctx.strokeStyle = stg.color;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(barX, barY, barW, barH);
+
+      ctx.fillStyle = stg.color;
+      ctx.fillRect(barX + 2, barY + 2, (barW - 4) * (pct / 100), barH - 4);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12.5px Segoe UI, sans-serif';
+      ctx.fillText(`${pct}%`, barX + barW + 6, 37);
     }
+  } else if (state === 'MENU') {
+    ctx.fillStyle = 'rgba(13, 7, 31, 0.78)';
+    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
+
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 14px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    const vipTag = isVIP ? '  •  👑 VIP ACTIF' : '';
+    ctx.fillText(`⚡ ${totalXP} XP  •  🎨 ${getUnlockedSkinCount()}/${SKINS.length}  •  🏆 ${getCompletedCount()}/10${vipTag}`, 14, 38);
+
+    const isUnlocked = isSkinUnlocked(previewSkin);
+    drawStyledSkin(previewSkin, canvas.width / 2 - 28, 84, 56, false, !isUnlocked);
+
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 14px Segoe UI, sans-serif';
+    ctx.fillStyle = isUnlocked ? previewSkin.color : '#ff7777';
+    let skinStatus = '';
+    if (isUnlocked) {
+      skinStatus = `SKIN ${skinIndex + 1}/${SKINS.length} : ${previewSkin.name} (DÉBLOQUÉ)`;
+    } else if (previewSkin.exclusive) {
+      skinStatus = `🔒 EXCLUSIF : ${previewSkin.name} — Disponible dans la 🛒 BOUTIQUE (${previewSkin.shopLabel})`;
+    } else {
+      skinStatus = `🔒 SKIN ${skinIndex + 1}/${SKINS.length} : ${previewSkin.name} — Requis : ${previewSkin.xpReq} XP`;
+    }
+    ctx.fillText(skinStatus, canvas.width / 2, 162);
+
+    ctx.font = 'bold 46px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00f2ff';
+    ctx.fillText('CYBER DASH', canvas.width / 2, 212);
+
+    const goalText = stg.goalDist ? `${stg.goalDist} m (×${stg.mult} pts)` : `Survie illimitée (×${stg.mult} pts)`;
+    ctx.font = 'bold 19px Segoe UI, sans-serif';
+    ctx.fillStyle = stg.color;
+    ctx.fillText(`${stg.icon} ${stg.label} — ${goalText}`, canvas.width / 2, 246);
+
+    ctx.font = '15.5px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(stg.desc, canvas.width / 2, 278);
+
+    const nextSkin = getNextLockedSkin();
+    ctx.font = '14.5px Segoe UI, sans-serif';
+    ctx.fillStyle = '#d0c4ff';
+    if (nextSkin) {
+      ctx.fillText(`Prochain skin XP : ${nextSkin.name} (${nextSkin.xpReq} XP)  •  Ouvre la 🛒 BOUTIQUE pour le Pass VIP !`, canvas.width / 2, 308);
+    } else {
+      ctx.fillText('🏆 Tous les skins XP sont débloqués ! Découvre les exclusivités dans la 🛒 BOUTIQUE.', canvas.width / 2, 308);
+    }
+
+    const bestInMode = records[stg.id] || 0;
+    const statusBadge = completedLevels[stg.id] ? '⭐ TERMINÉE' : 'NON TERMINÉE';
+    ctx.font = 'bold 18px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`RECORD : ${bestInMode}  •  STATUT : ${statusBadge}`, canvas.width / 2, 352);
+
+    ctx.font = 'bold 22px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00ff88';
+    ctx.fillText('▶ TOUCHE L’ÉCRAN / ESPACE POUR JOUER', canvas.width / 2, 412);
+
+    if (window.innerHeight > window.innerWidth) {
+      ctx.font = 'bold 13.5px Segoe UI, sans-serif';
+      ctx.fillStyle = '#ff9900';
+      ctx.fillText('📱 Astuce : tourne ton téléphone à l’horizontale pour un écran encore plus grand !', canvas.width / 2, 446);
+    }
+
+  } else if (state === 'GAMEOVER') {
+    const finalScore = getCurrentScore();
+    const bestInMode = records[stg.id] || 0;
+    const pct = getProgressPercent();
+
+    ctx.fillStyle = 'rgba(13, 7, 31, 0.78)';
+    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
+
+    ctx.font = 'bold 44px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ff2666';
+    ctx.fillText('CRASH !', canvas.width / 2, 175);
+
+    if (pct !== null) {
+      ctx.font = 'bold 22px Segoe UI, sans-serif';
+      ctx.fillStyle = stg.color;
+      ctx.fillText(`${stg.label} — Progression : ${pct}%`, canvas.width / 2, 215);
+    }
+
+    ctx.font = 'bold 24px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`Score : ${finalScore}   |   Record : ${bestInMode}`, canvas.width / 2, 260);
+
+    const vipNote = isVIP ? ' (Bonus VIP ×2 inclus !)' : '';
+    ctx.font = 'bold 20px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`⚡ +${lastEarnedXP} XP gagnés${vipNote} — Total : ${totalXP} XP`, canvas.width / 2, 302);
+
+    if (isNewRecord) {
+      ctx.font = 'bold 20px Segoe UI, sans-serif';
+      ctx.fillStyle = '#00ff88';
+      ctx.fillText('★ NOUVEAU RECORD ! ★', canvas.width / 2, 340);
+    }
+
+    ctx.font = 'bold 22px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00f2ff';
+    ctx.fillText('↻ TOUCHE / ESPACE POUR RÉESSAYER', canvas.width / 2, 408);
+
+  } else if (state === 'VICTORY') {
+    const finalScore = getCurrentScore();
+    const bestInMode = records[stg.id] || 0;
+
+    ctx.fillStyle = 'rgba(4, 26, 20, 0.80)';
+    ctx.fillRect(0, CEIL_Y, canvas.width, FLOOR_Y - CEIL_Y);
+
+    ctx.font = 'bold 44px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00ff88';
+    ctx.fillText('🏆 ÉTAPE TERMINÉE ! 100%', canvas.width / 2, 170);
+
+    ctx.font = 'bold 21px Segoe UI, sans-serif';
+    ctx.fillStyle = stg.color;
+    ctx.fillText(`${stg.label} COMPLÉTÉE (+350 pts bonus)`, canvas.width / 2, 212);
+
+    ctx.font = 'bold 24px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`Score Final : ${finalScore}   |   Record : ${bestInMode}`, canvas.width / 2, 258);
+
+    const vipNote = isVIP ? ' (VIP ×2 !)' : '';
+    ctx.font = 'bold 21px Segoe UI, sans-serif';
+    ctx.fillStyle = '#ffd900';
+    ctx.fillText(`⚡ +${lastEarnedXP} XP GAGNÉS${vipNote} ! (Total : ${totalXP} XP)`, canvas.width / 2, 302);
+
+    const nextLabel = (stageIndex < STAGES.length - 1)
+      ? `▶ TOUCHE POUR PASSER À : ${STAGES[stageIndex + 1].label}`
+      : '▶ TOUCHE POUR JOUER EN MODE INFINI';
+
+    ctx.font = 'bold 21px Segoe UI, sans-serif';
+    ctx.fillStyle = '#00f2ff';
+    ctx.fillText(nextLabel, canvas.width / 2, 408);
   }
+
   ctx.restore();
 }
 
+// =============================================================================
+// F. BOUCLE PRINCIPALE
+// =============================================================================
 function loop() {
   update();
   draw();
