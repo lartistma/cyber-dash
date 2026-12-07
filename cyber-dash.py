@@ -422,7 +422,7 @@ GAME_HTML = """
     <div id="adminPlayersList" class="onlineListBox">Chargement des joueurs actifs...</div>
 
     <div class="actionBar" style="border-color:#00ff88;">
-      <span id="adminSyncStatus" style="font-size:11px; color:#cfc6f5;">Base : cyber-dash-live (actif < 30s)</span>
+      <span id="adminSyncStatus" style="font-size:11px; color:#cfc6f5;">Base : cyber-dash-live (actifs &lt; 30s)</span>
       <button id="refreshAdminBtn" class="actionBtn" style="background:#00ff88; color:#090418;">↻ ACTUALISER</button>
     </div>
   </div>
@@ -528,7 +528,6 @@ function ensureGameFocus() {
 window.addEventListener('load', ensureGameFocus);
 setTimeout(ensureGameFocus, 150);
 
-// Compteurs locaux (parties & sessions)
 let totalRunsPlayed = parseInt(localStorage.getItem('cyber_dash_runs_v1') || '0', 10);
 let sessionCount = parseInt(localStorage.getItem('cyber_dash_sessions_v1') || '0', 10) + 1;
 localStorage.setItem('cyber_dash_sessions_v1', String(sessionCount));
@@ -536,9 +535,6 @@ localStorage.setItem('cyber_dash_sessions_v1', String(sessionCount));
 let playerPseudo = localStorage.getItem('cyber_dash_pseudo_v1') || 'TOI (JOUEUR)';
 let bestCompScore = parseInt(localStorage.getItem('cyber_dash_comp_best_v1') || '0', 10);
 
-// =============================================================================
-// PRÉSENCE EN LIGNE RÉELLE VIA FIREBASE REALTIME DATABASE
-// =============================================================================
 const FIREBASE_DB_URL = 'https://cyber-dash-live-default-rtdb.firebaseio.com';
 let realOnlineCount = 1;
 let activePlayersList = [];
@@ -1381,13 +1377,13 @@ function spawnWave() {
     }
     totalWidth = count * spikeW;
   } else {
-    const blockW = 46;
-    const blockH = 46;
+    const blockW = 48;
+    const blockH = 48;
     const by = onTop ? CEIL_Y : (FLOOR_Y - blockH);
     obstacles.push({ type: 'BLOCK', x: startX, y: by, w: blockW, h: blockH, onTop });
 
     const sy = onTop ? (CEIL_Y + blockH) : (FLOOR_Y - blockH - spikeH);
-    obstacles.push({ type: 'SPIKE', x: startX + 2, y: sy, w: spikeW, h: spikeH, onTop });
+    obstacles.push({ type: 'SPIKE', x: startX + 3, y: sy, w: spikeW, h: spikeH, onTop });
     totalWidth = blockW;
   }
 
@@ -1522,7 +1518,7 @@ function update() {
     if (!stg.goalDist || distance < stg.goalDist - 95) {
       const targetFly = !isFlying;
       modePortals.push({ x: canvas.width + 60, w: 54, targetFlying: targetFly, passed: false });
-      nextPortalDist += stg.goalDist ? Math.floor(stg.goalDist * 0.42) : 360;
+      nextPortalDist += stg.goalDist ? Math.floor(stg.goalDist * 0.42) : 340;
     }
   }
 
@@ -1825,7 +1821,7 @@ function draw() {
 
   ctx.globalAlpha = 1.0;
   obstacles.forEach(obs => {
-    const x = Number(obs.x) || 0, w = Number(obs.w) || 46, y = Number(obs.y) || (FLOOR_Y - 46), h = Number(obs.h) || 46;
+    const x = Number(obs.x) || 0, w = Number(obs.w) || 48, y = Number(obs.y) || (FLOOR_Y - 48), h = Number(obs.h) || 48;
     ctx.save();
     ctx.globalAlpha = 1.0;
     if (obs.type === 'SPIKE') {
@@ -1835,17 +1831,35 @@ function draw() {
       else { ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); }
       ctx.closePath(); ctx.fill(); ctx.stroke();
     } else if (obs.type === 'PILLAR') {
-      ctx.fillStyle = '#260d47'; ctx.strokeStyle = '#ff44cc'; ctx.lineWidth = 2.5;
-      ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+      const pGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      pGrad.addColorStop(0, '#5e17eb');
+      pGrad.addColorStop(1, '#ff44cc');
+      ctx.fillStyle = pGrad;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeRect(x, y, w, h);
     } else if (obs.type === 'MINE') {
       ctx.fillStyle = '#ff2666'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.42, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
     } else {
-      ctx.fillStyle = '#1b0e36'; ctx.strokeStyle = '#00f2ff'; ctx.lineWidth = 2.5;
-      ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
-      ctx.strokeStyle = 'rgba(0, 242, 255, 0.45)'; ctx.lineWidth = 1.5;
-      ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
+      // Bloc avec remplissage dégradé néon bien visible
+      const bGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      bGrad.addColorStop(0, '#00b4d8');
+      bGrad.addColorStop(0.5, '#7209b7');
+      bGrad.addColorStop(1, '#f72585');
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#00f2ff';
+      ctx.fillStyle = bGrad;
+      ctx.fillRect(x, y, w, h);
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+      ctx.strokeStyle = '#00f2ff';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 7, y + 7, w - 14, h - 14);
     }
     ctx.restore();
   });
